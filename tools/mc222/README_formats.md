@@ -183,6 +183,10 @@ cases where rem = remaining budget, or few helpers at small m.
 * comm22 k=5 with H = {0,1};
 * mm124 k=8 from scratch with H = {0,1,2,3}: 115 s, a non-bilinear circuit (`results/circuit_mm124_8_sat.txt`).
 
+**Determinism and a negative test.** The cube mm124x k=6, root 0, H = {0,1} was regenerated. Its
+CNF and LRAT sha256 match the recorded line. The same proof with its last 200 bytes removed gives
+`c NOT VERIFIED`.
+
 **Timings.** The machine was shared with other jobs: load average about 8 on 4 cores, so CPU
 shares were 40–60 %.
 
@@ -193,8 +197,8 @@ shares were 40–60 %.
 | mm124x k=5 | 65 | 17.1 s | 17.5 s | 146 MB | 6.3 MB |
 | mm124x k=6 | 195 | 769.5 s | 179.7 s | 2.44 GB | 89 MB |
 | mm133x k=4 | 96 | 86.7 s | 75.8 s | 744 MB | 19.6 MB |
-| mm133x k=5 | 240 | MM133X5_SOLVE | MM133X5_CHECK | MM133X5_LRAT | MM133X5_MAX |
-| mm223 k=7 | 1113 | MM2237_SOLVE | MM2237_CHECK | MM2237_LRAT | MM2237_MAX |
+| mm133x k=5 | 240 | 1413.6 s | 373.9 s | 7.19 GB | 152 MB |
+| mm223 k=7 | 1113 | 1675.0 s | 1120.1 s | 4.73 GB | 79 MB |
 | sq22 k=2 (one plain formula) | 1 | <0.1 s | <0.1 s | 24 kB | |
 
 ## What could not be done, and why
@@ -236,13 +240,23 @@ python3 compare_formats.py                     # rerun vs results/: same cubes, 
 `run_formats.sh` assumes CaDiCaL rel-2.1.3 and lrat-check are built in `ext_dir`, as `run_all.sh`
 builds them.
 
+**Re-running the old cases.** After all additions, the quick parts of `run_all.sh` were rerun
+(log `out/fmt/quick_validation_run_all.log`, not kept in git):
+
+* the validation table, with 10975 states for `mm222 5 --no-orbits`;
+* the same mm222 7-AND circuit;
+* the SAT validation cases;
+* `plane_orbits.txt` and `plane_orbits_mm123.txt` byte-identical;
+* mm123 k=4;
+* the sha256 of two regenerated mm222 k=6 CNFs, equal to `results/sat_k6_results.tsv`.
+
 ## Records in `results/`
 
 * `sat_<problem>_k<k>_results.tsv`: one line per cube, with verdict, check result, times, and the
   size and sha256 of the CNF and of the LRAT proof. Present for comm22 k4, sym22 k5, mm124x k5,
   mm124x k6, mm133x k4, mm133x k5 and mm223 k7.
 * `sat_sq22_k2.txt`: the sha256 of the single CNF and its LRAT proof.
-* `exact_<problem>_k<k>.log`: the per-root logs of method (A).
+* `exact_<problem>_k<k>.log`: the per-root logs of method (A). `exact_wide_mm123_k5_validation.log` is the `mcwide` rerun of mm123 k=5.
 * `circuit_*`: every circuit listed above. All are accepted by `verify_circuit.py` on all inputs
   (`python3 verify_circuit.py results/circuit_*`).
 

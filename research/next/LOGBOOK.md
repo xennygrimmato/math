@@ -3401,3 +3401,14 @@ example, a four-output example, and six variables are necessary".
 Exact open statement [K]: Boyar–Find arXiv:1407.6169, §1 "Related Results" and §4 "Open Problems": for
 (n,1)- and (n,2)-functions quadratic circuits are optimal (Mirwald–Schnorr); "It is still not known whether
 this is true for (n, m)-functions in general." Mirwald–Schnorr 1992 itself could not be opened.
+
+**H50 (formats) finished** (`tools/mc222/README_formats.md`, `run_formats.sh`, new records in `results/`).
+Both methods, LRAT checked: A ↦ A² (2×2): MC = 3; AB + BA: MC = 5 = bilinear rank; product of two symmetric
+2×2 matrices: MC = 6 = bilinear rank. Partial: ⟨1,2,4⟩ MC ∈ {7, 8} (rank 8; k ≤ 6 refuted); ⟨1,3,3⟩
+MC ∈ [6, 9]; ⟨2,2,3⟩ MC ∈ [8, 11] (k ≤ 7 refuted, 1113 cubes). The deciding runs do not fit on this machine
+(proofs over 1 GB per cube; ≥ 40 core-hours). No format below its bilinear rank found. New: Boolean-only
+symmetries for ⟨1,m,n⟩ (B ↦ B + D(a)), a wide exact-search binary for up to 12 inputs; old results still
+reproduce byte for byte.
+**H52:** a separation for a bilinear map (listed as not established in Obuchi's note). ⟨1,2,4⟩ with 7 gates
+is the first candidate; two of our counterexample's forms are columns of (x0, x2)·B. Sent to the
+quadratic-question agent: construct from the F₄ mechanism, or a shape-restricted SAT search.
