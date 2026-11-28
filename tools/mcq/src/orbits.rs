@@ -160,10 +160,51 @@ impl Visited {
 
 /// Orbit representatives (first subspace of each orbit in the enumeration order) and orbit sizes.
 /// If `label` is given (a byte per packed key, np*m <= 32), every subspace gets its orbit index.
-pub fn orbits(n: usize, m: usize, mut label: Option<&mut Vec<u8>>) -> Vec<(Vec<u16>, u64)> {
+pub fn orbits(n: usize, m: usize, label: Option<&mut Vec<u8>>) -> Vec<(Vec<u16>, u64)> {
     let np = n * (n - 1) / 2;
-    assert!(np * m <= 64);
     let gens: Vec<Vec<u16>> = gl_generators(n).iter().map(|g| action_table(n, g)).collect();
+    orbits_gen(np, m, &gens, label)
+}
+
+/// Bilinear maps F2^a x F2^b -> F2^m as m-dimensional spaces of a x b matrices (bit i*b+j = entry
+/// (i,j)): generators of GL_a x GL_b (and the transposition if a = b) as tables on F2^(ab).
+pub fn bilinear_generators(a: usize, b: usize) -> Vec<Vec<u16>> {
+    let np = a * b;
+    let mut perms: Vec<Box<dyn Fn(usize, usize) -> Vec<(usize, usize)>>> = vec![];
+    // row transvection: row 0 += row 1 (entry (1,j) also contributes to (0,j)); row shift
+    if a >= 2 {
+        perms.push(Box::new(|i, j| if i == 1 { vec![(1, j), (0, j)] } else { vec![(i, j)] }));
+        perms.push(Box::new(move |i, j| vec![((i + 1) % a, j)]));
+    }
+    if b >= 2 {
+        perms.push(Box::new(|i, j| if j == 1 { vec![(i, 1), (i, 0)] } else { vec![(i, j)] }));
+        perms.push(Box::new(move |i, j| vec![(i, (j + 1) % b)]));
+    }
+    if a == b {
+        perms.push(Box::new(|i, j| vec![(j, i)]));
+    }
+    perms
+        .iter()
+        .map(|f| {
+            let mut img = vec![0u16; np];
+            for i in 0..a {
+                for j in 0..b {
+                    for (i2, j2) in f(i, j) {
+                        img[i * b + j] ^= 1 << (i2 * b + j2);
+                    }
+                }
+            }
+            let mut tab = vec![0u16; 1 << np];
+            for x in 1..(1usize << np) {
+                tab[x] = tab[x & (x - 1)] ^ img[x.trailing_zeros() as usize];
+            }
+            tab
+        })
+        .collect()
+}
+
+pub fn orbits_gen(np: usize, m: usize, gens: &[Vec<u16>], mut label: Option<&mut Vec<u8>>) -> Vec<(Vec<u16>, u64)> {
+    assert!(np * m <= 64);
     let mut vis = Visited::new(np * m);
     let mut reps: Vec<(Vec<u16>, u64)> = vec![];
     let mut stack: Vec<u64> = vec![];
@@ -182,7 +223,7 @@ pub fn orbits(n: usize, m: usize, mut label: Option<&mut Vec<u8>>) -> Vec<(Vec<u
             if let Some(l) = label.as_deref_mut() {
                 l[k as usize] = idx as u8;
             }
-            for g in &gens {
+            for g in gens {
                 for i in 0..m {
                     tmp[i] = g[((k >> (np * i)) & ((1 << np) - 1)) as usize];
                 }

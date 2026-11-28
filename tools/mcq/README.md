@@ -6,7 +6,11 @@ Tools for the question studied in `research/mm/quadratic-question.md`:
 > circuits, AND inputs arbitrary) equal to the quadratic complexity MC_q (every AND gate
 > multiplies two affine functions of the inputs)?
 
-Known for one and two forms (Mirwald–Schnorr 1992); open for three or more (Boyar–Find 2018).
+Known for one and two forms (Mirwald–Schnorr 1992); stated as open for three or more by
+Boyar–Find (2018). The answer is no: Obuchi (research note, 2026-11-25) gave five forms in six
+variables with MC = 6 < 7 = MC_q, and the scans in this folder independently found four forms
+in six variables with MC = 6 < 7 = MC_q (`python3 cex_check.py`), and show that no example
+exists in at most 5 variables, nor with 3 forms in 6 variables.
 Everything here works with a *space* T of quadratic forms modulo affine functions, i.e. a
 subspace of the alternating bilinear forms on F₂ⁿ, because MC and MC_q depend only on that
 space and are invariant under GL_n(F₂) (and under translations, which act trivially).
@@ -22,7 +26,7 @@ the encodings and how to re-run.
 | `src/orbits.rs` | all m-subspaces of F₂^N as reduced echelon bases; orbits under GL_n by flood fill |
 | `src/stab.rs` | n = 6: covering sets of 3- and 4-spaces through orbit representatives of 2-spaces and stabiliser elements |
 | `src/search.rs` | exact circuit search; a port of `tools/mc222/src/main.rs` to 64-bit truth tables, plus the greedy rule (Lemma G below) |
-| `src/main.rs` | command line: `orbits`, `scan`, `scanfile`, `reps6`, `mcq`, `search`, `lemmaq` |
+| `src/main.rs` | command line: `orbits`, `scan`, `scanfile`, `reps6`, `bilin`, `mcq`, `search`, `lemmaq` |
 | `lemma_q.py` | second implementation of the check of Lemma Q (Python + numba) |
 | `check_mcq.py` | second implementation of MC_q and of the restriction lower bound; re-computes the columns of the scan tables |
 | `orbits_check.py` | second implementation of the orbit count (for N·m ≤ 30 bits) |
@@ -30,6 +34,11 @@ the encodings and how to re-run.
 | `run_sat_forms.py` | for each row of a scan table: CNFs for k = MC_q − 1, CaDiCaL with LRAT proof, `lrat-check` |
 | `verify_generic.py` | evaluates a circuit file on all inputs against the target polynomials written in the file |
 | `families.py` | structured families (field and polynomial multiplication, power maps, matrix maps) |
+| `cex_check.py` | self-contained check of the four-form counterexample (circuit, MC_q ≥ 7, MC_q ≤ 7); no imports |
+| `anf_check.py` | symbolic expansion of a circuit file modulo x² = x |
+| `family_f4.py` | the family of spaces produced by the mechanism of the counterexample |
+| `summarize.py` | summary tables of scan files |
+| `run_all.sh` | re-runs everything that takes minutes; lists the long runs |
 | `nice.py` | finds a sparse member of an orbit, for display |
 | `results/` | the tables (TSV), SAT records with sha256 of every CNF and proof, logs |
 
@@ -91,9 +100,15 @@ gates are valid from S' = S + ⟨g⟩, and they reach S_b + ⟨g⟩ = S_b (becau
 Since dim S_b ≤ dim S + b = dim S' + b − 1, at least one of the gates does not raise the
 dimension from S' and can be dropped (N1). ∎
 
-So when a reducer is available the search takes one and does not branch. All tables for
-n ≤ 5 and the n = 6 rows not marked `greedy` were produced without this rule; the n ≤ 5 scans
-were repeated with it and give the same verdicts.
+So when a reducer is available the search takes one and does not branch. The tables for
+n ≤ 5, for n = 6 with m = 3, and the first pass for n = 6 with m = 4 were produced without
+this rule; the n ≤ 5 scans were repeated with it and give the same verdicts. The bilinear
+scans use it.
+
+`--finder` (with `--greedy`) is an incomplete mode used only to look for circuits: when the
+last helper h is chosen, it tries only those h for which a second product of two elements of
+S is congruent to h modulo S + T but not modulo S (then a reducer follows at once). This is
+the shape of both known counterexamples. Its negative answers (`NOTFOUND`) prove nothing.
 
 **Orbits.** `orbits n m` visits every m-subspace of F₂^N once (reduced echelon matrices), floods
 its orbit under two generators of GL_n(F₂) (a transvection and the cyclic shift), and asserts
@@ -114,6 +129,11 @@ They act on Λ²/U_i; one space U_i + H is output per orbit of (d−2)-subspaces
 generated a proper subgroup the list would be longer, not incomplete. The lists have 169
 spaces for d = 3 and 11 089 for d = 4 (upper bounds for the numbers of orbits).
 
+**Bilinear maps (`bilin a b m`).** m-dimensional spaces of a×b matrices over F₂ up to
+GL_a × GL_b (and transposition if a = b), by the same flood fill, written as forms in a + b
+variables. This is a covering of the bilinear maps of that format; the group is smaller than
+GL_{a+b}, so some classes may be equivalent as spaces of quadratic forms.
+
 **Lemma Q (`lemmaq`, `lemma_q.py`).** See the research note, section 3. The programs check it
 for all pairs of functions of degree ≤ 2 in at most 6 variables (u up to affine equivalence
 for n = 6), which the note shows to be enough.
@@ -121,23 +141,59 @@ for n = 6), which the note shows to be enough.
 ## Re-running
 
 ```
-cargo build --release
+./run_all.sh [ext_dir]      # minutes; prints the commands for the long runs
+python3 cex_check.py        # the counterexample alone, 2 seconds, no dependencies
+```
+
+Single commands:
+
+```
 B=target/release/mcq
-$B lemmaq 6 ; python3 lemma_q.py 3 4 5 6           # Lemma Q, two implementations
-for n in 3 4 5; do for m in $(seq 1 $((n*(n-1)/2))); do $B scan $n $m > out/scan_n${n}_m$m.tsv; done; done
-python3 check_mcq.py out/scan_n*_m*.tsv             # MC_q and LB recomputed independently
-python3 orbits_check.py 5 3 <($B orbits 5 3)        # orbit sizes recomputed independently
-python3 run_sat_forms.py <cadical> <lrat-check> out/sat_n5.tsv out/scan_n5_m*.tsv
-$B reps6 3 > out/reps_n6_m3.txt ; $B scanfile 6 out/reps_n6_m3.txt --journal out/j3 > out/scan_n6_m3_reps.tsv
-$B reps6 4 > out/reps_n6_m4.txt ; $B scanfile 6 out/reps_n6_m4.txt --journal out/j4 --limit 300000 > ...
-$B mcq 5 210,88,4a                                  # one space: MC_q, witness, restriction data
-$B search 6 5 "x0x3;x0x4+x1x3;x0x5+x1x4+x2x3;x1x5+x2x4;x2x5"   # any targets, as ANF
-python3 families.py
+$B lemmaq 6 ; python3 lemma_q.py 3 4 5 6            # Lemma Q (n = 5 with all u takes minutes)
+$B scan 5 3                                          # one (n, m): orbits, MC_q, bound, search
+$B orbits 5 6 --direct                               # orbits without the duality shortcut
+python3 check_mcq.py results/scan_n5.tsv             # MC_q and LB recomputed independently
+python3 orbits_check.py 5 3 <file from `mcq orbits 5 3`>
+python3 run_sat_forms.py <cadical> <lrat-check> out/sat.tsv [--min-defect d] scan.tsv ...
+$B reps6 3 ; $B reps6 4                              # covering sets for n = 6 (1.2 GB of memory)
+$B scanfile 6 list.txt [--greedy] [--finder] [--limit states] [--journal file] [--circuits dir]
+$B bilin 3 3 4                                       # bilinear maps F2^3 x F2^3 -> F2^4
+$B mcq 5 210,88,4a                                   # one space: MC_q, witness, restriction data
+$B search 6 5 "x0x3;x0x4+x1x3;x0x5+x1x4+x2x3;x1x5+x2x4;x2x5" [--greedy] [--out file]
+python3 families.py ; python3 family_f4.py --bases --bonus
+python3 summarize.py results/scan_n5.tsv results/scan_n6_m3.tsv
 ```
 
 CaDiCaL 2.1.3 and `lrat-check` (drat-trim) are built by the first lines of
-`tools/mc222/run_all.sh`. `reps6` needs about 1.2 GB of memory; everything else is small.
-`scan`/`scanfile` columns: n, m, index, space, orbit size (0 if unknown), MC_q, LB, number of
-first gates searched, result, states, seconds. Results: `LB` (bound tight, no search), `SEARCH`
-(no circuit with MC_q − 1 gates), `ABORTED` (state limit hit), `COUNTEREXAMPLE` (a circuit
-with MC_q − 1 gates was found; none occurs).
+`tools/mc222/run_all.sh`. Columns of scan tables: n, m, index, space, orbit size (0 if
+unknown), MC_q, LB, number of first gates searched, result, states, seconds. Results:
+`LB` (restriction bound equals MC_q, no search), `SEARCH` (exhaustive: no circuit with
+MC_q − 1 gates), `SAT` (the same, by SAT with checked proofs), `ABORTED` (state limit hit,
+undecided), `NOTFOUND` (finder mode, proves nothing), `COUNTEREXAMPLE` (a circuit with
+MC_q − 1 gates was found and written to the `--circuits` directory).
+
+## Status of the runs (`results/`)
+
+| what | file | result |
+|---|---|---|
+| all spaces, n = 3, 4, 5 (3 + 19 + 252 orbits) | `scan_n3.tsv`, `scan_n4.tsv`, `scan_n5.tsv` | MC = MC_q for every orbit; non-greedy search; repeated with `--greedy`: same |
+| the same by SAT, no induction | `sat_n3_n4.tsv` (5 cubes), `sat_n5.tsv` (153 cubes) | all UNSAT, all LRAT proofs VERIFIED |
+| MC_q and LB recomputed (`check_mcq.py`) | all scan tables listed here, including all 11 089 rows for m = 4 | no disagreement |
+| orbit sizes recounted (`orbits_check.py`) | n = 4, m ≤ 3; n = 5, m ≤ 3 | agree; n = 5, m = 6 direct = dual |
+| n = 6, m = 3, covering set of 169 | `reps_n6_m3.txt`, `scan_n6_m3.tsv` | MC = MC_q for all; 168 by Lemma R or non-greedy search, 1 (row `SAT`) by `sat_n6_m3_last_orbit.tsv` |
+| the same by SAT for defect ≥ 2 (168 spaces) | `sat_n6_m3.tsv` (508 cubes) | all UNSAT, all proofs VERIFIED |
+| n = 6, m = 4, covering set of 11 089 | `reps_n6_m4.txt.gz`, `scan_n6_m4.tsv.gz` | 10 871 with MC = MC_q; 1 `COUNTEREXAMPLE` (MC_q = 7, MC = 6); 217 `ABORTED` (MC_q = 7, undecided) |
+| finder on the 217 undecided | `scan_n6_m4_finder.tsv` | `NOTFOUND` for all 217: none has a 6-gate circuit of the shape of the known examples; they stay undecided (6 ≤ MC ≤ 7) |
+| the counterexample | `cex_circuit.txt`, `cex_circuit_as_found.txt`, `cex_quadratic6_unsat.txt`, `cex_k5_unsat.tsv` | MC = 6 (5 gates refuted by SAT with proofs), MC_q = 7 (four independent checks) |
+| Obuchi's five-form example, re-checked | `obuchi_circuit.txt` | circuit correct; MC_q = 7 |
+| bilinear maps 2×4 (85 classes), 3×3 (495) | `scan_bilin_2x4.tsv`, `scan_bilin_3x3.tsv` | MC = MC_q for all (greedy search; no SAT) |
+| structured families | `families.md` | MC = MC_q in all cases |
+| the F₄ family | `family_f4.md`, `family_f4_bases.md`, `family_f4_census.md` | 960 of 6480 spaces have MC_q = 7 > 6 ≥ MC |
+
+Not done: SAT cross-check for n = 6, m = 4 and for the bilinear scans; the 217 undecided
+spaces; anything with more than 6 variables (the form masks are 16-bit and the rank table has
+2^N entries).
+
+The Rust search was much slower than SAT on one instance (the last space for m = 3: no result
+after 30 minutes, against 12 seconds for six SAT cubes with the first gate fixed by Lemma G),
+and much faster on most others; neither dominates.

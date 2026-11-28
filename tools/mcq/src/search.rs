@@ -149,6 +149,10 @@ pub struct Ctx<const W: usize> {
     /// greedy reducers (Lemma G of README.md): if some product of two elements of S lies in
     /// (S+T) \ S, take it and do not branch.  false = the plain exhaustive search of tools/mc222.
     pub greedy: bool,
+    /// finder mode (incomplete, for finding circuits only): when the last helper is chosen,
+    /// only helpers h are tried for which another product of two elements of the current S is
+    /// congruent to h modulo S+T but not modulo S (so that a reducer follows immediately).
+    pub finder: bool,
 }
 
 impl<const W: usize> Ctx<W> {
@@ -164,7 +168,7 @@ impl<const W: usize> Ctx<W> {
                 assert!(e.insert(*t, 0), "targets dependent modulo affine functions");
             }
         }
-        Ctx { n, targets, k, ea, memo: HashSet::new(), states: 0, helpers: 0, limit: 0, aborted: false, greedy: false }
+        Ctx { n, targets, k, ea, memo: HashSet::new(), states: 0, helpers: 0, limit: 0, aborted: false, greedy: false, finder: false }
     }
 
     fn canon(&self, gens: &[V<W>]) -> Vec<V<W>> {
@@ -261,7 +265,7 @@ impl<const W: usize> Ctx<W> {
     }
 
     /// All products u*v (u,v in S) with u*v not in S+T, one witness per distinct space S+<u*v>.
-    fn helper_successors(&self, gens: &[V<W>], es: &Ech<W>, est: &Ech<W>) -> Vec<(u64, u64)> {
+    fn helper_successors(&self, gens: &[V<W>], es: &Ech<W>, est: &Ech<W>, only_multi: bool) -> Vec<(u64, u64)> {
         let m = gens.len() - 1;
         let z = [0u64; W];
         let mut q: Vec<Vec<V<W>>> = vec![vec![z; m]; m];
@@ -304,6 +308,19 @@ impl<const W: usize> Ctx<W> {
         }
         let mut out: Vec<(V<W>, (u64, u64))> = found.into_iter().collect();
         out.sort();
+        if only_multi {
+            // group the residues modulo S by their class modulo S+T; keep one helper per class
+            // that contains at least two residues
+            let mut cls: HashMap<V<W>, (usize, (u64, u64))> = HashMap::new();
+            for (r, w) in &out {
+                let c = est.reduce(*r, 0).0;
+                let e = cls.entry(c).or_insert((0, *w));
+                e.0 += 1;
+            }
+            let mut v: Vec<(V<W>, (u64, u64))> = cls.into_iter().filter(|(_, (n, _))| *n >= 2).map(|(c, (_, w))| (c, w)).collect();
+            v.sort();
+            return v.into_iter().map(|x| x.1).collect();
+        }
         out.into_iter().map(|x| x.1).collect()
     }
 
@@ -382,7 +399,7 @@ impl<const W: usize> Ctx<W> {
             gates.pop();
         }
         if rem < b {
-            let hs = self.helper_successors(gens, &es, &est);
+            let hs = self.helper_successors(gens, &es, &est, self.finder && b == rem + 1);
             self.helpers += hs.len() as u64;
             for (um, vm) in hs {
                 let g = vand(&Self::comb(gens, um), &Self::comb(gens, vm));

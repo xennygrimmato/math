@@ -3412,3 +3412,19 @@ reproduce byte for byte.
 **H52:** a separation for a bilinear map (listed as not established in Obuchi's note). ⟨1,2,4⟩ with 7 gates
 is the first candidate; two of our counterexample's forms are columns of (x0, x2)·B. Sent to the
 quadratic-question agent: construct from the F₄ mechanism, or a shape-restricted SAT search.
+
+## 28 Nov 2026 (late) — quadratic question: agent finished
+
+- [N] Counterexample (4 quadratic forms, 6 variables): MC = 6 < 7 = MC_q. MC >= 6 by 5 SAT cubes with
+  verified LRAT proofs; MC_q >= 7 by four enumerations and one LRAT proof. Lead re-ran `tools/mcq/cex_check.py`:
+  passes (211505 spaces T+<r1,r2>, none spanned by products).
+- [K] Prior: Obuchi, "Six AND Gates Beat Seven" (25 Nov 2026), five forms in six variables. Ours is an independent
+  rediscovery three days later, with four outputs and minimality; not a sub-example of Obuchi's.
+- [N] Minimality: no counterexample with <= 5 variables (any m), none with 3 forms in 6 variables.
+  4 forms in 6 variables: 10871 of 11089 covering spaces equal, 1 counterexample, 217 undecided (Rust only).
+- [N] H52 negative so far: no bilinear counterexample on 6 inputs (2x4: 85 classes, 3x3: 495 classes; greedy Rust
+  search only, no SAT). [R] The single-pair (q,p) mechanism collapses at most two shift pairs, so it cannot
+  give <1,2,n> below 2n for n >= 3; sharing (q,p) across copies is bounded by Winograd's identity. <1,2,4> in {7,8}
+  remains open (8 inputs is beyond the tools).
+- [C] Open: 3 forms in >= 7 variables; any bilinear map; unbounded gap.
+- Not refereed. Note: `research/mm/quadratic-question.md`; tools `tools/mcq/`.

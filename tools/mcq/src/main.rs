@@ -85,6 +85,7 @@ fn process(sol: &mut Solver, n: usize, idx: usize, rep: &[u16], size: u64, allro
             let mut ctx = Ctx::<1>::new(n, targets.clone(), k);
             ctx.limit = limit;
             ctx.greedy = greedy;
+            ctx.finder = std::env::args().any(|a| a == "--finder");
             match ctx.run(&roots) {
                 Some((gens, gates)) => {
                     row.result = "COUNTEREXAMPLE".into();
@@ -97,7 +98,7 @@ fn process(sol: &mut Solver, n: usize, idx: usize, rep: &[u16], size: u64, allro
                     eprintln!("!!! COUNTEREXAMPLE n={} space {} MC_q={} circuit with {} gates:\n{}", n, fmt_space(rep), q, k, txt);
                 }
                 None => {
-                    row.result = if ctx.aborted { "ABORTED".into() } else { "SEARCH".into() };
+                    row.result = if ctx.aborted { "ABORTED".into() } else if ctx.finder { "NOTFOUND".into() } else { "SEARCH".into() };
                 }
             }
             row.states = ctx.states;
@@ -421,6 +422,41 @@ fn main() {
             }
             eprintln!("# wall {:.1}s", t0.elapsed().as_secs_f64());
         }
+        "bilin" => {
+            // bilin <a> <b> <m>: orbit representatives of m-dimensional spaces of bilinear forms
+            // F2^a x F2^b -> F2 under GL_a x GL_b (and transposition if a = b), written as
+            // quadratic forms in n = a + b variables (x_0..x_{a-1} and x_a..x_{a+b-1})
+            let a: usize = args[2].parse().unwrap();
+            let b: usize = args[3].parse().unwrap();
+            let m: usize = args[4].parse().unwrap();
+            let np = a * b;
+            let gens = orbits::bilinear_generators(a, b);
+            let reps: Vec<(Vec<u16>, u64)> = if 2 * m <= np {
+                orbits::orbits_gen(np, m, &gens, None)
+            } else {
+                orbits::orbits_gen(np, np - m, &gens, None).into_iter().map(|(u, s)| (complement(np, &u), s)).collect()
+            };
+            let n = a + b;
+            let pairs = pair_list(n);
+            for (u, s) in &reps {
+                let forms: Vec<u16> = u
+                    .iter()
+                    .map(|&x| {
+                        let mut f = 0u16;
+                        for i in 0..a {
+                            for j in 0..b {
+                                if (x >> (i * b + j)) & 1 == 1 {
+                                    f |= 1 << pairs.iter().position(|&p| p == (i, a + j)).unwrap();
+                                }
+                            }
+                        }
+                        f
+                    })
+                    .collect();
+                println!("{}\t{}", fmt_space(&rref(&forms)), s);
+            }
+            eprintln!("# bilinear {}x{} m={}: {} orbits", a, b, m, reps.len());
+        }
         "reps6" => {
             // reps6 <d>: representatives (a covering set, nearly one per orbit) of d-spaces, n = 6, d = 3 or 4
             let d: usize = args[2].parse().unwrap();
@@ -450,6 +486,7 @@ fn search_cmd<const W: usize>(n: usize, k: usize, specs: &[String], name: &str, 
                 let mut ctx = Ctx::<W>::new(n, targets.clone(), k);
                 ctx.limit = limit;
                 ctx.greedy = std::env::args().any(|a| a == "--greedy");
+                ctx.finder = std::env::args().any(|a| a == "--finder");
                 loop {
                     let r = next.fetch_add(1, Ordering::SeqCst);
                     if r >= roots.len() || stop.load(Ordering::Relaxed) {

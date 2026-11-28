@@ -1,0 +1,16 @@
+# n=6: 14 orbits of 2-spaces
+# 2-space orbit 0 rep 5fff,3fff size 3281040 stabiliser order 6144 (17 generators used): 45 orbits on 3-spaces through it, 45 eligible
+# 2-space orbit 1 rep 5fff,3ffe size 8749440 stabiliser order 2304 (20 generators used): 46 orbits on 3-spaces through it, 40 eligible
+# 2-space orbit 2 rep 5fff,3ffb size 15554560 stabiliser order 1296 (16 generators used): 39 orbits on 3-spaces through it, 19 eligible
+# 2-space orbit 3 rep 5fff,3ff7 size 69995520 stabiliser order 288 (13 generators used): 97 orbits on 3-spaces through it, 33 eligible
+# 2-space orbit 4 rep 5fff,3ff3 size 4666368 stabiliser order 4320 (19 generators used): 23 orbits on 3-spaces through it, 3 eligible
+# 2-space orbit 5 rep 5fff,3f99 size 6562080 stabiliser order 3072 (17 generators used): 42 orbits on 3-spaces through it, 8 eligible
+# 2-space orbit 6 rep 5fff,3f97 size 27998208 stabiliser order 720 (14 generators used): 51 orbits on 3-spaces through it, 3 eligible
+# 2-space orbit 7 rep 5fff,3f91 size 26248320 stabiliser order 768 (17 generators used): 58 orbits on 3-spaces through it, 6 eligible
+# 2-space orbit 8 rep 5ffb,3ff7 size 2187360 stabiliser order 9216 (21 generators used): 23 orbits on 3-spaces through it, 3 eligible
+# 2-space orbit 9 rep 5ffb,3f95 size 13332480 stabiliser order 1512 (11 generators used): 23 orbits on 3-spaces through it, 3 eligible
+# 2-space orbit 10 rep 5fdc,3fdc size 9765 stabiliser order 2064384 (24 generators used): 12 orbits on 3-spaces through it, 4 eligible
+# 2-space orbit 11 rep 5fdc,3fdb size 182280 stabiliser order 110592 (24 generators used): 14 orbits on 3-spaces through it, 1 eligible
+# 2-space orbit 12 rep 5fdc,3fd7 size 136710 stabiliser order 147456 (24 generators used): 20 orbits on 3-spaces through it, 1 eligible
+# 2-space orbit 13 rep 5fdb,3fd0 size 36456 stabiliser order 552960 (23 generators used): 10 orbits on 3-spaces through it, 0 eligible
+# n=6 d=3: 169 representatives

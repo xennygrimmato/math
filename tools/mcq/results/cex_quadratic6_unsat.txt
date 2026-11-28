@@ -1,0 +1,12 @@
+MC_q >= 7 for the counterexample space (sparse form), SAT certificate
+problem: 6:x0x1+x2x3;x0x4+x2x5;x0x4+x0x5+x2x4;x0x2+x1x4+x3x5
+command: gen_cnf_forms.py <problem> 6 --quadratic --helpers 0,1 ; cadical 2.1.3 -q --lrat=true --binary=false ; lrat-check
+verdict: s UNSATISFIABLE ; solver 371 s
+cnf sha256 8647dfab219e55e43694ba57439e20c12f99a4a84cd35fb5b9656c096dc78966 (656239 bytes)
+lrat sha256 e4359d44e6b10eb2217a5ec94d9ca564d856b52a43d64d7c4f3250bf46df23eb (1314487061 bytes)
+lrat-check output:
+c parsed a formula with 10794 variables and 38810 clauses
+c VERIFIED
+c allocated 1024 2983960 107940
+c Added clauses = 2676195.  Deleted clauses = 2634260.  Max live clauses = 162904
+c verification time = 24.70 secs
