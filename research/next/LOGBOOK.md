@@ -3383,3 +3383,21 @@ t0 = g0+g2+g3+g5, t1 = g0+g2, t2 = x0+g1+g2, t3 = x0+g1+g4+g5. Gates g3, g4, g5 
   (2018) state the case of more forms as open. This settles it negatively for four forms, pending the
   agent's literature check for later work. Three forms: still open.
 - To do: exact MC of the set (refute 5 gates), minimality, a Lean proof, the write-up.
+
+**CORRECTION to the entry above: the open question was already answered three days before our run.**
+Prior work [K, read by the agent]: Yuki Obuchi, "Six AND Gates Beat Seven: A Counterexample to
+Quadratic-Circuit Optimality over F2", research note of 25 Nov 2026 (GitHub ObuchiYuki/quadratic-mc-gap;
+Zenodo 10.5281/zenodo.24525440; not peer-reviewed): FIVE quadratic forms in six variables with MC = 6 < 7,
+a computer-free proof of the quadratic lower bound, and a hand proof that degree-≤2 circuits are no better
+than level-one circuits. Its own stated limits: no separation for three or four outputs, no minimality in
+the number of variables, no separation for bilinear maps, no unbounded gap. The agent re-checked their
+example with our tools (MC_q = 7; their 6-gate circuit correct).
+So ours is an independent rediscovery, and the lead's sentence "this settles it negatively" is withdrawn.
+What is new here [N]: (1) a FOUR-output example (theirs has five); (2) minimality in variables: no
+counterexample with ≤ 5 variables for any number of outputs (252 orbits, SAT + LRAT); (3) three outputs in
+six variables: none in 168 of 169 cases, last one running; (4) a different mechanism (F₄ norm, degree-4
+gates, two non-useful gates). Wording to use: "independently of, and three days after, Obuchi's five-output
+example, a four-output example, and six variables are necessary".
+Exact open statement [K]: Boyar–Find arXiv:1407.6169, §1 "Related Results" and §4 "Open Problems": for
+(n,1)- and (n,2)-functions quadratic circuits are optimal (Mirwald–Schnorr); "It is still not known whether
+this is true for (n, m)-functions in general." Mirwald–Schnorr 1992 itself could not be opened.
