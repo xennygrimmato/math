@@ -1,0 +1,12 @@
+family        scopes   instances  closure=SAT  all-critical-covered  critical-clause-triples/clause-triples
+example-H     broken        500           34                    37   2645/2876
+example-H     cover         500          500                   500   2645/2876
+example-H     random        500           31                    34   2645/2876
+neg-monotone  broken        500            0                     0   4889/4889
+neg-monotone  cover         500          500                   500   4889/4889
+neg-monotone  random        500            6                     6   4889/4889
+signed        broken        500          227                   277   1956/6216
+signed        cover         500          500                   500   1956/6216
+signed        random        500           30                   102   1956/6216
+violations of Lemma C (closure=SAT but an uncovered critical triple): 0
+PASS

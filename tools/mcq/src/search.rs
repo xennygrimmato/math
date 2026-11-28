@@ -375,7 +375,7 @@ impl<const W: usize> Ctx<W> {
         if self.aborted {
             return false;
         }
-        if self.memo.len() > 4_000_000 {
+        if self.memo.len() > 1_500_000 {
             self.memo.clear(); // only a cache of failed states; clearing is sound
         }
         self.memo.insert(key);

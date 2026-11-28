@@ -1,0 +1,14 @@
+popcount4 k=2 UNSAT 0.0s vars=489 (solver verdict, no proof checked)
+popcount4 k=3 SAT 0.0s vars=776 verified=True and_depth=2
+lt2 k=1 UNSAT 0.0s vars=128 (solver verdict, no proof checked)
+lt2 k=2 SAT 0.0s vars=283 verified=True and_depth=2
+max2 k=2 UNSAT 0.0s vars=386 (solver verdict, no proof checked)
+max2 k=3 SAT 0.2s vars=640 verified=True and_depth=3
+mul2 k=3 UNSAT 0.5s vars=912 (solver verdict, no proof checked)
+mul2 k=4 SAT 0.2s vars=1298 verified=True and_depth=2
+add2 k=1 UNSAT 0.0s vars=268 (solver verdict, no proof checked)
+add2 k=2 SAT 0.0s vars=489 verified=True and_depth=2
+relu4 k=2 UNSAT 0.0s vars=489 (solver verdict, no proof checked)
+relu4 k=3 SAT 0.0s vars=776 verified=True and_depth=2
+minmax2 k=2 UNSAT 0.0s vars=592 (solver verdict, no proof checked)
+minmax2 k=3 SAT 0.0s vars=912 verified=True and_depth=3

@@ -1,0 +1,47 @@
+(1) Lemma Sp, gamma = 0.1 (scopes of size <= n^0.9)
+  log2 n        D       c (3 inside)   incidences/clause >= 1/c    c' (>=2 inside)
+       64         8       1.0494       0.9530                     3.8291
+       64     log n       1.4904       0.6710                    10.8646
+       64   log^2 n       5.1421       0.1945                   401.6167
+      256         8       0.6091       1.6419                     1.3982
+      256     log n       0.6806       1.4693                     1.8170
+      256   log^2 n       0.8371       1.1946                     3.3687
+     1024         8       0.5257       1.9022                     1.0865
+     1024     log n       0.5447       1.8359                     1.1701
+     1024   log^2 n       0.5743       1.7412                     1.3144
+     4096         8       0.5063       1.9750                     1.0209
+     4096     log n       0.5120       1.9532                     1.0441
+     4096   log^2 n       0.5197       1.9241                     1.0767
+    65536         8       0.5004       1.9984                     1.0013
+    65536     log n       0.5009       1.9964                     1.0033
+    65536   log^2 n       0.5015       1.9940                     1.0057
+  1000000         8       0.5000       1.9999                     1.0001
+  1000000     log n       0.5001       1.9997                     1.0003
+  1000000   log^2 n       0.5001       1.9995                     1.0005
+  (the trivial cover has 3 incidences per clause; hypertree covers have 2 + o(1))
+
+(2) edges per variable (n = 2^1024, arity bound n^0.9); exponent = edges/sqrt(log n)
+        D    clause vertices   FI lower bound   marks (order)   block triples (b=n^0.9/3)   per-var exponent of the first three
+   log^(1/4) n          17.0            10.8           3.5        2^208                  0.53 / 0.34 / 0.11
+   sqrt(log n)          96.0            60.3           6.0        2^208                  3.00 / 1.88 / 0.19
+         log n        3072.0          1880.0          11.0        2^208                  96.00 / 58.75 / 0.34
+       log^2 n     3145728.0       1825831.4          21.0        2^208                  98304.00 / 57057.23 / 0.66
+  full information on block triples costs 3b(n/b)^3/n = 3(n/b)^2 per variable: O(1) only for b = Omega(n)
+
+(3) Proposition B1: pieces that are boxes (density-1 circuit-CSPs on the same variables)
+        D   lower bound on (log N)/n   first-moment bound on log|I(H)|/n   N exceeds 2^(n/sqrt(log n)) once log n >
+        500        0.00377*                 0.19903                                70402
+       2000        0.00515*                 0.12359                                37772
+      10000        0.00399                 0.06886                                62683
+     100000        0.00203                 0.02853                               242896
+    1000000        0.00088                 0.01137                              1280062
+  100000000        0.00014                 0.00167                             53411047
+  (* = D too small for the Chernoff step with delta = 1/2; the statement is for D >= D_0)
+
+(4) item 4: contracting => NTIME[t] in DTIME[2^(t^(1-d))]
+      H    via Theorem 3 + R(b): d < 187/(5H+187)    via Cor. 2.2 + R(a): d < 187/(H+187)
+    272        0.1209                              0.4074
+    288        0.1149                              0.3937
+    400        0.0855                              0.3186
+   1024        0.0352                              0.1544
+  exponents (H = 272): (t log t)^(1-0.1209) and (t log^2 t)^(272/459) = (t log^2 t)^0.5926

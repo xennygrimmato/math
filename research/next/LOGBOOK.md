@@ -3310,3 +3310,20 @@ is to pick problems. Honest position: nothing in the 3-SAT or AND-gate work affe
   arXiv:2611.11832 with OpenAI's contraction theorem to remove the log log n for dense 3-SAT, or prove that
   arity does not help; also the checked corollary "contracting ⇒ NTIME[t] ⊆ DTIME[2^{t^{1−δ′}}]".
 Still running: H49 (does degree help), H50 (MC of the next formats).
+
+**Practical scout finished** (`research/practical/scout.md`; code and raw logs under `research/practical/`).
+Ranking: (1) certified arithmetic for integer inference kernels (overflow, saturation, rounding) in
+llama.cpp/ggml, bitnet.cpp, XNNPACK, ONNX Runtime, TFLite; (2) exact AND-count tables for MPC blocks;
+(3) ternary/low-bit CPU kernels; (4) small-coefficient fast matrix products; (5) top-k networks.
+Measured: requantisation double- vs single-rounding differ by at most 1 (UNSAT for ≥ 2 in 2.6 s; 4.21% of
+random inputs differ); a replica of bitnet.cpp's int16 accumulation fails exactly at the predicted threshold
+(already reported upstream: not new); ternary kernels are all within 1.35× of each other and limited by
+memory bandwidth, shared-subexpression schemes are 2–5× slower on unstructured weights: no gain there; SAT:
+max of two n-bit integers needs 2n−1 ANDs for n = 2, 3 (one below the textbook circuit; possibly new, small).
+Not novel: every table-lookup ternary kernel considered, the known overflows, known MC values.
+**Permission note:** the scout reports that building downloaded upstream code was denied in this session.
+Not retried and not worked around; the audit below is source-reading plus our own replicas and SMT models.
+The owner must decide whether upstream code may be built here.
+**Launched:** audit of integer kernels (ggml quant kernels on all instruction sets; bitnet.cpp lookup
+kernels; requantisation paths), each verdict with an SMT or exhaustive certificate, own replica and witness;
+draft issue texts only, nothing filed. → `research/practical/audit/REPORT.md`.

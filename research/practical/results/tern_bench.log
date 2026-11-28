@@ -1,0 +1,34 @@
+Model name:                              Intel(R) Xeon(R) Processor @ 2.10GHz
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+N=4096 K=4096 zeros=33%  matvec ops=16.8M  (single thread, min over reps)
+dense_i8 (autovec)               2.278 ms       7.4 Gop/s  bit-exact
+i2s_avx2 (maddubs, 2bpw)         0.266 ms      63.2 Gop/s  bit-exact
+i2s_vnni512 (2bpw)               0.200 ms      83.9 Gop/s  bit-exact
+lut5_avx512 (1.6bpw)             0.267 ms      62.7 Gop/s  bit-exact
+batched: B=32 columns, ops=536.9M
+vnni512 x4-shared (2bpw)         4.398 ms     122.1 Gop/s  bit-exact
+table-of-vectors g=5             4.860 ms     110.5 Gop/s  bit-exact
+N=4096 K=4096 zeros=50%  matvec ops=16.8M  (single thread, min over reps)
+dense_i8 (autovec)               2.425 ms       6.9 Gop/s  bit-exact
+i2s_avx2 (maddubs, 2bpw)         0.290 ms      57.9 Gop/s  bit-exact
+i2s_vnni512 (2bpw)               0.245 ms      68.5 Gop/s  bit-exact
+lut5_avx512 (1.6bpw)             0.288 ms      58.2 Gop/s  bit-exact
+batched: B=32 columns, ops=536.9M
+vnni512 x4-shared (2bpw)         4.480 ms     119.8 Gop/s  bit-exact
+table-of-vectors g=5             4.552 ms     117.9 Gop/s  bit-exact
+N=2560 K=6912 zeros=33%  matvec ops=17.7M  (single thread, min over reps)
+dense_i8 (autovec)               2.589 ms       6.8 Gop/s  bit-exact
+i2s_avx2 (maddubs, 2bpw)         0.301 ms      58.7 Gop/s  bit-exact
+i2s_vnni512 (2bpw)               0.252 ms      70.3 Gop/s  bit-exact
+lut5_avx512 (1.6bpw)             0.300 ms      59.0 Gop/s  bit-exact
+batched: B=32 columns, ops=566.2M
+vnni512 x4-shared (2bpw)         4.498 ms     125.9 Gop/s  bit-exact
+table-of-vectors g=5             5.573 ms     101.6 Gop/s  bit-exact
+N=16384 K=4096 zeros=33%  matvec ops=67.1M  (single thread, min over reps)
+dense_i8 (autovec)              32.176 ms       2.1 Gop/s  bit-exact
+i2s_avx2 (maddubs, 2bpw)         1.133 ms      59.2 Gop/s  bit-exact
+i2s_vnni512 (2bpw)               0.889 ms      75.5 Gop/s  bit-exact
+lut5_avx512 (1.6bpw)             1.129 ms      59.4 Gop/s  bit-exact
+batched: B=32 columns, ops=2147.5M
+vnni512 x4-shared (2bpw)        18.374 ms     116.9 Gop/s  bit-exact
+table-of-vectors g=5            20.743 ms     103.5 Gop/s  bit-exact

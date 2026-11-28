@@ -34,3 +34,5 @@ mul3 k=8 TIMEOUT 300s
 mullo3 k=6 SAT 126.3s vars=8783 verified=True and_depth=2 :: g0=(x0+x3+x4)*(x4); g1=(x3)*(x1+x3+x4); g2=(x0)*(x3); g3=(x3)*(x0+x2+x4+x5+g0+g1); g4=(x0+x3)*(x3+x5+g2); g5=(x1+g0+g1)*(x3+x4+g1+g2); y0=g2; y1=x3+x4+g0+g1; y2=g0+g2+g3+g4+g5
 mul3 k=9 TIMEOUT 300s
 minmax3 k=5 SAT 21.2s vars=9306 verified=True and_depth=3 :: g0=(x0+x1+x2+x5)*(x0+x4); g1=(x1+g0)*(x2+x5); g2=(x2+x5)*(x2); g3=(x0+x1+x2+x3+x4+x5)*(x0+x2+x3+x4+x5+g0+g1+g2); g4=(x0+x1+x3+g0+g1+g2)*(x0+x3); y0=x3+g4; y1=x2+x4+x5+g2+g3+g4; y2=x2+g2; y3=x0+g4; y4=x1+x2+x5+g2+g3+g4; y5=x5+g2
+max4 k=7 TIMEOUT 300s
+max4 k=6 TIMEOUT 300s

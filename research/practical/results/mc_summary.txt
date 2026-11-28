@@ -1,0 +1,43 @@
+argmaxthree2 k=3 UNSAT 2.5s vars=2944 (solver verdict, no proof checked)
+argmaxthree2 k=4 TIMEOUT 300s
+argmaxthree2 k=5 TIMEOUT 300s
+argmaxthree2 k=6 TIMEOUT 300s
+lt3 k=2 UNSAT 0.0s vars=1381 (solver verdict, no proof checked)
+lt3 k=3 SAT 0.3s vars=2358 verified=True and_depth=3
+max3 k=4 UNSAT 108.7s vars=5023 (solver verdict, no proof checked)
+max3 k=5 SAT 42.1s vars=6774 verified=True and_depth=5
+max3 k=6 SAT 9.9s vars=8783 verified=True and_depth=4
+max4 k=6 TIMEOUT 300s
+max4 k=7 TIMEOUT 300s
+minmax3 k=5 SAT 21.2s vars=9306 verified=True and_depth=3
+mul3 k=6 TIMEOUT 300s
+mul3 k=7 TIMEOUT 300s
+mul3 k=8 TIMEOUT 300s
+mul3 k=9 TIMEOUT 300s
+mullo3 k=6 SAT 126.3s vars=8783 verified=True and_depth=2
+popcount5 k=2 UNSAT 0.1s vars=1056 (solver verdict, no proof checked)
+popcount5 k=3 SAT 0.1s vars=1649 verified=True and_depth=2
+popcount6 k=3 UNSAT 5.8s vars=3530 (solver verdict, no proof checked)
+popcount6 k=4 SAT 18.8s vars=5023 verified=True and_depth=2
+popcount7 k=3 UNSAT 6.2s vars=7571 (solver verdict, no proof checked)
+popcount7 k=4 SAT 2.0s vars=10666 verified=True and_depth=2
+relushare2 k=1 SAT 0.0s vars=128 verified=True and_depth=1
+relushare2 k=2 SAT 0.0s vars=283 verified=True and_depth=2
+relushare3 k=2 UNSAT 0.0s vars=1838 (solver verdict, no proof checked)
+relushare3 k=3 UNSAT 2.9s vars=2944 (solver verdict, no proof checked)
+relushare3 k=4 SAT 0.9s vars=4308 verified=True and_depth=4
+relushare4 k=4 UNSAT 266.9s vars=22645 (solver verdict, no proof checked)
+relushare4 k=5 TIMEOUT 300s
+relushare4 k=6 TIMEOUT 300s
+satadd2 k=2 UNSAT 0.0s vars=386 (solver verdict, no proof checked)
+satadd2 k=3 SAT 0.2s vars=640 verified=True and_depth=3
+satadd3 k=3 UNSAT 0.8s vars=3530 (solver verdict, no proof checked)
+satadd3 k=4 UNSAT 99.1s vars=5023 (solver verdict, no proof checked)
+satadd3 k=5 SAT 104.4s vars=6774 verified=True and_depth=4
+satadd4 k=5 TIMEOUT 300s
+satadd4 k=6 TIMEOUT 300s
+satadd4 k=7 TIMEOUT 300s
+signshare3 k=1 UNSAT 0.0s vars=662 (solver verdict, no proof checked)
+signshare3 k=2 SAT 0.0s vars=1381 verified=True and_depth=2
+signshare4 k=2 UNSAT 0.2s vars=6703 (solver verdict, no proof checked)
+signshare4 k=3 SAT 1.0s vars=11076 verified=True and_depth=3

@@ -1,0 +1,4 @@
+dense_i8 2.266 ms | i2s_avx2 0.298 ms | i2s_vnni512 0.247 ms | lut5_avx512 0.288 ms | vnni512 x4-shared ms | table-of-vectors g=5 ms | 
+dense_i8 2.284 ms | i2s_avx2 0.308 ms | i2s_vnni512 0.259 ms | lut5_avx512 0.294 ms | vnni512 x4-shared ms | table-of-vectors g=5 ms | 
+dense_i8 2.283 ms | i2s_avx2 0.308 ms | i2s_vnni512 0.251 ms | lut5_avx512 0.291 ms | vnni512 x4-shared ms | table-of-vectors g=5 ms | 
+dense_i8 2.279 ms | i2s_avx2 0.290 ms | i2s_vnni512 0.244 ms | lut5_avx512 0.285 ms | vnni512 x4-shared ms | table-of-vectors g=5 ms | 

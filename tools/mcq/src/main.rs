@@ -106,8 +106,31 @@ fn process(sol: &mut Solver, n: usize, idx: usize, rep: &[u16], size: u64, allro
     row
 }
 
-fn run_rows(n: usize, reps: &[(Vec<u16>, u64)], threads: usize, allroots: bool, limit: u64, circ_dir: Option<String>, progress: bool) -> Vec<Row> {
+fn row_line(n: usize, r: &Row) -> String {
+    format!("{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{:.2}", n, r.rep.len(), r.idx, fmt_space(&r.rep), r.size, r.q, r.lb, r.nviable, r.result, r.states, r.secs)
+}
+
+/// Rows are appended to the journal file (if given) as they finish; rows already in the journal
+/// (same index and space, not ABORTED) are not recomputed, so an interrupted run can be resumed.
+fn run_rows(n: usize, reps: &[(Vec<u16>, u64)], threads: usize, allroots: bool, limit: u64, circ_dir: Option<String>, progress: bool, journal: Option<String>) -> Vec<Row> {
     let next = AtomicUsize::new(0);
+    let mut done: std::collections::HashMap<usize, Row> = std::collections::HashMap::new();
+    if let Some(j) = &journal {
+        if let Ok(txt) = std::fs::read_to_string(j) {
+            for l in txt.lines() {
+                let w: Vec<&str> = l.split('\t').collect();
+                if w.len() == 11 && w[0].parse::<usize>() == Ok(n) && w[8] != "ABORTED" {
+                    let idx: usize = w[2].parse().unwrap();
+                    if idx < reps.len() && fmt_space(&reps[idx].0) == w[3] {
+                        done.insert(idx, Row { idx, rep: reps[idx].0.clone(), size: w[4].parse().unwrap(), q: w[5].parse().unwrap(), lb: w[6].parse().unwrap(), nviable: w[7].parse().unwrap(), result: w[8].to_string(), states: w[9].parse().unwrap(), secs: w[10].parse().unwrap() });
+                    }
+                }
+            }
+            eprintln!("# journal {}: {} rows reused", j, done.len());
+        }
+    }
+    let jfile: Mutex<Option<std::fs::File>> = Mutex::new(journal.as_ref().map(|j| std::fs::OpenOptions::new().create(true).append(true).open(j).unwrap()));
+    let done_ref = &done;
     let rows: Mutex<Vec<Row>> = Mutex::new(vec![]);
     std::thread::scope(|sc| {
         for _ in 0..threads {
@@ -118,7 +141,14 @@ fn run_rows(n: usize, reps: &[(Vec<u16>, u64)], threads: usize, allroots: bool, 
                     if i >= reps.len() {
                         break;
                     }
+                    if done_ref.contains_key(&i) {
+                        continue;
+                    }
                     let row = process(&mut sol, n, i, &reps[i].0, reps[i].1, allroots, limit, &circ_dir);
+                    if let Some(f) = jfile.lock().unwrap().as_mut() {
+                        writeln!(f, "{}", row_line(n, &row)).unwrap();
+                        f.flush().unwrap();
+                    }
                     if progress && (i % 1000 == 0 || row.result != "LB") {
                         eprintln!("# {}/{} space {} q={} lb={} {} states={} {:.1}s", i, reps.len(), fmt_space(&row.rep), row.q, row.lb, row.result, row.states, row.secs);
                     }
@@ -128,6 +158,7 @@ fn run_rows(n: usize, reps: &[(Vec<u16>, u64)], threads: usize, allroots: bool, 
         }
     });
     let mut rows = rows.into_inner().unwrap();
+    rows.extend(done.into_values());
     rows.sort_by_key(|r| r.idx);
     rows
 }
@@ -135,7 +166,7 @@ fn run_rows(n: usize, reps: &[(Vec<u16>, u64)], threads: usize, allroots: bool, 
 fn print_rows(n: usize, m: usize, rows: &[Row]) {
     println!("n\tm\tidx\tspace\torbit_size\tMCq\tLB\troots\tresult\tstates\tsecs");
     for r in rows {
-        println!("{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{:.2}", n, m, r.idx, fmt_space(&r.rep), r.size, r.q, r.lb, r.nviable, r.result, r.states, r.secs);
+        println!("{}", row_line(n, r));
     }
     let mut hist = std::collections::BTreeMap::new();
     for r in rows {
@@ -156,7 +187,7 @@ fn reps_for(n: usize, m: usize) -> Vec<(Vec<u16>, u64)> {
     }
 }
 
-fn cmd_scan6(threads: usize, limit: u64, circ_dir: Option<String>, list_only: bool) {
+fn cmd_scan6(threads: usize, limit: u64, circ_dir: Option<String>, list_only: bool, journal: Option<String>) {
     let n = 6;
     let np = 15;
     let t0 = Instant::now();
@@ -211,7 +242,7 @@ fn cmd_scan6(threads: usize, limit: u64, circ_dir: Option<String>, list_only: bo
         }
         return;
     }
-    let rows = run_rows(n, &cands, threads, false, limit, circ_dir, true);
+    let rows = run_rows(n, &cands, threads, false, limit, circ_dir, true, journal.clone());
     print_rows(n, 3, &rows);
 }
 
@@ -327,6 +358,7 @@ fn main() {
     let threads: usize = arg_val(&args, "--threads").map(|x| x.parse().unwrap()).unwrap_or(4);
     let limit: u64 = arg_val(&args, "--limit").map(|x| x.parse().unwrap()).unwrap_or(0);
     let circ_dir = arg_val(&args, "--circuits");
+    let journal = arg_val(&args, "--journal");
     match args[1].as_str() {
         "orbits" => {
             let n: usize = args[2].parse().unwrap();
@@ -342,16 +374,16 @@ fn main() {
             let m: usize = args[3].parse().unwrap();
             let reps = reps_for(n, m);
             eprintln!("# n={} m={}: {} orbits", n, m, reps.len());
-            let rows = run_rows(n, &reps, threads, args.iter().any(|a| a == "--allroots"), limit, circ_dir, false);
+            let rows = run_rows(n, &reps, threads, args.iter().any(|a| a == "--allroots"), limit, circ_dir, false, journal.clone());
             print_rows(n, m, &rows);
         }
-        "scan6" => cmd_scan6(threads, limit, circ_dir, args.iter().any(|a| a == "--list")),
+        "scan6" => cmd_scan6(threads, limit, circ_dir, args.iter().any(|a| a == "--list"), journal),
         "scanfile" => {
             // scanfile <n> <file with one space per line (first column)>
             let n: usize = args[2].parse().unwrap();
             let reps: Vec<(Vec<u16>, u64)> = std::fs::read_to_string(&args[3]).unwrap().lines().filter(|l| !l.starts_with('#') && !l.is_empty()).map(|l| (rref(&parse_space(l.split('\t').next().unwrap())), 0)).collect();
             let m = reps.first().map(|r| r.0.len()).unwrap_or(0);
-            let rows = run_rows(n, &reps, threads, args.iter().any(|a| a == "--allroots"), limit, circ_dir, true);
+            let rows = run_rows(n, &reps, threads, args.iter().any(|a| a == "--allroots"), limit, circ_dir, true, journal.clone());
             print_rows(n, m, &rows);
         }
         "mcq" => {

@@ -1,0 +1,5 @@
+(A) exhaustive, 3 blocks of 2: boxes inside I(H): 33760, boxes whose zero set misses a cross edge: 0
+(A) greedy maximal boxes, 3 blocks of 3: 300 boxes, violations: 0
+(A) greedy maximal boxes, 4 blocks of 3: 300 boxes, violations: 0
+(B) 400 random CSPs (210 valid and nonempty), 7193 nonempty fibres: not a subcube: 0; valid CSP but fibre not in a facet: 0
+PASS
