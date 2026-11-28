@@ -1,0 +1,60 @@
+ggml_v_expf models over all 2^32 inputs (reference: glibc exp in double)
+our AVX2 intrinsics vs AVX2 scalar model: 0 bitwise mismatches; AVX-512 intrinsics vs model: 0
+
+variant                      max ulp(norm) at x           max ulp(sub) at x                not CR  ovf diff zero diff min x -> inf     max x<0 -> 0    
+NEON                             1.953580 -0x1.4cb74ap+2        1.288 -0x1.5f9022p+6   111762185         0         0 0x1.62e43p+6     -0x1.9fe36ap+6  
+SVE                              1.953580 -0x1.4cb74ap+2        1.288 -0x1.5f9022p+6   111762185         0         0 0x1.62e43p+6     -0x1.9fe36ap+6  
+AVX2/SSE2+FMA                    1.953580 -0x1.4cb74ap+2        1.288 -0x1.5f9022p+6   111762185         0         0 0x1.62e43p+6     -0x1.9fe36ap+6  
+s390 VXE                         1.953580 -0x1.4cb74ap+2        1.288 -0x1.5f9022p+6   111762185         0         0 0x1.62e43p+6     -0x1.9fe36ap+6  
+RVV                              1.953580 -0x1.4cb74ap+2        1.288 -0x1.5f9022p+6   111762185         0         0 0x1.62e43p+6     -0x1.9fe36ap+6  
+SSE2 no FMA                      1.993498 0x1.049eap+4          1.282 -0x1.5f9066p+6   111714187         0         0 0x1.62e43p+6     -0x1.9fe36ap+6  
+AVX-512 (scalef)                 2.237783 -0x1.238b92p+2        1.541 -0x1.5eec44p+6   144478066         0         0 0x1.62e43p+6     -0x1.9fe36ap+6  
+SVE exp_ps_sve (FEXPA)          65.423889 -0x1.5242cap+6           33 -0x1.5d5b8ap+6   324755276   5148137   5149556 0x1.62e43p+6     -0x1.9fd854p+6  
+glibc expf (scalar tails)        0.501637 -0x1.ce651ep-8       0.5006 -0x1.5d79dcp+6      170648         0         0 0x1.62e43p+6     -0x1.9fe36ap+6  
+
+(correctly rounded binary32 exp: inf from x=0x1.62e43p+6 (88.7228394); 0 from x=-0x1.9fe36ap+6 (-103.972084); subnormal below x=-0x1.5d58ap+6 (-87.3365479))
+
+pairwise bitwise disagreements (NaN==NaN) over all 2^32 inputs:
+                                   NEON        SVE AVX2/SSE2+   s390 VXE        RVV SSE2 no FM AVX-512 (s SVE exp_ps glibc expf
+NEON                                  0          0          0          0          0    1901924   87227468  337449969  111764400
+SVE                                   0          0          0          0          0    1901924   87227468  337449969  111764400
+AVX2/SSE2+FMA                         0          0          0          0          0    1901924   87227468  337449969  111764400
+s390 VXE                              0          0          0          0          0    1901924   87227468  337449969  111764400
+RVV                                   0          0          0          0          0    1901924   87227468  337449969  111764400
+SSE2 no FMA                     1901924    1901924    1901924    1901924    1901924          0   87369228  337441147  111716442
+AVX-512 (scalef)               87227468   87227468   87227468   87227468   87227468   87369228          0  343234133  144495449
+SVE exp_ps_sve (FEXPA)        337449969  337449969  337449969  337449969  337449969  337441147  343234133          0  324720327
+glibc expf (scalar tails)     111764400  111764400  111764400  111764400  111764400  111716442  144495449  324720327          0
+
+max-error witnesses (normal range):
+  NEON                         x=-0x1.4cb74ap+2 (-5.19868708): got 0x1.6a022cp-8, exp(x)=0.0055238120041695409
+  SVE                          x=-0x1.4cb74ap+2 (-5.19868708): got 0x1.6a022cp-8, exp(x)=0.0055238120041695409
+  AVX2/SSE2+FMA                x=-0x1.4cb74ap+2 (-5.19868708): got 0x1.6a022cp-8, exp(x)=0.0055238120041695409
+  s390 VXE                     x=-0x1.4cb74ap+2 (-5.19868708): got 0x1.6a022cp-8, exp(x)=0.0055238120041695409
+  RVV                          x=-0x1.4cb74ap+2 (-5.19868708): got 0x1.6a022cp-8, exp(x)=0.0055238120041695409
+  SSE2 no FMA                  x=0x1.049eap+4 (16.2887268): got 0x1.69f464p+23, exp(x)=11860531.993497534
+  AVX-512 (scalef)             x=-0x1.238b92p+2 (-4.5553937): got 0x1.586752p-7, exp(x)=0.010510361531951394
+  SVE exp_ps_sve (FEXPA)       x=-0x1.5242cap+6 (-84.5652237): got 0x1.ff5a76p-123, exp(x)=1.878408257991244e-37
+  glibc expf (scalar tails)    x=-0x1.ce651ep-8 (-0.0070555876): got 0x1.fc6678p-1, exp(x)=0.99296924462098601
+
+special inputs:
+x                       NEON           SVE AVX2/SSE2+FMA      s390 VXE           RVV   SSE2 no FMA AVX-512 (scal SVE exp_ps_sv glibc expf (s      exp (cr)
+0x0p+0                0x1p+0        0x1p+0        0x1p+0        0x1p+0        0x1p+0        0x1p+0        0x1p+0        0x1p+0        0x1p+0        0x1p+0
+-0x0p+0               0x1p+0        0x1p+0        0x1p+0        0x1p+0        0x1p+0        0x1p+0        0x1p+0        0x1p+0        0x1p+0        0x1p+0
+inf                      inf           inf           inf           inf           inf           inf           inf          -nan           inf           inf
+-inf                  0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0          -nan        0x0p+0        0x0p+0
+nan                      nan           nan           nan           nan           nan           nan           nan           nan           nan           nan
+0x1.61814ap+6  0x1.6a0946p+127 0x1.6a0946p+127 0x1.6a0946p+127 0x1.6a0946p+127 0x1.6a0946p+127 0x1.6a0946p+127 0x1.6a0946p+127 0x1.6a096cp+127 0x1.6a0948p+127 0x1.6a0948p+127
+0x1.62e42ep+6  0x1.ffff08p+127 0x1.ffff08p+127 0x1.ffff08p+127 0x1.ffff08p+127 0x1.ffff08p+127 0x1.ffff08p+127 0x1.ffff08p+127 0x1.fffeap+127 0x1.ffff08p+127 0x1.ffff08p+127
+0x1.62e43p+6             inf           inf           inf           inf           inf           inf           inf           inf           inf           inf
+-0x1.5d589ep+6 0x1.00004cp-126 0x1.00004cp-126 0x1.00004cp-126 0x1.00004cp-126 0x1.00004cp-126 0x1.00004cp-126 0x1.00004cp-126 0x1.000058p-126 0x1.00004cp-126 0x1.00004cp-126
+-0x1.9d1dap+6       0x1p-149      0x1p-149      0x1p-149      0x1p-149      0x1p-149      0x1p-149      0x1p-149      0x1p-149      0x1p-149      0x1p-149
+-0x1.9fe36ap+6        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0
+-0x1.ap+6             0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0
+-0x1.2cp+7            0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0
+0x1.2a05f2p+33           inf           inf           inf           inf           inf           inf           inf           inf           inf           inf
+-0x1.2a05f2p+33        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0        0x0p+0
+
+real	6m43.918s
+user	17m26.768s
+sys	0m0.497s

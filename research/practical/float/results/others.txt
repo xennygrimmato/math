@@ -1,0 +1,10 @@
+ncnn float32_to_float16 vs RNE, all 2^32: 184580094 non-NaN mismatches = 30720 ties rounded away + 184549374 fp16-subnormal results flushed to 0 + 0 other; NaN->non-NaN: 0
+  witnesses: 0x1.002p+0 -> ncnn 0x3c01, RNE 0x3c00; 0x1.000002p-24 -> ncnn 0x0000, RNE 0x0001; 0x1.ff8p-15 (largest fp16 subnormal range) -> ncnn 0x0000, RNE 0x03ff
+ncnn float16_to_float32 vs exact, all 2^16 (NaN payload kept unquieted): 0 mismatches
+ncnn float32_to_bfloat16 ((u+0x8000)>>16) vs RNE: 32640 non-NaN mismatches (32640 exact ties rounded up in magnitude, 0 other); NaN inputs giving a non-NaN: 131070 (to +-inf 65534, to +-0 65536)
+  witnesses: 0x3f808000 -> 0x3f81 (RNE 0x3f80); NaN 0x7f807fff -> 0x7f80; NaN 0x7fff8000 -> 0x8000; NaN 0xffff8000 -> 0x0000
+XNNPACK math_cvt_bf16_fp32 vs RNE ref (NaN must stay NaN): 0 bad; NaN bit patterns differing from (u>>16)|0x40: 0
+
+real	0m11.507s
+user	0m22.868s
+sys	0m0.000s

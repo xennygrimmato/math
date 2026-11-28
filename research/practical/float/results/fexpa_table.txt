@@ -1,0 +1,1 @@
+64 entries read; 0 differ from round((2^(i/64)-1)*2^23)

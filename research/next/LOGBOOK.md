@@ -3449,3 +3449,16 @@ quadratic-question agent: construct from the F₄ mechanism, or a shape-restrict
 - Evidence level: our replicas + reading; lead re-fetched the files and confirmed the quoted lines. Not run on
   hardware or QEMU. No prior reports found. Nothing filed. Write-up `research/practical/audit2/findings.md`.
 - F1 (audit 1) is more reachable than stated: VLEN-1024 hardware exists and routes all Q4_K through `_vl256`.
+
+## 28 Nov 2026 (night) — float helpers finished (H54 partly confirmed)
+
+- [N] D1: llama.cpp WASM `quantize_row_q8_0`/`q8_1` truncate toward zero (no rounding step); every other path
+  rounds. 49% of codes differ, mean error doubles. Lead confirmed the lines (`arch/wasm/quants.c:73,120`; the
+  Q8_K quantiser in the same file calls `wasm_f32x4_nearest`). Appears unreported. Effect on models not measured.
+- [N] D2: portable fp32->fp16 (ggml, FP16 library, XNNPACK) wrong for 1.83e9 inputs under x87 excess precision.
+  Niche (32-bit builds without SSE math).
+- [N] D4/D5: AVX-512 `ggml_v_expf` reaches 2.24 ulp against a commented 1.95; SVE `exp_ps_sve` 65 ulp and NaN at ±inf.
+- [N] Positive: fp16 conversions exact on all inputs; six FMA expf variants bit-identical; Q8 quantisers never
+  emit -128 on non-degenerate blocks (the assumption the integer audit relies on).
+- Evidence: exhaustive runs of our replicas; x86 replicas matched our own intrinsics code on all 2^32 inputs.
+  Nothing filed. Write-up `research/practical/float/findings.md`.

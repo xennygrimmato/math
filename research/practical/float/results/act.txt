@@ -1,0 +1,60 @@
+SiLU over all non-NaN 2^32 inputs (reference: double)
+  variant                                          max ulp main at x              max ulp all at x           0 vs nonzero       not CR
+  vector, FMA family (NEON/SVE/AVX2/VXE/RVV)           4.014701 -0x1.0c62fp+4       1.678e+07 -0x1.643678p+6      2613244    191337826
+  vector, AVX-512 (scalef)                             4.094078 -0x1.0d003p+4       1.678e+07 -0x1.643678p+6      2613244    196206510
+  vector, SSE2 no FMA                                  4.032424 -0x1.0c1b5ap+4      1.678e+07 -0x1.643678p+6      2613244    191295867
+  scalar (glibc expf; tails)                           2.375642 -0x1.0ad9b6p+4      1.678e+07 -0x1.643678p+6      2613244    167758450
+  ('main' = x >= -87; 'all' includes the region where the exp argument overflows and the quotient becomes 0)
+  pairwise bitwise disagreements:
+    vector, FMA family (NEON/SVE/AVX2/VXE/RVV)     vs vector, AVX-512 (scalef)                          38537622
+    vector, FMA family (NEON/SVE/AVX2/VXE/RVV)     vs vector, SSE2 no FMA                                 830375
+    vector, FMA family (NEON/SVE/AVX2/VXE/RVV)     vs scalar (glibc expf; tails)                        51711965
+    vector, AVX-512 (scalef)                       vs vector, SSE2 no FMA                               38598143
+    vector, AVX-512 (scalef)                       vs scalar (glibc expf; tails)                        66379452
+    vector, SSE2 no FMA                            vs scalar (glibc expf; tails)                        51722988
+  witness vector, FMA family (NEON/SVE/AVX2/VXE/RVV) x=-0x1.0c62fp+4: got -0x1.d34a9ap-21 ref -8.70397854e-07
+  witness vector, AVX-512 (scalef)                 x=-0x1.0d003p+4: got -0x1.c2b886p-21 ref -8.39532669e-07
+  witness vector, SSE2 no FMA                      x=-0x1.0c1b5ap+4: got -0x1.db08dcp-21 ref -8.84820677e-07
+  witness scalar (glibc expf; tails)               x=-0x1.0ad9b6p+4: got -0x1.ff6ecp-21 ref -9.52617349e-07
+GELU-quick over all non-NaN 2^32 inputs (reference: double)
+  variant                                          max ulp main at x              max ulp all at x           0 vs nonzero       not CR
+  vector, FMA family (NEON/SVE/AVX2/VXE/RVV)          66.494974 -0x1.577d06p+5      1.678e+07 -0x1.a9f00ep+5      2988120    209871030
+  vector, AVX-512 (scalef)                            66.018550 -0x1.577a4cp+5      1.678e+07 -0x1.a9f00ep+5      2988120    214112831
+  vector, SSE2 no FMA                                 66.494974 -0x1.577d06p+5      1.678e+07 -0x1.a9f00ep+5      2988120    209837286
+  scalar (glibc expf; tails)                          65.326744 -0x1.50e012p+5      1.678e+07 -0x1.a9f00ep+5      2988120    236996665
+  ('main' = x >= -51; 'all' includes the region where the exp argument overflows and the quotient becomes 0)
+  pairwise bitwise disagreements:
+    vector, FMA family (NEON/SVE/AVX2/VXE/RVV)     vs vector, AVX-512 (scalef)                          38558570
+    vector, FMA family (NEON/SVE/AVX2/VXE/RVV)     vs vector, SSE2 no FMA                                 837907
+    vector, FMA family (NEON/SVE/AVX2/VXE/RVV)     vs scalar (glibc expf; tails)                       128916917
+    vector, AVX-512 (scalef)                       vs vector, SSE2 no FMA                               38606557
+    vector, AVX-512 (scalef)                       vs scalar (glibc expf; tails)                       137095191
+    vector, SSE2 no FMA                            vs scalar (glibc expf; tails)                       128925096
+  witness vector, FMA family (NEON/SVE/AVX2/VXE/RVV) x=-0x1.577d06p+5: got -0x1.fe9b2p-101 ref -7.86716169e-31
+  witness vector, AVX-512 (scalef)                 x=-0x1.577a4cp+5: got -0x1.ffbf98p-101 ref -7.88476378e-31
+  witness vector, SSE2 no FMA                      x=-0x1.577d06p+5: got -0x1.fe9b2p-101 ref -7.86716169e-31
+  witness scalar (glibc expf; tails)               x=-0x1.50e012p+5: got -0x1.ff3852p-99 ref -3.15064879e-30
+
+expm1 op (expf(x)-1): max ulp inf at x=0x1.62e43p+6 (got inf, expm1=3.4028245e+38); |x|>=1: max ulp inf at x=0x1.62e43p+6; nonzero x with result 0 but expm1 != 0: 1719664639
+  examples: x=1e-3 -> 0x1.0648p-10 (expm1 0x1.06466ep-10); x=1e-8 -> 0x0p+0 (expm1 0x1.5798eep-27); x=-1e-8 -> 0x0p+0
+softplus op: max ulp 1.541 at x=-0x1.43ff2p+0 (got 0x1.fcdf9cp-3, ref 0.248473399)
+scalar GELU ggml_gelu_f32 (glibc tanhf): max ulp all 1.678e+07 at x=-0x1.09b6b4p+3 (got -0x0p+0 ref -2.64698e-23); for x >= -3: 204.7920 ulp at x=-0x1.7fe03ap+1
+GELU f32 through the fp16 table: max abs error 0.003906 at x=0x1.202p+3; max relative error (|gelu|>=1e-3) 0.004034 at x=-0x1.af2002p+1
+
+fp16 tables (all 63490 non-NaN fp16 inputs), entry vs correctly rounded fp16 of the exact function:
+  ggml_table_gelu_f16:       274 entries differ, max 32256 fp16 ulp at h=0xfc00 (x=-inf)
+    gelu table mismatches: 266 by 1 fp16 ulp, 7 by 2-4, 1 by more; x range [-inf, 0.353271]; largest finite-x mismatch 2 ulp at h=0xc4ba (x=-4.72656): table 0x8018, correct 0x8016
+    table[-inf]: gelu 0xfe00, gelu-quick 0xfe00 (limit is -0)
+  ggml_table_gelu_quick_f16: 1 entries differ, max 32256 fp16 ulp at h=0xfc00 (x=-inf)
+  entries whose fp32 value lies within 1/64 fp16 ulp of a rounding midpoint (libm-dependent): gelu 1771, gelu-quick 1796
+
+exp on the softmax/flash-attention domain (x <= 0, outputs >= 2^-126), max ulp:
+  FMA family   1.953580 ulp at x=-0x1.4cb74ap+2
+  AVX-512      2.237783 ulp at x=-0x1.238b92p+2
+  SSE2 no FMA  1.972694 ulp at x=-0x1.4cb9f8p+2
+  SVE FEXPA    65.423889 ulp at x=-0x1.5242cap+6
+  glibc expf   0.501637 ulp at x=-0x1.ce651ep-8
+
+real	6m46.555s
+user	22m37.289s
+sys	0m0.118s

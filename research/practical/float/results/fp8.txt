@@ -1,0 +1,7 @@
+ggml_fp32_to_f8_e4m3 vs nearest-even saturating reference, all 2^32: 0 mismatches
+ggml_fp32_to_ue4m3 vs nearest-even saturating reference, all positive non-NaN: 7340093 mismatches (ties not to even 56, subnormal range 1048581, top binade/saturation 6291456, other 0); e.g. 0x43cfffff=0x1.9ffffep+8 -> ggml 0x7e, ref 0x7d
+  (the source carries a TODO for exactly these deviations: ggml-impl.h ggml_fp32_to_ue4m3)
+
+real	0m35.170s
+user	1m9.676s
+sys	0m0.004s

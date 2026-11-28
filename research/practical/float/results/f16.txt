@@ -1,0 +1,45 @@
+fp16->fp32 over all 65536 inputs (bitwise, NaN payload included):
+  ggml portable vs integer ref:            0 mismatches (first -1)
+  ggml portable (FTZ+DAZ) vs integer ref:  0 mismatches (first -1)
+  F16C vcvtph2ps vs integer ref:           0 mismatches (first -1)
+  NaN inputs 2046; portable output = sign|quiet|payload<<13 for 2046 of them
+
+fp32->fp16 over all 2^32 inputs (non-NaN bitwise vs integer RNE reference; 16777214 NaN inputs checked for NaN-with-sign only):
+  ggml portable                                  non-NaN mismatches           0; NaN not-NaN-or-sign-wrong 0
+  ggml portable, FTZ+DAZ                         non-NaN mismatches           0; NaN not-NaN-or-sign-wrong 0
+  portable on x87 (excess precision, standard)   non-NaN mismatches  1828646904 (first 0x47801001 = 0x1.002002p+16 -> ref 0x7c00); NaN not-NaN-or-sign-wrong 0
+  portable on x87 (excess precision, fast)       non-NaN mismatches  1828646904 (first 0x47801001 = 0x1.002002p+16 -> ref 0x7c00); NaN not-NaN-or-sign-wrong 0
+  s390 VXE lane model                            non-NaN mismatches           0; NaN not-NaN-or-sign-wrong 0
+  F16C hardware                                  non-NaN mismatches           0; NaN not-NaN-or-sign-wrong 0
+
+x87 std: positive finite inputs that should overflow to inf but do not: 914323452 (from 0x1.002002p+16 to 0x1.fffffep+125)
+  other mismatches (non-overflow): 0
+  x87 std  f=65504        -> 0x7bff (ref 0x7bff, plain portable 0x7bff)
+  x87 std  f=65520        -> 0x7bff (ref 0x7bff, plain portable 0x7bff)
+  x87 std  f=65520        -> 0x7c00 (ref 0x7c00, plain portable 0x7c00)
+  x87 std  f=65536        -> 0x7c00 (ref 0x7c00, plain portable 0x7c00)
+  x87 std  f=100000       -> 0x7e1a (ref 0x7c00, plain portable 0x7c00)
+  x87 std  f=3e+38        -> 0x7c00 (ref 0x7c00, plain portable 0x7c00)
+
+x87 fast: positive finite inputs that should overflow to inf but do not: 914323452 (from 0x1.002002p+16 to 0x1.fffffep+125)
+  other mismatches (non-overflow): 0
+  x87 fast f=65504        -> 0x7bff (ref 0x7bff, plain portable 0x7bff)
+  x87 fast f=65520        -> 0x7bff (ref 0x7bff, plain portable 0x7bff)
+  x87 fast f=65520        -> 0x7c00 (ref 0x7c00, plain portable 0x7c00)
+  x87 fast f=65536        -> 0x7c00 (ref 0x7c00, plain portable 0x7c00)
+  x87 fast f=100000       -> 0x7e1a (ref 0x7c00, plain portable 0x7c00)
+  x87 fast f=3e+38        -> 0x7c00 (ref 0x7c00, plain portable 0x7c00)
+
+NaN fp32->fp16 (input: portable / s390 model / F16C / int-ref(x86 policy))
+  0x7f800001: 0x7e00 0x7e00 0x7e00 0x7e00
+  0x7fc00000: 0x7e00 0x7e00 0x7e00 0x7e00
+  0xffc00001: 0xfe00 0xfe00 0xfe00 0xfe00
+  0x7f802000: 0x7e00 0x7e00 0x7e01 0x7e01
+  0x7fbfffff: 0x7e00 0x7e00 0x7fff 0x7fff
+  0xffffffff: 0xfe00 0xfe00 0xffff 0xffff
+NaN fp16->fp32 (input: portable(x86 mulss) / F16C)
+  0x7c01: 0x7fc02000 0x7fc02000
+  0x7e00: 0x7fc00000 0x7fc00000
+  0xfe01: 0xffc02000 0xffc02000
+  0x7dff: 0x7fffe000 0x7fffe000
+  0xffff: 0xffffe000 0xffffe000

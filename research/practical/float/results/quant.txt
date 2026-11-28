@@ -1,0 +1,122 @@
+Q8_0/Q8_1 element quantiser, every positive finite amax (2^31 - 2^23 - 1 values), x = +amax and x = -amax:
+variant            q(+amax)!=127 q(-amax)!=-127   emits -128 with finite id first amax     first amax with finite id
+ref (scalar)           50200579     50200579            0            126 0x1p-149       0x1p-149
+x86 AVX/AVX2           50200576     50200576     50200576              0 0x1p-149       0x0p+0
+ARM NEON               50200579     50200579            0            126 0x1p-149       0x1p-149
+RISC-V RVV             50200579     50200579            0            126 0x1p-149       0x1p-149
+WASM SIMD              50200579     50200579            0            126 0x1p-149       0x1p-149
+POWER9 (vrfin)         50200579     50200579            0            126 0x1p-149       0x1p-149
+POWER9 (xvrspi)        50200579     50200579            0            126 0x1p-149       0x1p-149
+s390 VXE                     63     50200579     50200516            126 0x1p-149       0x1p-149
+LoongArch LASX                0     50200576     50200576              0 0x1p-149       0x0p+0
+(WASM truncates, so +-126 at the endpoint is counted as normal for it)
+degenerate blocks (all 32 values in [-amax, amax]); q for x = amax, -amax, 0:
+  amax=0x1p-125     d=0x1.0204p-132 id_ref=inf        id_127=inf        : ref (scalar) 0/0/0; x86 AVX/AVX2 -128/-128/-128; ARM NEON -1/0/0; RISC-V RVV -1/0/-1; WASM SIMD -1/0/0; POWER9 (vrfin) -1/0/0; POWER9 (xvrspi) -1/0/0; s390 VXE 127/-128/-128; LoongArch LASX 127/-128/-128;
+  amax=0x1.f79e2ep-122 d=0x1.fb956p-129 id_ref=inf        id_127=inf        : ref (scalar) 0/0/0; x86 AVX/AVX2 -128/-128/-128; ARM NEON -1/0/0; RISC-V RVV -1/0/-1; WASM SIMD -1/0/0; POWER9 (vrfin) -1/0/0; POWER9 (xvrspi) -1/0/0; s390 VXE 127/-128/-128; LoongArch LASX 127/-128/-128;
+  amax=0x1.029d56p-121 d=0x1.04a6ap-128 id_ref=0x1.f6dd3ep+127 id_127=0x1.f6dd36p+127 : ref (scalar) 127/-127/0; x86 AVX/AVX2 127/-127/0; ARM NEON 127/-127/0; RISC-V RVV 127/-127/0; WASM SIMD 127/-127/0; POWER9 (vrfin) 127/-127/0; POWER9 (xvrspi) 127/-127/0; s390 VXE 127/-127/0; LoongArch LASX 127/-127/0;
+  amax=0x1.1039d4p-123 d=0x1.125eap-130 id_ref=inf        id_127=inf        : ref (scalar) 0/0/0; x86 AVX/AVX2 -128/-128/-128; ARM NEON -1/0/0; RISC-V RVV -1/0/-1; WASM SIMD -1/0/0; POWER9 (vrfin) -1/0/0; POWER9 (xvrspi) -1/0/0; s390 VXE 127/-128/-128; LoongArch LASX 127/-128/-128;
+  amax=0x1.16c2p-133 d=0x1.19p-140  id_ref=inf        id_127=inf        : ref (scalar) 0/0/0; x86 AVX/AVX2 -128/-128/-128; ARM NEON -1/0/0; RISC-V RVV -1/0/-1; WASM SIMD -1/0/0; POWER9 (vrfin) -1/0/0; POWER9 (xvrspi) -1/0/0; s390 VXE 127/-128/-128; LoongArch LASX 127/-128/-128;
+  amax=0x1p-142     d=0x1p-149     id_ref=inf        id_127=inf        : ref (scalar) 0/0/0; x86 AVX/AVX2 -128/-128/-128; ARM NEON -1/0/0; RISC-V RVV -1/0/-1; WASM SIMD -1/0/0; POWER9 (vrfin) -1/0/0; POWER9 (xvrspi) -1/0/0; s390 VXE 127/-128/-128; LoongArch LASX 127/-128/-128;
+  amax=0x1p-149     d=0x0p+0       id_ref=0x0p+0     id_127=inf        : ref (scalar) 0/0/0; x86 AVX/AVX2 -128/-128/-128; ARM NEON 0/0/0; RISC-V RVV 0/0/0; WASM SIMD 0/0/0; POWER9 (vrfin) 0/0/0; POWER9 (xvrspi) 0/0/0; s390 VXE 0/0/0; LoongArch LASX 127/-128/-128;
+block containing +inf (amax=inf): q for x = 1.0, 0.0, inf: ref (scalar) 0/0/0; x86 AVX/AVX2 0/0/-128; ARM NEON 0/0/0; RISC-V RVV 0/0/-1; WASM SIMD 0/0/0; POWER9 (vrfin) 0/0/0; POWER9 (xvrspi) 0/0/0; s390 VXE 0/0/-128; LoongArch LASX 0/0/-128;
+
+amax=1 (id_ref=0x1.fcp+6, id_127=0x1.fcp+6): all 2130706434 x in [-amax,amax]; x*id_ref exact ties 258, x*id_127 exact ties 258
+  x86 AVX/AVX2       differs from ref on         128 inputs  e.g. x=0x1.42850ap-6: x*id_ref=0x1.4p+1 ref 3, x86 AVX/AVX2 2 (x*id_127=0x1.4p+1)
+  ARM NEON           differs from ref on         128 inputs  e.g. x=0x1.42850ap-6: x*id_ref=0x1.4p+1 ref 3, ARM NEON 2 (x*id_127=0x1.4p+1)
+  RISC-V RVV         differs from ref on         128 inputs  e.g. x=0x1.42850ap-6: x*id_ref=0x1.4p+1 ref 3, RISC-V RVV 2 (x*id_127=0x1.4p+1)
+  WASM SIMD          differs from ref on    75035114 inputs  e.g. x=0x1.064p-8: x*id_ref=0x1.04338p-1 ref 1, WASM SIMD 0 (x*id_127=0x1.04338p-1)
+  POWER9 (vrfin)     differs from ref on         128 inputs  e.g. x=0x1.42850ap-6: x*id_ref=0x1.4p+1 ref 3, POWER9 (vrfin) 2 (x*id_127=0x1.4p+1)
+  POWER9 (xvrspi)    differs from ref on           0 inputs
+  s390 VXE           differs from ref on           0 inputs
+  LoongArch LASX     differs from ref on         128 inputs  e.g. x=0x1.42850ap-6: x*id_ref=0x1.4p+1 ref 3, LoongArch LASX 2 (x*id_127=0x1.4p+1)
+
+amax=127 (id_ref=0x1p+0, id_127=0x1p+0): all 2247884802 x in [-amax,amax]; x*id_ref exact ties 254, x*id_127 exact ties 254
+  x86 AVX/AVX2       differs from ref on         128 inputs  e.g. x=0x1.88p+4: x*id_ref=0x1.88p+4 ref 25, x86 AVX/AVX2 24 (x*id_127=0x1.88p+4)
+  ARM NEON           differs from ref on         128 inputs  e.g. x=0x1.88p+4: x*id_ref=0x1.88p+4 ref 25, ARM NEON 24 (x*id_127=0x1.88p+4)
+  RISC-V RVV         differs from ref on         128 inputs  e.g. x=0x1.88p+4: x*id_ref=0x1.88p+4 ref 25, RISC-V RVV 24 (x*id_127=0x1.88p+4)
+  WASM SIMD          differs from ref on    75366400 inputs  e.g. x=0x1.016p-1: x*id_ref=0x1.016p-1 ref 1, WASM SIMD 0 (x*id_127=0x1.016p-1)
+  POWER9 (vrfin)     differs from ref on         128 inputs  e.g. x=0x1.88p+4: x*id_ref=0x1.88p+4 ref 25, POWER9 (vrfin) 24 (x*id_127=0x1.88p+4)
+  POWER9 (xvrspi)    differs from ref on           0 inputs
+  s390 VXE           differs from ref on           0 inputs
+  LoongArch LASX     differs from ref on         128 inputs  e.g. x=0x1.88p+4: x*id_ref=0x1.88p+4 ref 25, LoongArch LASX 24 (x*id_127=0x1.88p+4)
+
+amax=0.1 (id_ref=0x1.3d8p+10, id_127=0x1.3d8p+10): all 2073663900 x in [-amax,amax]; x*id_ref exact ties 246, x*id_127 exact ties 246
+  x86 AVX/AVX2       differs from ref on         140 inputs  e.g. x=0x1.d06da8p-9: x*id_ref=0x1.2p+2 ref 5, x86 AVX/AVX2 4 (x*id_127=0x1.2p+2)
+  ARM NEON           differs from ref on         140 inputs  e.g. x=0x1.d06da8p-9: x*id_ref=0x1.2p+2 ref 5, ARM NEON 4 (x*id_127=0x1.2p+2)
+  RISC-V RVV         differs from ref on         140 inputs  e.g. x=0x1.d06da8p-9: x*id_ref=0x1.2p+2 ref 5, RISC-V RVV 4 (x*id_127=0x1.2p+2)
+  WASM SIMD          differs from ref on    71838186 inputs  e.g. x=0x1.9cep-12: x*id_ref=0x1.0007e8p-1 ref 1, WASM SIMD 0 (x*id_127=0x1.0007e8p-1)
+  POWER9 (vrfin)     differs from ref on         140 inputs  e.g. x=0x1.d06da8p-9: x*id_ref=0x1.2p+2 ref 5, POWER9 (vrfin) 4 (x*id_127=0x1.2p+2)
+  POWER9 (xvrspi)    differs from ref on           0 inputs
+  s390 VXE           differs from ref on           0 inputs
+  LoongArch LASX     differs from ref on         140 inputs  e.g. x=0x1.d06da8p-9: x*id_ref=0x1.2p+2 ref 5, LoongArch LASX 4 (x*id_127=0x1.2p+2)
+
+amax=1000 (id_ref=0x1.041894p-3, id_127=0x1.041894p-3): all 2297692162 x in [-amax,amax]; x*id_ref exact ties 256, x*id_127 exact ties 256
+  x86 AVX/AVX2       differs from ref on         132 inputs  e.g. x=0x1.3af5ecp+4: x*id_ref=0x1.4p+1 ref 3, x86 AVX/AVX2 2 (x*id_127=0x1.4p+1)
+  ARM NEON           differs from ref on         132 inputs  e.g. x=0x1.3af5ecp+4: x*id_ref=0x1.4p+1 ref 3, ARM NEON 2 (x*id_127=0x1.4p+1)
+  RISC-V RVV         differs from ref on         132 inputs  e.g. x=0x1.3af5ecp+4: x*id_ref=0x1.4p+1 ref 3, RISC-V RVV 2 (x*id_127=0x1.4p+1)
+  WASM SIMD          differs from ref on    74578934 inputs  e.g. x=0x1.f8p+1: x*id_ref=0x1.000832p-1 ref 1, WASM SIMD 0 (x*id_127=0x1.000832p-1)
+  POWER9 (vrfin)     differs from ref on         132 inputs  e.g. x=0x1.3af5ecp+4: x*id_ref=0x1.4p+1 ref 3, POWER9 (vrfin) 2 (x*id_127=0x1.4p+1)
+  POWER9 (xvrspi)    differs from ref on           0 inputs
+  s390 VXE           differs from ref on           0 inputs
+  LoongArch LASX     differs from ref on         132 inputs  e.g. x=0x1.3af5ecp+4: x*id_ref=0x1.4p+1 ref 3, LoongArch LASX 2 (x*id_127=0x1.4p+1)
+
+amax=3 (id_ref=0x1.52aaaap+5, id_127=0x1.52aaaap+5): all 2155872258 x in [-amax,amax]; x*id_ref exact ties 258, x*id_127 exact ties 258
+  x86 AVX/AVX2       differs from ref on         140 inputs  e.g. x=0x1.2e5cbap-2: x*id_ref=0x1.9p+3 ref 13, x86 AVX/AVX2 12 (x*id_127=0x1.9p+3)
+  ARM NEON           differs from ref on         140 inputs  e.g. x=0x1.2e5cbap-2: x*id_ref=0x1.9p+3 ref 13, ARM NEON 12 (x*id_127=0x1.9p+3)
+  RISC-V RVV         differs from ref on         140 inputs  e.g. x=0x1.2e5cbap-2: x*id_ref=0x1.9p+3 ref 13, RISC-V RVV 12 (x*id_127=0x1.9p+3)
+  WASM SIMD          differs from ref on    71270154 inputs  e.g. x=0x1.88ap-7: x*id_ref=0x1.03b48p-1 ref 1, WASM SIMD 0 (x*id_127=0x1.03b48p-1)
+  POWER9 (vrfin)     differs from ref on         140 inputs  e.g. x=0x1.2e5cbap-2: x*id_ref=0x1.9p+3 ref 13, POWER9 (vrfin) 12 (x*id_127=0x1.9p+3)
+  POWER9 (xvrspi)    differs from ref on           0 inputs
+  s390 VXE           differs from ref on           0 inputs
+  LoongArch LASX     differs from ref on         140 inputs  e.g. x=0x1.2e5cbap-2: x*id_ref=0x1.9p+3 ref 13, LoongArch LASX 12 (x*id_127=0x1.9p+3)
+
+sampled: 4000000 blocks of 32 (gaussian fp32)
+  variant            elements != ref  blocks != ref   mean |q*d-x|/d mean signed toward-zero bias
+  ref (scalar)            0.000e+00      0.000e+00          0.24218           -0.00054
+  x86 AVX/AVX2            2.164e-06      6.925e-05          0.24218           -0.00054
+  ARM NEON                1.727e-06      5.525e-05          0.24218           -0.00054
+  RISC-V RVV              1.727e-06      5.525e-05          0.24218           -0.00054
+  WASM SIMD               4.897e-01      1.000e+00          0.49022           -0.49022
+  POWER9 (vrfin)          1.727e-06      5.525e-05          0.24218           -0.00054
+  POWER9 (xvrspi)         0.000e+00      0.000e+00          0.24218           -0.00054
+  s390 VXE                0.000e+00      0.000e+00          0.24218           -0.00054
+  LoongArch LASX          2.164e-06      6.925e-05          0.24218           -0.00054
+
+sampled: 4000000 blocks of 32 (gaussian rounded to fp16)
+  variant            elements != ref  blocks != ref   mean |q*d-x|/d mean signed toward-zero bias
+  ref (scalar)            0.000e+00      0.000e+00          0.24219           -0.00032
+  x86 AVX/AVX2            1.462e-04      4.226e-03          0.24219           -0.00037
+  ARM NEON                8.228e-05      2.196e-03          0.24219           -0.00041
+  RISC-V RVV              8.228e-05      2.196e-03          0.24219           -0.00041
+  WASM SIMD               4.898e-01      1.000e+00          0.49008           -0.49008
+  POWER9 (vrfin)          8.228e-05      2.196e-03          0.24219           -0.00041
+  POWER9 (xvrspi)         0.000e+00      0.000e+00          0.24219           -0.00032
+  s390 VXE                0.000e+00      0.000e+00          0.24219           -0.00032
+  LoongArch LASX          1.462e-04      4.226e-03          0.24219           -0.00037
+
+sampled: 4000000 blocks of 32 (gaussian rounded to bf16)
+  variant            elements != ref  blocks != ref   mean |q*d-x|/d mean signed toward-zero bias
+  ref (scalar)            0.000e+00      0.000e+00          0.24226            0.00075
+  x86 AVX/AVX2            1.338e-03      2.329e-02          0.24226            0.00036
+  ARM NEON                7.826e-04      6.267e-03          0.24226           -0.00004
+  RISC-V RVV              7.826e-04      6.267e-03          0.24226           -0.00004
+  WASM SIMD               4.908e-01      1.000e+00          0.49004           -0.49004
+  POWER9 (vrfin)          7.826e-04      6.267e-03          0.24226           -0.00004
+  POWER9 (xvrspi)         0.000e+00      0.000e+00          0.24226            0.00075
+  s390 VXE                0.000e+00      0.000e+00          0.24226            0.00075
+  LoongArch LASX          1.338e-03      2.329e-02          0.24226            0.00036
+
+nearest_int (x + 12582912.f trick) vs rintf (RNE) for all |x| <= 4194303 (its asserted domain): 2499805178 agree, 0 disagree
+  outside the domain (1795162118 patterns incl. inf/NaN): nearest_int(4194304)=-4194304, (4194304.5)=-4194304, (8388608)=-2097152, (-4194305)=4194302, (inf)=-4194304, (NaN)=0
+
+Q8_K, every finite nonzero signed extreme m (iscale=-127/m), elements x=m and x=-m:
+  ref (x86, ARM, others)   endpoints not (-127,127): 100401152 (with finite iscale: 00x0p+0); emits -128: 0; first m 0x1p-149
+  RISC-V RVV               endpoints not (-127,127): 100401152 (with finite iscale: 00x0p+0); emits -128: 100401152; first m 0x1p-149
+  WASM SIMD                endpoints not (-127,127): 100401152 (with finite iscale: 00x0p+0); emits -128: 100401152; first m 0x1p-149
+  m=0x1.f79e2ep-122: iscale=-inf; nearest_int(iscale*m)=-4194304 (assert |.|<=4194303 FAILS); ref q(m)=0 q(-m)=0 q(0)=0; RVV -128/127/127; WASM -128/127/0
+  m=-0x1.f79e2ep-122: iscale=inf; nearest_int(iscale*m)=-4194304 (assert |.|<=4194303 FAILS); ref q(m)=0 q(-m)=0 q(0)=0; RVV -128/127/127; WASM -128/127/0
+  m=0x1.b38fb8p-127: iscale=-inf; nearest_int(iscale*m)=-4194304 (assert |.|<=4194303 FAILS); ref q(m)=0 q(-m)=0 q(0)=0; RVV -128/127/127; WASM -128/127/0
+
+real	4m32.684s
+user	8m55.825s
+sys	0m0.297s

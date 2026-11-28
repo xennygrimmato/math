@@ -1,0 +1,7 @@
+fp32->bf16 over all 2^32 inputs, bitwise including NaN payloads:
+  ggml_compute_fp32_to_bf16 vs integer RNE ref:        0 mismatches
+  SDM model of vcvtne2ps2bf16 vs the instruction here: 0 mismatches
+  vcvtne2ps2bf16 (ggml_fp32_to_bf16_row AVX512-BF16 body) vs ref: 16711678 mismatches (16711678 with fp32-subnormal input, 0 other); first 0x00008001
+  expected count if the only difference is DAZ on subnormals whose RNE result is nonzero: 16711678
+  witness: x=0x007fffff (0x1.fffffcp-127): ref 0x0080, AVX512-BF16 0x0000
+bf16->fp32->bf16 round trip over 65536 inputs (sNaN excluded: they come back quieted): 0 mismatches

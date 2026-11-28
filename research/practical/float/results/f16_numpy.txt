@@ -1,0 +1,3 @@
+numpy 2.5.3: non-NaN mismatches vs integer reference: 0
+numpy: non-NaN mismatches vs ggml portable replica: 0
+numpy: NaN inputs whose fp16 bits differ from the payload-keeping x86 policy: 8388606
