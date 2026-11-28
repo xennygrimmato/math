@@ -3428,3 +3428,13 @@ quadratic-question agent: construct from the F₄ mechanism, or a shape-restrict
   remains open (8 inputs is beyond the tools).
 - [C] Open: 3 forms in >= 7 variables; any bilinear map; unbounded gap.
 - Not refereed. Note: `research/mm/quadratic-question.md`; tools `tools/mcq/`.
+
+## 28 Nov 2026 (late) — practical track, round 2 started
+
+- H53: the F1 pattern (non-widening i16 reduction after a widening multiply) recurs in kernels the first audit
+  only inventoried (RVV 512/1024, IQ1_S/M, SpacemiT IME, KleidiAI, AVX-512 repack) or in other runtimes (ncnn, MNN).
+  Agent (execution) launched: line-by-line audit, output `research/practical/audit2/`.
+- H54: small float helpers (fp16 conversion, vector expf, GELU/SiLU tables, quantiser rounding) differ between
+  architecture variants or from IEEE on some of the 2^32 inputs. Exhaustive enumeration of our own replicas.
+  Agent (execution) launched: output `research/practical/float/`.
+- Rule kept: no upstream code is built or run; nothing is filed.
