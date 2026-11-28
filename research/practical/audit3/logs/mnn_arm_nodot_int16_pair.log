@@ -1,0 +1,12 @@
+witness K=16: qw = [-128, -128, -128, -128, -128, -128, -128, -128, -128, -128, -128, -128, -128, -128, -128, 127]
+              qa = [-128, -128, -128, -128, -128, -128, -128, -128, -128, -128, -128, -128, -128, -128, -128, 127]
+  exact int32 dot 261889, ARM no-dotprod kernel -196863 (wrapped lanes 7, error -458752 = 7 x -65536)
+  float output error -14.1100 (true output sum(w*x) = 1.0000)
+K=4096: ReLU acts, Gaussian weights: 0/2000 dot products wrong (0 wrapped lanes)
+K=1024: ReLU acts, Gaussian weights: 0/4000 dot products wrong (0 wrapped lanes)
+K=4096: weights clipped below at -2 (2.3% at the minimum), ReLU acts: 499/2000 dot products wrong
+K=4096 ternary weights, ReLU acts: 500/500 dot products wrong; share of activation bytes = -128: 0.509
+K=4096 ternary weights, SiLU acts: 376/500 dot products wrong; share of activation bytes = -128: 0.079
+K=4096 4-bit-grid weights, ReLU acts: 440/500 dot products wrong; share of activation bytes = -128: 0.505
+K=4096 Gaussian weights, SiLU acts: 0/500 dot products wrong; share of activation bytes = -128: 0.088
+K=4096 ternary weights, Gaussian acts: 0/500 dot products wrong; share of activation bytes = -128: 0.000

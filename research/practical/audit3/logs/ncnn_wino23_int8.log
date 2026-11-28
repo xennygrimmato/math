@@ -1,0 +1,7 @@
+random tiles: 2000/2000 identical to direct int32 convolution
+max|U| = 1143 (int16 margin 31624), max|V| = 508 (margin 32259)
+max per-channel |U_k V_k| = 580644; M_k itself wraps from inch > 3698
+output is exact iff |4t| < 2^31 (wrapping int32 arithmetic is exact mod 2^32, then >>2 of a multiple of 4):
+  |t| <= 145161*inch  ->  exact for inch <= 3698; direct path exact for inch <= 14793
+witness inch=3698 all 127: direct 536805378, winograd23 536805378
+witness inch=3699 all 127: direct 536950539, winograd23 -536791285

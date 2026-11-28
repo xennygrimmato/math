@@ -72,7 +72,7 @@ dispatcher defaults.
 - Reachability (estimate, not measured on models): zero-mean weights stay 10–30 times below the limit;
   positive activations with mostly positive filters (both mean about 63) cross it near 128 channels.
 - Side note: the SIMD float division by 576 is off by one in 1.56% of values with
-  1,864,137 ≤ |t| ≤ 3,728,270 (exhaustive over all 7,456,541 non-wrapping t); the scalar tail is exact.
+  1,864,137 ≤ |t| ≤ 2,097,149 (116,508 values; range corrected in audit 3; exhaustive over all 7,456,541 non-wrapping t); the scalar tail is exact.
 - Fix: do not use Winograd43 for `num_input >= 26` (Winograd23 has headroom 2^31/4), or widen.
 
 ### Searches for prior reports (none found)

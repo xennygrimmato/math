@@ -1,0 +1,61 @@
+## [issue] float2int8 inf -> 0
+## [pull-request] float2int8 inf -> 0
+## [issue] int8 inf -> 10
+    #5279 [open] NCNN Int8 quantizated model load failed.
+    #6409 [open] X86静态库编译 CPU加载正常 预测正常 GPU崩溃
+    #6819 [closed] 如何对PNNX导出的动态模型进行INT8量化？
+    #6488 [closed] 无法进行int8量化，量化模型大小为0B
+    #6294 [closed] ncnn2int8量化时出现“Floating point exception (core dumped)”求助
+    #6395 [closed] This layer need to be quantized, but no scale param
+## [pull-request] int8 inf -> 7
+    #7079 [open] riscv: add the SpaceMiT IME2 build option and an IME2 GEMM path
+    #7080 [open] riscv(sdpa): IME2 flash prefill and an M=1 RVV decode path
+    #6669 [open] feat: add TopK, Gather, GatherElements, Expand, Tile, and Mod operators
+    #6945 [closed] pnnx for torch exported program
+    #6831 [closed] x86/arm/mips/loongarch/riscv gemm block quantization optimization
+    #6933 [closed] pnnx support torch exported program
+## [issue] int8 nan -> 16
+    #7191 [closed] Vulkan Mish Produces NaN for Large Positive FP32 Values on AMD Windows (AMD Radeon RX 6700)
+    #6057 [open] Android 分割模型cpu正常，vulkan不对
+    #7241 [closed] Mali-G925 上开启 cooperative matrix 后 Convolution 和 int8 Gemm 结果错误
+    #7019 [closed] aarch64：padding 之后内核分发使用了过期的 elempack → `conv3x3s2_pack4_neon` 越界读（非确定性 NaN / SIGSEGV），触发输入为合法的 dims=2 Mat
+    #6488 [closed] 无法进行int8量化，量化模型大小为0B
+    #6294 [closed] ncnn2int8量化时出现“Floating point exception (core dumped)”求助
+## [pull-request] int8 nan -> 8
+    #7312 [open] powerpc: add AltiVec (VMX) backend, VSX fast paths and PS3 Cell support
+    #7080 [open] riscv(sdpa): IME2 flash prefill and an M=1 RVV decode path
+    #6669 [open] feat: add TopK, Gather, GatherElements, Expand, Tile, and Mod operators
+    #6945 [closed] pnnx for torch exported program
+    #6831 [closed] x86/arm/mips/loongarch/riscv gemm block quantization optimization
+    #6933 [closed] pnnx support torch exported program
+## [issue] cvttps -> 0
+## [pull-request] cvttps -> 1
+    #6549 [closed] more opearation support for binaryop
+## [issue] quantize infinity -> 0
+## [pull-request] quantize infinity -> 5
+    #7312 [open] powerpc: add AltiVec (VMX) backend, VSX fast paths and PS3 Cell support
+    #7079 [open] riscv: add the SpaceMiT IME2 build option and an IME2 GEMM path
+    #7080 [open] riscv(sdpa): IME2 flash prefill and an M=1 RVV decode path
+    #6831 [closed] x86/arm/mips/loongarch/riscv gemm block quantization optimization
+    #6439 [closed] gemm block quantization infrastructure for llm decoder style
+## [issue] winograd23 int8 -> 3
+    #1377 [closed] Segmentation fault (core dumped) on jetson nano with vulkan
+    #840 [closed] Build error without neon
+    #801 [closed] without NEON编译出错
+## [pull-request] winograd23 int8 -> 4
+    #7308 [closed] Convolution3D Vulkan operator (Conv2D parity: direct / 1x1x1 / GEMM / 3×3×3 Winograd / Cooperative Matrix)
+    #6910 [closed] Convolution3D Vulkan operator (Conv2D parity: direct / 1x1x1 / GEMM / 3×3×3 Winograd /   Cooperative Matrix)
+    #6972 [closed] various workaround for adreno cooperative matrix shader
+    #6662 [closed] massive mips and loongarch optimization
+## [issue] winograd int8 576 -> 1
+    #576 [closed] pytorch->onnx->ncnn flatten(squueze) problem
+## [pull-request] winograd int8 576 -> 3
+    #7308 [closed] Convolution3D Vulkan operator (Conv2D parity: direct / 1x1x1 / GEMM / 3×3×3 Winograd / Cooperative Matrix)
+    #7269 [closed] vulkan: add QCOM cooperative matrix conversion paths
+    #7093 [closed] riscv: add int8 convolution winograd
+## [issue] int8 lstm zero -> 0
+## [pull-request] int8 lstm zero -> 4
+    #7152 [open] Validate runtime blob shapes in GRU, RNN, LSTM, DeformableConv2D, Gemm and MultiHeadAttention, and check int8 scale records
+    #7312 [open] powerpc: add AltiVec (VMX) backend, VSX fast paths and PS3 Cell support
+    #7269 [closed] vulkan: add QCOM cooperative matrix conversion paths
+    #6941 [closed] pnnx for torch exported program

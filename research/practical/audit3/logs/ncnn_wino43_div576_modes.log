@@ -1,0 +1,3 @@
+truncation (x86, arm, riscv, loongarch): 116508 of 7456541 wrong; |t| range of wrong ones: 1864137..2097149; max |error| 1
+nearest-even (mips ftint_s_w, default MSACSR): 0 of 7456541 wrong; |t| range of wrong ones: -..-; max |error| 0
+example (truncation): t = -2097149, X = -1207957824, float product -2097148.875, result -2097148

@@ -3462,3 +3462,16 @@ quadratic-question agent: construct from the F₄ mechanism, or a shape-restrict
   emit -128 on non-degenerate blocks (the assumption the integer audit relies on).
 - Evidence: exhaustive runs of our replicas; x86 replicas matched our own intrinsics code on all 2^32 inputs.
   Nothing filed. Write-up `research/practical/float/findings.md`.
+
+## 29 Nov 2026 — audit 3 finished
+
+- [N] M1: MNN ARM int8 GEMM without dotprod puts two int8 products in one int16 lane (`smull` + `smlal2`);
+  wraps when all four bytes are -128. Reachable because asymmetric 8-bit weights and dynamic activations both
+  use -128 for the block/row minimum. Gaussian weights: 0 of 2000 dot products wrong; ternary or grid weights
+  with ReLU activations: most wrong (replica, not real models). Lead confirmed the instructions in the file.
+- [N] N4 (ncnn Winograd43) confirmed by reading on all five architectures; on ARM only without dotprod.
+  Off-by-one range of the float division corrected: 116,508 values with |t| in 1,864,137..2,097,149.
+- [N] Q1: ncnn x86 quantiser maps +inf and NaN to -127 (ARM: 127 and 0). Minor.
+- [N] Safe: all other ncnn int8 kernels read (<= 2 products per int16 lane, margin 509), MNN x86 and RVV kernels,
+  llama.cpp WASM layouts and tails. Winograd23 certified up to 3698 input channels.
+- Nothing filed. Write-up `research/practical/audit3/findings.md`.

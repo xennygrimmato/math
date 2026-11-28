@@ -1,0 +1,55 @@
+## [issue] int16 overflow -> 2
+    #1463 [closed] Windows如何确定是否使用了OpenCL？？
+    #343 [closed] int 8 overflow?
+## [pull-request] int16 overflow -> 1
+    #4765 [open] [QNN:Bugfix] Preserve calibrated MUL activation ranges for QNN export
+## [issue] smlal -> 0
+## [pull-request] smlal -> 0
+## [issue] overflow int8 arm -> 0
+## [pull-request] overflow int8 arm -> 4
+    #4976 [closed] [Vulkan:Feature] Add experimental ARM NX MatMul and INT8 Linear
+    #4892 [closed] [CPU:Perf] Vectorize the conv int8 bias-float init with a reciprocal
+    #4893 [closed] [CPU:Perf] Vectorize the conv int8 bias-float init with a corrected reciprocal
+    #4865 [closed] [CPU:Perf] Add an RVV kernel for conv int8 weight kernel sum
+## [issue] dotprod int8 wrong -> 0
+## [pull-request] dotprod int8 wrong -> 0
+## [issue] A53 int8 -> 2
+    #1956 [closed] Release note question
+    #438 [closed] 为什么量化后推理速度还不如 FP32呢？具体日志如下
+## [pull-request] A53 int8 -> 1
+    #5158 [open] [CPU:Bugfix] Size the int8 Winograd row buffer by the int8 UNIT
+## [issue] A72 -> 7
+    #4302 [closed] 更新0.8.2后 在红米K70上只输出一个token就结束了
+    #1140 [closed] rk3399板子上mnn线程越多，推理时间越长
+    #1485 [closed] Segmentation fault with quantized model
+    #1137 [closed] 开启armv82，基于aarch64-linux下直接编译报错，不开启则OK
+    #931 [closed] 32位arm7a编译的MNN动态库，测试fp16耗时不降，是因为MNN本身就不支持arm7a平台fp16加速吗？
+    #686 [closed] How to bind different sessions to different CPUs clusters?
+## [pull-request] A72 -> 0
+## [issue] Raspberry int8 -> 2
+    #3329 [closed] Performance Ceiling at ~600ms Inference on Raspberry Pi 5 in precision low mode
+    #1624 [closed] MNN master 编译Linux-aarch64报错
+## [pull-request] Raspberry int8 -> 0
+## [issue] MNNGemmInt8AddBiasScale_16x4_Unit -> 5
+    #2308 [closed] 交叉编译mnn报错，目标机器RV1109，mnn版本2.4.0
+    #1310 [closed] MNN aarch64 环境编译出错错误
+    #669 [closed] hisi 3516 cv500 build exception
+    #343 [closed] int 8 overflow?
+    #549 [closed] Report Build Issues Here | 编译报错问题统一收集
+## [pull-request] MNNGemmInt8AddBiasScale_16x4_Unit -> 0
+## [issue] low memory armv8 -> 7
+    #5191 [open] Dynamic int8 (DYNAMIC_QUANT_OPTIONS=2) output changed between 3.6.1 and 3.6.2 on a CTC text recogniser; proposal: an FP32-drift test and per-row activation scales
+    #3845 [closed] 在mac上运行 sherpa-mnn/kokoro-tts-zh-en-c-api，出现段错误崩溃
+    #2845 [closed] MNN 在 iOS平台上编译mnn_2.8.0_ios_llm.zip   release版本的方法
+    #2742 [closed] 汇编里为什么使用机器码，而不直接使用对应汇编指令？
+    #2733 [closed] [Regression]: Performance degradation in MNN 2.8.1 / 2.8.0 for Android CPU
+    #2736 [closed] RK3588 (A76+A55) + Ubuntu 22.04 + MNN_ARM82=ON: "MNNAbsMaxFP16.S:106: Error: operand 1 must be a SIMD vector register"
+## [pull-request] low memory armv8 -> 2
+    #4989 [closed] [CPU:Bugfix] 修复 packed FP16 residual 输出缺少饱和转换的问题
+    #4541 [closed] [CI:Chore] Update release workflow: enable LLM+OMNI, Android 16K page size, SME2 by default
+
+## Read (public web page, 2026-11-28):
+#343 "int 8 overflow?" (2019-09-19, closed): asks whether smull/smlal2 v0.8h in MNNGemmInt8AddBiasScale_16x4_Unit
+     overflows; collaborator answer "127 * 127 * 2 = 32258 < 32767"; closed by author. Predates asymmetric 8-bit
+     weights (clampMin = -128) and asymmetric dynamic activations ([-128,127]).
+#5191 (2026-11-19, open): dynamic-quant numerics drift between 3.6.1 and 3.6.2 on sdot/i8mm machines; unrelated.

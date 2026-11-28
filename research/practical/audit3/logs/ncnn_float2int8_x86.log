@@ -1,0 +1,15 @@
+sse vs x86 scalar: 2 differ (first 0x3effffff = 0.49999997: sse 1 scalar 0)
+sse vs arm: 830472193 differ; of which finite with |v| < 2^31: 2 (first 0x3effffff = 0.49999997: sse 1 arm 0)
+x86 scalar vs arm: 830472191 differ
+  v=0.49999997     sse    1  x86-scalar    0  arm    0
+  v=-0.49999997    sse   -1  x86-scalar    0  arm    0
+  v=0.5            sse    1  x86-scalar    1  arm    1
+  v=1.5            sse    2  x86-scalar    2  arm    2
+  v=2.14748352e+09 sse  127  x86-scalar  127  arm  127
+  v=2.14748365e+09 sse -127  x86-scalar -127  arm  127
+  v=3e+09          sse -127  x86-scalar -127  arm  127
+  v=inf            sse -127  x86-scalar -127  arm  127
+  v=-inf           sse -127  x86-scalar -127  arm -127
+  v=nan            sse -127  x86-scalar -127  arm    0
+  v=-3e+09         sse -127  x86-scalar -127  arm -127
+  v=1.00000002e+30 sse -127  x86-scalar -127  arm  127
