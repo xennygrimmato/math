@@ -3359,3 +3359,27 @@ known unfixed ones; about forty kernel families of llama.cpp and bitnet.cpp prov
 (z3; one in Lean); a requantisation compatibility table across TFLite, CMSIS-NN, gemmlowp and XNNPACK with
 four equalities proved over the whole domain. Not audited: anything needing upstream builds (denied here),
 ONNX Runtime, several kernels read only mechanically. Draft issue texts in `audit/drafts/`; nothing filed.
+
+## 28 Nov: a counterexample to "quadratic circuits are optimal for quadratic forms" (H49)
+
+**Claim (agent; checked independently by the lead).** Four quadratic forms in six variables over F₂ whose
+multiplicative complexity is at most 6 while every circuit with AND gates on affine functions of the inputs
+needs 7:
+  t0 = x0x1 + x2x3,  t1 = x0x4 + x2x5,  t2 = x0x4 + x0x5 + x2x4,  t3 = x0x2 + x1x4 + x3x5.
+6-AND circuit: g0 = x0(x2+x4); g1 = (x0+x2)(x0+x4+x5); g2 = x2(x0+x5); g3 = (x3+x4+g0+g1)(x1+g0+g2);
+g4 = (x0+x3+g0+g1)(x1+x2+x5+g0+g2); g5 = (x0+x3+x4+g0+g1)(x1+x2+g0+g2);
+t0 = g0+g2+g3+g5, t1 = g0+g2, t2 = x0+g1+g2, t3 = x0+g1+g4+g5. Gates g3, g4, g5 have degree 4.
+- Lead's check (`research/mm/quadratic/lead_check.py`, written without reading the agent's code): the
+  circuit equals the targets on all 64 inputs; and no space of dimension ≤ 6 containing the four forms
+  (modulo affine functions, as alternating forms) is spanned by rank-2 forms: all 133 842 distinct spaces
+  T + ⟨r₁, r₂⟩ over the 651 rank-2 forms checked; T itself contains no rank-2 form. Hence quadratic
+  complexity ≥ 7 > 6 ≥ MC.
+- Agent's checks: three evaluators for the circuit (one symbolic), three implementations for the
+  quadratic lower bound, an explicit 7-product quadratic circuit.
+- Context from the agent [N]: no counterexample in ≤ 5 variables (all 252 orbits, SAT + LRAT); 3 forms in 6
+  variables: none so far, one orbit running. Mechanism: with (p, q) the two coordinates of an F₄ product of
+  (x0, x2) and (x4, x5), x0·q + x2·p is quadratic because x² = x.
+- Status of the open question: Mirwald–Schnorr (1992) proved equality for one and two forms; Boyar–Find
+  (2018) state the case of more forms as open. This settles it negatively for four forms, pending the
+  agent's literature check for later work. Three forms: still open.
+- To do: exact MC of the set (refute 5 gates), minimality, a Lean proof, the write-up.
