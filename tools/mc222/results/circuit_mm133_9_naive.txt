@@ -1,0 +1,14 @@
+# problem mm133 n=12 ands=9 (bilinear: the products a_k*b_kj)
+# generator indices: 0 = constant 1, 1..n = inputs x0..x(n-1), n+1+i = gate i
+G 1 | 4
+G 1 | 5
+G 1 | 6
+G 2 | 7
+G 2 | 8
+G 2 | 9
+G 3 | 10
+G 3 | 11
+G 3 | 12
+O c1 13 16 19
+O c2 14 17 20
+O c3 15 18 21

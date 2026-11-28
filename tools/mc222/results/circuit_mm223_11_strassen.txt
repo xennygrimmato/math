@@ -1,0 +1,20 @@
+# problem mm223 n=10 ands=11 (bilinear: Strassen's 7 products for A*B[:,1:2], then 4 products a_ik*b_k3)
+# generator indices: 0 = constant 1, 1..n = inputs x0..x(n-1), n+1+i = gate i
+# inputs x0..x9 = a11 a12 a21 a22 b11 b12 b13 b21 b22 b23 ; gates are 11..21
+G 1 4 | 5 9
+G 3 4 | 5
+G 1 | 6 9
+G 4 | 8 5
+G 1 2 | 9
+G 3 1 | 5 6
+G 2 4 | 8 9
+G 1 | 7
+G 2 | 10
+G 3 | 7
+G 4 | 10
+O c11 11 14 15 17
+O c12 13 15
+O c13 18 19
+O c21 12 14
+O c22 11 12 13 16
+O c23 20 21

@@ -1,0 +1,5 @@
+lt3 k=2 UNSAT 0.0s vars=1381 (solver verdict, no proof checked)
+lt3 k=3 SAT 0.3s vars=2358 verified=True and_depth=3 :: g0=(x3)*(x0); g1=(x1+x4)*(x2+x3+x4+x5+g0); g2=(x2+x3+g0+g1)*(x3+x5+g0+g1); y0=x5+g2
+max3 k=6 SAT 9.9s vars=8783 verified=True and_depth=4 :: g0=(x1+x4)*(x0+x1+x2); g1=(x0+x1)*(x0+x4); g2=(x1+x5+g1)*(x1+x2+g1); g3=(x1+x2+x5+g1)*(x1+g1); g4=(x1+x4)*(x1+x4+g2); g5=(x1+x2+x3+x5+g0+g1+g4)*(x1+x3+x5+g0+g1+g2+g4); y0=x1+x5+g0+g1+g2+g3+g4+g5; y1=x0+g0+g1+g4; y2=x2+x5+g2+g3
+max3 k=5 SAT 42.1s vars=6774 verified=True and_depth=5 :: g0=(x5)*(x2); g1=(x1+x2+x4+g0)*(x1+x2+x3+g0); g2=(x1+x2+x3+x4+x5+g0+g1)*(x2+x5); g3=(x1+x2+x3+x4+g0+g1+g2)*(x1+x4); g4=(x0+x1+x2+x3+x4+g0+g3)*(x1+x2+x3+x4+g0+g1+g2); y0=x0+g4; y1=x1+g3; y2=x2+x5+g0
+max3 k=4 UNSAT 108.7s vars=5023 (solver verdict, no proof checked)

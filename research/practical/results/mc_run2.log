@@ -1,0 +1,36 @@
+relushare2 k=2 SAT 0.0s vars=283 verified=True and_depth=2 :: g0=(x0+x1+x2+x3)*(x0+x2); g1=(g0)*(g0); y0=g1
+relushare3 k=2 UNSAT 0.0s vars=1838 (solver verdict, no proof checked)
+relushare2 k=1 SAT 0.0s vars=128 verified=True and_depth=1 :: g0=(x0+x1+x2+x3)*(x0+x2); y0=g0
+relushare3 k=4 SAT 0.9s vars=4308 verified=True and_depth=4 :: g0=(x1+x4)*(x0+x1); g1=(x0+x2+x3+x4+x5+g0)*(x0+x3); g2=(x0+x1+x4+g1)*(x0+x2+x4+x5+g0); g3=(x0+x1+x2+x3+x5+g0+g1)*(g1+g2); y0=g1+g3; y1=g2
+relushare3 k=3 UNSAT 2.9s vars=2944 (solver verdict, no proof checked)
+relushare4 k=4 UNSAT 266.9s vars=22645 (solver verdict, no proof checked)
+signshare3 k=1 UNSAT 0.0s vars=662 (solver verdict, no proof checked)
+signshare3 k=2 SAT 0.0s vars=1381 verified=True and_depth=2 :: g0=(x0+x1+x4)*(x0+x1+x3+x4); g1=(x0+x3+x4+g0)*(x0+x1+x3+g0); y0=x0+x1+x2+x3+x4+x5+g0+g1
+signshare4 k=2 UNSAT 0.2s vars=6703 (solver verdict, no proof checked)
+signshare4 k=3 SAT 1.0s vars=11076 verified=True and_depth=3 :: g0=(x4)*(x0+x2+x4+x6); g1=(x5+g0)*(x1+g0); g2=(x2+g0+g1)*(x2+x6); y0=x2+x3+x7+g2
+satadd2 k=2 UNSAT 0.0s vars=386 (solver verdict, no proof checked)
+satadd2 k=3 SAT 0.2s vars=640 verified=True and_depth=3 :: g0=(x0+x1+x2+x3)*(x1+x2+x3); g1=(x0+x2+x3+g0)*(x1+x3); g2=(x2+x3+g0+g1)*(x0+x1+x3+g0); y0=x0+x2+g2; y1=x3+g1
+satadd3 k=3 UNSAT 0.8s vars=3530 (solver verdict, no proof checked)
+relushare4 k=5 TIMEOUT 300s
+relushare4 k=6 TIMEOUT 300s
+satadd3 k=4 UNSAT 99.1s vars=5023 (solver verdict, no proof checked)
+satadd3 k=5 SAT 104.4s vars=6774 verified=True and_depth=4 :: g0=(x0)*(x0+x3); g1=(x0+x1+g0)*(x1+x4); g2=(x1+x5+g1)*(x2+x5); g3=(x1+x5+g1+g2)*(x2+x3+x4+g0+g1+g2); g4=(x1+x5+g1+g2)*(x0+x3+x5+g2); y0=x0+x1+x3+x5+g1+g2+g4; y1=x0+x1+x4+g0+g3+g4; y2=x2+g2
+satadd4 k=5 TIMEOUT 300s
+argmaxthree2 k=3 UNSAT 2.5s vars=2944 (solver verdict, no proof checked)
+satadd4 k=6 TIMEOUT 300s
+satadd4 k=7 TIMEOUT 300s
+argmaxthree2 k=4 TIMEOUT 300s
+popcount5 k=2 UNSAT 0.1s vars=1056 (solver verdict, no proof checked)
+popcount5 k=3 SAT 0.1s vars=1649 verified=True and_depth=2 :: g0=(x0+x4)*(x1+x4); g1=(x0+x1+x3+x4)*(x2+x3); g2=(x3+g1)*(x3+x4+g0+g1); y0=x0+x1+x2+x3+x4; y1=x3+x4+g0+g1; y2=x3+g1+g2
+popcount6 k=3 UNSAT 5.8s vars=3530 (solver verdict, no proof checked)
+popcount6 k=4 SAT 18.8s vars=5023 verified=True and_depth=2 :: g0=(x0+x1+x3+x4+x5)*(x0+x2+x4); g1=(x3+x5)*(x1+x3); g2=(x0)*(x4); g3=(x0+x4+g0+g2)*(x3+g1+g2); y0=x0+x1+x2+x3+x4+x5; y1=x0+x3+x4+g0+g1+g2; y2=g2+g3
+popcount7 k=3 UNSAT 6.2s vars=7571 (solver verdict, no proof checked)
+popcount7 k=4 SAT 2.0s vars=10666 verified=True and_depth=2 :: g0=(x0+x2+x4+x5)*(x0+x1+x4+x5); g1=(x0+x5)*(x4+x5); g2=(x3+x6)*(x0+x1+x2+x3+x4+x5); g3=(x3+x5+g1+g2)*(x0+x4+g0+g1); y0=x0+x1+x2+x3+x4+x5+x6; y1=x0+x3+x4+g0+g1+g2; y2=x5+g1+g3
+argmaxthree2 k=5 TIMEOUT 300s
+argmaxthree2 k=6 TIMEOUT 300s
+mul3 k=6 TIMEOUT 300s
+mul3 k=7 TIMEOUT 300s
+mul3 k=8 TIMEOUT 300s
+mullo3 k=6 SAT 126.3s vars=8783 verified=True and_depth=2 :: g0=(x0+x3+x4)*(x4); g1=(x3)*(x1+x3+x4); g2=(x0)*(x3); g3=(x3)*(x0+x2+x4+x5+g0+g1); g4=(x0+x3)*(x3+x5+g2); g5=(x1+g0+g1)*(x3+x4+g1+g2); y0=g2; y1=x3+x4+g0+g1; y2=g0+g2+g3+g4+g5
+mul3 k=9 TIMEOUT 300s
+minmax3 k=5 SAT 21.2s vars=9306 verified=True and_depth=3 :: g0=(x0+x1+x2+x5)*(x0+x4); g1=(x1+g0)*(x2+x5); g2=(x2+x5)*(x2); g3=(x0+x1+x2+x3+x4+x5)*(x0+x2+x3+x4+x5+g0+g1+g2); g4=(x0+x1+x3+g0+g1+g2)*(x0+x3); y0=x3+g4; y1=x2+x4+x5+g2+g3+g4; y2=x2+g2; y3=x0+g4; y4=x1+x2+x5+g2+g3+g4; y5=x5+g2

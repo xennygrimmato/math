@@ -1,0 +1,14 @@
+# problem mm124 n=10 ands=8 (bilinear: the products a_k*b_kj)
+# generator indices: 0 = constant 1, 1..n = inputs x0..x(n-1), n+1+i = gate i
+G 1 | 3
+G 1 | 4
+G 1 | 5
+G 1 | 6
+G 2 | 7
+G 2 | 8
+G 2 | 9
+G 2 | 10
+O c1 11 15
+O c2 12 16
+O c3 13 17
+O c4 14 18
