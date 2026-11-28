@@ -208,11 +208,16 @@ shares were 40–60 %.
   * With about 5 GB of free disk and two or more such proofs in flight, the run would fill the disk.
     The CPU time would be tens of hours. It was stopped and nothing was recorded.
 * **⟨2,2,3⟩, k = 8** (2 helpers; 159 × 28 = 4452 cubes).
-  * Sample cubes without proof: H = {0,1} took 427 s (root 0) and 510 s (root 79); H = {0,3} took 85 s.
-  * The estimate is ≥ 15 min per root, i.e. ≥ 40 core-hours with proofs. It was not run.
+  * Sample cubes without proof, wall time on the shared machine:
+    * H = {0,1}: 427 s (root 0), 510 s (root 79), 388 s (root 158);
+    * H = {0,2}: 329 s (root 158);
+    * H = {0,3}: 85 s (root 0);
+    * H = {0,5}: 18 s (root 79).
+  * The estimate is ≥ 15 min per root, i.e. ≥ 40 core-hours before proof writing and checking.
+    It was not run.
   * k = 9 and 10 (3 and 4 helpers) are far beyond that.
 * **⟨1,3,3⟩, k = 6..8** (3 to 5 helpers, n = 12). Sample: root (1,8), H = {0,1,2}, k = 6:
-  MM133_6_SAMPLE. Not run.
+  UNSAT in 841 s without proof. That is one of the 24 × 20 = 480 cubes of k = 6, and among the hardest kind. Not run.
 * **Method (A) at 2 helpers for n ≥ 10:** see above.
 
 Nothing is claimed for these cases. The statements in the table are exactly the refutations listed.

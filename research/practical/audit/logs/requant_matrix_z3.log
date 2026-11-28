@@ -1,0 +1,9 @@
+[unsat] Q1 SRDHM(gemmlowp) != CMSIS-NN C no_sat (a,b any int32, not both INT32_MIN)  (1.5s)
+[sat] Q1b the classic corner a=b=INT32_MIN (gemmlowp saturates to INT32_MAX, CMSIS-NN wraps)  (0.0s)
+      witness: gemmlowp=2147483647 cmsis=-2147483648
+[unsat] Q2 CMSIS-NN smull/adc asm != C doubling_high_mult_no_sat  (0.0s)
+[unsat] Q3 CMSIS-NN asrs/adc divide != C RoundingDivideByPOT (e in 1..31)  (0.2s)
+[unsat] Q4 CMSIS-NN single rounding != TFLite single rounding (result in int32 range)  (12.7s)
+[unsat] Q5 TFLite DR != CMSIS-NN DR (C), all x, shifts -31..30  (11.9s)
+[unsat] Q5b' RoundingDivideByPOT(v,0) != v (needed for the composition argument)  (0.0s)
+[timeout] Q6+ not decided within ~45 min wall time on a machine with load 8-9 (job killed). Right-shift |DR-SR|<=1 is covered by research/practical/requant/requant_z3.py (UNSAT in 2.6 s, results/requant.log); see report.

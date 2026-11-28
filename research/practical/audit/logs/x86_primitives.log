@@ -1,0 +1,4 @@
+sign trick: wrong products with y in [-127,127]: 0 ; with y=-128: 128 (expected 128: every x<0)
+maddubs pair: mismatches vs saturating model: 0 ; saturated cases 9979 (expected 9979)
+dpbusd(0x7fffff00 + 4*255*127): wrapping -2147354364, saturating 2147483647
+TQ1_0 trit decode max digit: x86 2, NEON 2 (all 256 byte values)

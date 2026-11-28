@@ -1,0 +1,17 @@
+# symmetry check passed; 13 plane orbits, sizes [1, 90, 120, 120, 180, 1120, 1260, 1680, 5040, 10080, 40320, 53760, 60480]
+# problem mm124x n=10 k=5 orbits=true roots 0..13 of 13 (mcwide, W=16)
+root 0 plane (1,2) none states 1 helpers 0 time 0.00s
+root 1 plane (1,4) none states 2 helpers 0 time 0.00s
+root 2 plane (1,64) none states 1 helpers 0 time 0.00s
+root 3 plane (1,72) none states 1 helpers 0 time 0.00s
+root 4 plane (4,8) none states 1 helpers 0 time 0.02s
+root 5 plane (4,64) none states 1 helpers 0 time 0.00s
+root 6 plane (4,65) none states 2 helpers 0 time 0.00s
+root 7 plane (4,72) none states 1 helpers 0 time 0.00s
+root 8 plane (4,128) none states 1 helpers 0 time 0.00s
+root 9 plane (4,144) none states 1 helpers 0 time 0.00s
+root 10 plane (72,140) none states 1 helpers 0 time 0.00s
+root 11 plane (72,144) none states 1 helpers 0 time 0.00s
+root 12 plane (72,288) none states 1 helpers 0 time 0.00s
+# SUMMARY problem mm124x k=5 roots done 13/13 found=false states=15 wall=0.0s
+# RESULT: no circuit with <= 5 AND gates for roots 0..13

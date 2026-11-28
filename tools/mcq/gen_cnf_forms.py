@@ -8,7 +8,10 @@ helper cubes).  Only the target definitions are supplied here.
 
 Problem string:  "<n>:<poly>;<poly>;..."   e.g.  "5:x0x1+x2x3;x0x2+x1x4;x0x4"
 
-usage: gen_cnf_forms.py "<problem>" <k> [--root a,b] [--helpers i,j,..] > file.cnf
+With --quadratic, unit clauses forbid every AND gate from using an earlier AND gate, so the CNF
+says "there is a QUADRATIC circuit with k AND gates" (MC_q <= k).
+
+usage: gen_cnf_forms.py "<problem>" <k> [--root a,b] [--helpers i,j,..] [--quadratic] > file.cnf
        gen_cnf_forms.py "<problem>" <k> [--root a,b] [--helpers ..] --decode solver_output > circuit.txt
 """
 import importlib.util
@@ -91,5 +94,12 @@ if __name__ == "__main__":
         sys.stdout.write(decode(problem, k, root, helper, sys.argv[sys.argv.index("--decode") + 1]))
         sys.exit(0)
     f, sel, outs, n = G.encode(problem, k, root, helper)
-    sys.stdout.write(f"c gen_cnf_forms problem={problem} k={k} root={root} helper={helper}\n")
+    quadratic = "--quadratic" in sys.argv
+    if quadratic:
+        # quadratic circuits only: no AND gate may take an earlier AND gate as input
+        for Ls, Rs in sel:
+            for c in range(n, len(Ls)):
+                f.add([-Ls[c]])
+                f.add([-Rs[c]])
+    sys.stdout.write(f"c gen_cnf_forms problem={problem} k={k} root={root} helper={helper} quadratic={quadratic}\n")
     sys.stdout.write(f.dimacs())

@@ -1,0 +1,1 @@
+[timeout] Q7 (left shift, no overflow) not decided within ~40 min (killed). Hand argument: with no overflow DR = SRDHM(x*2^ls, M) = floor((x*M*2^ls + 2^30)/2^31) = SR, the C matrix found 0 disagreements in that domain. Q8-Q11 not run; C matrix gives max 255 (Q8) and max 1 (Q11).

@@ -1,0 +1,88 @@
+
+== GEMM-like: scale in [1e-06,1), |x|<=16777216, x chosen near rounding ties, 4000000 samples
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs TFL-SR(=CMSIS-NN single)       differ   9.7270%  max|d|=  1  e.g. x=-335 s=0.084986400665123418 zp=126
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs TFL-int64 path (16-bit M)      differ  18.0145%  max|d|=  1  e.g. x=-335 s=0.084986400665123418 zp=126
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs XNN rndnu scalar               differ   9.7285%  max|d|=  1  e.g. x=-335 s=0.084986400665123418 zp=126
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs XNN rndnu NEON                 differ   9.7285%  max|d|=  1  e.g. x=-335 s=0.084986400665123418 zp=126
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs XNN fp32 (lrintf)              differ   9.7764%  max|d|=  1  e.g. x=-335 s=0.084986400665123418 zp=126
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs exact round-half-away          differ   9.7273%  max|d|=  1  e.g. x=-335 s=0.084986400665123418 zp=126
+  TFL-SR(=CMSIS-NN single)             vs TFL-int64 path (16-bit M)      differ  13.0442%  max|d|=  1  e.g. x=142200 s=0.00020745539026136378 zp=30
+  TFL-SR(=CMSIS-NN single)             vs XNN rndnu scalar               differ   0.3622%  max|d|=  1  e.g. x=13411939 s=4.5854665669003524e-06 zp=-93
+  TFL-SR(=CMSIS-NN single)             vs XNN rndnu NEON                 differ   0.3622%  max|d|=  1  e.g. x=13411939 s=4.5854665669003524e-06 zp=-93
+  TFL-SR(=CMSIS-NN single)             vs XNN fp32 (lrintf)              differ   0.7094%  max|d|=  1  e.g. x=5272257 s=9.768112062088418e-06 zp=-47
+  TFL-SR(=CMSIS-NN single)             vs exact round-half-away          differ   0.0027%  max|d|=  1  e.g. x=-10960985 s=8.0740918822359346e-06 zp=92
+  TFL-int64 path (16-bit M)            vs XNN rndnu scalar               differ  13.0443%  max|d|=  1  e.g. x=142200 s=0.00020745539026136378 zp=30
+  TFL-int64 path (16-bit M)            vs XNN rndnu NEON                 differ  13.0443%  max|d|=  1  e.g. x=142200 s=0.00020745539026136378 zp=30
+  TFL-int64 path (16-bit M)            vs XNN fp32 (lrintf)              differ  13.0441%  max|d|=  1  e.g. x=142200 s=0.00020745539026136378 zp=30
+  TFL-int64 path (16-bit M)            vs exact round-half-away          differ  13.0441%  max|d|=  1  e.g. x=142200 s=0.00020745539026136378 zp=30
+  XNN rndnu scalar                     vs XNN fp32 (lrintf)              differ   0.6963%  max|d|=  1  e.g. x=5272257 s=9.768112062088418e-06 zp=-47
+  XNN rndnu scalar                     vs exact round-half-away          differ   0.3620%  max|d|=  1  e.g. x=13411939 s=4.5854665669003524e-06 zp=-93
+  XNN rndnu NEON                       vs XNN fp32 (lrintf)              differ   0.6963%  max|d|=  1  e.g. x=5272257 s=9.768112062088418e-06 zp=-47
+  XNN rndnu NEON                       vs exact round-half-away          differ   0.3620%  max|d|=  1  e.g. x=13411939 s=4.5854665669003524e-06 zp=-93
+  XNN fp32 (lrintf)                    vs exact round-half-away          differ   0.7096%  max|d|=  1  e.g. x=5272257 s=9.768112062088418e-06 zp=-47
+
+== GEMM-like: scale in [1e-06,1), |x|<=1073741824, x*s uniform in [-200,200], 4000000 samples
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs TFL-SR(=CMSIS-NN single)       differ  10.5704%  max|d|=  1  e.g. x=-4032 s=0.00012398076965014471 zp=80
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs TFL-int64 path (16-bit M)      differ  20.7921%  max|d|=  1  e.g. x=-125172 s=0.00046735364165711286 zp=126
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs XNN rndnu scalar               differ  10.9020%  max|d|=  1  e.g. x=-4032 s=0.00012398076965014471 zp=80
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs XNN rndnu NEON                 differ  10.9020%  max|d|=  1  e.g. x=-4032 s=0.00012398076965014471 zp=80
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs XNN fp32 (lrintf)              differ  11.5087%  max|d|=  1  e.g. x=-46491769 s=1.8820534946189215e-06 zp=67
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs exact round-half-away          differ  10.5704%  max|d|=  1  e.g. x=-4032 s=0.00012398076965014471 zp=80
+  TFL-SR(=CMSIS-NN single)             vs TFL-int64 path (16-bit M)      differ  15.8151%  max|d|=  1  e.g. x=-125172 s=0.00046735364165711286 zp=126
+  TFL-SR(=CMSIS-NN single)             vs XNN rndnu scalar               differ   1.3087%  max|d|=  1  e.g. x=42666696 s=2.2617172069133288e-06 zp=-86
+  TFL-SR(=CMSIS-NN single)             vs XNN rndnu NEON                 differ   1.3087%  max|d|=  1  e.g. x=42666696 s=2.2617172069133288e-06 zp=-86
+  TFL-SR(=CMSIS-NN single)             vs XNN fp32 (lrintf)              differ   2.3284%  max|d|=  1  e.g. x=-46491769 s=1.8820534946189215e-06 zp=67
+  TFL-SR(=CMSIS-NN single)             vs exact round-half-away          differ   0.0104%  max|d|=  1  e.g. x=1404186 s=2.5281551024257256e-05 zp=-73
+  TFL-int64 path (16-bit M)            vs XNN rndnu scalar               differ  15.8141%  max|d|=  1  e.g. x=-125172 s=0.00046735364165711286 zp=126
+  TFL-int64 path (16-bit M)            vs XNN rndnu NEON                 differ  15.8141%  max|d|=  1  e.g. x=-125172 s=0.00046735364165711286 zp=126
+  TFL-int64 path (16-bit M)            vs XNN fp32 (lrintf)              differ  15.8280%  max|d|=  1  e.g. x=-125172 s=0.00046735364165711286 zp=126
+  TFL-int64 path (16-bit M)            vs exact round-half-away          differ  15.8157%  max|d|=  1  e.g. x=-125172 s=0.00046735364165711286 zp=126
+  XNN rndnu scalar                     vs XNN fp32 (lrintf)              differ   2.1300%  max|d|=  1  e.g. x=-46491769 s=1.8820534946189215e-06 zp=67
+  XNN rndnu scalar                     vs exact round-half-away          differ   1.3086%  max|d|=  1  e.g. x=42666696 s=2.2617172069133288e-06 zp=-86
+  XNN rndnu NEON                       vs XNN fp32 (lrintf)              differ   2.1300%  max|d|=  1  e.g. x=-46491769 s=1.8820534946189215e-06 zp=67
+  XNN rndnu NEON                       vs exact round-half-away          differ   1.3086%  max|d|=  1  e.g. x=42666696 s=2.2617172069133288e-06 zp=-86
+  XNN fp32 (lrintf)                    vs exact round-half-away          differ   2.3285%  max|d|=  1  e.g. x=-46491769 s=1.8820534946189215e-06 zp=67
+
+== GEMM-like: scale in [1e-06,1), |x|<=2147483647, x uniform, 4000000 samples
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs TFL-int64 path (16-bit M)      differ   0.0004%  max|d|=  1  e.g. x=-96637850 s=1.0710009767166957e-06 zp=-6
+  TFL-SR(=CMSIS-NN single)             vs TFL-int64 path (16-bit M)      differ   0.0004%  max|d|=  1  e.g. x=-96637850 s=1.0710009767166957e-06 zp=-6
+  TFL-int64 path (16-bit M)            vs XNN rndnu scalar               differ   0.0004%  max|d|=  1  e.g. x=-96637850 s=1.0710009767166957e-06 zp=-6
+  TFL-int64 path (16-bit M)            vs XNN rndnu NEON                 differ   0.0004%  max|d|=  1  e.g. x=-96637850 s=1.0710009767166957e-06 zp=-6
+  TFL-int64 path (16-bit M)            vs XNN fp32 (lrintf)              differ   0.0004%  max|d|=  1  e.g. x=-96637850 s=1.0710009767166957e-06 zp=-6
+  TFL-int64 path (16-bit M)            vs exact round-half-away          differ   0.0004%  max|d|=  1  e.g. x=-96637850 s=1.0710009767166957e-06 zp=-6
+
+== scale >= 1 (left shifts, e.g. ADD/rescale ops): scale in [1,256), |x|<=2147483647, x uniform, 4000000 samples
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs TFL-SR(=CMSIS-NN single)       differ  50.0010%  max|d|=255  e.g. x=-2137376310 s=68.496262481840674 zp=33
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs TFL-int64 path (16-bit M)      differ  38.4286%  max|d|=255  e.g. x=-2137376310 s=68.496262481840674 zp=33
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs XNN rndnu scalar               differ  44.6721%  max|d|=255  e.g. x=-2137376310 s=68.496262481840674 zp=33
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs XNN rndnu NEON                 differ  50.0010%  max|d|=255  e.g. x=-2137376310 s=68.496262481840674 zp=33
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs XNN fp32 (lrintf)              differ  50.0010%  max|d|=255  e.g. x=-2137376310 s=68.496262481840674 zp=33
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs exact round-half-away          differ  50.0010%  max|d|=255  e.g. x=-2137376310 s=68.496262481840674 zp=33
+  TFL-SR(=CMSIS-NN single)             vs TFL-int64 path (16-bit M)      differ  38.8753%  max|d|=255  e.g. x=505618227 s=73.53945700968076 zp=-20
+  TFL-SR(=CMSIS-NN single)             vs XNN rndnu scalar               differ  45.1296%  max|d|=255  e.g. x=505618227 s=73.53945700968076 zp=-20
+  TFL-int64 path (16-bit M)            vs XNN rndnu scalar               differ   0.0127%  max|d|=255  e.g. x=1417671855 s=19.692201638649987 zp=-7
+  TFL-int64 path (16-bit M)            vs XNN rndnu NEON                 differ  38.8753%  max|d|=255  e.g. x=505618227 s=73.53945700968076 zp=-20
+  TFL-int64 path (16-bit M)            vs XNN fp32 (lrintf)              differ  38.8753%  max|d|=255  e.g. x=505618227 s=73.53945700968076 zp=-20
+  TFL-int64 path (16-bit M)            vs exact round-half-away          differ  38.8753%  max|d|=255  e.g. x=505618227 s=73.53945700968076 zp=-20
+  XNN rndnu scalar                     vs XNN rndnu NEON                 differ  45.1296%  max|d|=255  e.g. x=505618227 s=73.53945700968076 zp=-20
+  XNN rndnu scalar                     vs XNN fp32 (lrintf)              differ  45.1296%  max|d|=255  e.g. x=505618227 s=73.53945700968076 zp=-20
+  XNN rndnu scalar                     vs exact round-half-away          differ  45.1296%  max|d|=255  e.g. x=505618227 s=73.53945700968076 zp=-20
+
+== scale >= 1, near ties: scale in [1,256), |x|<=1048576, x chosen near rounding ties, 4000000 samples
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs TFL-int64 path (16-bit M)      differ   0.0567%  max|d|=  1  e.g. x=-20 s=4.8750162634809495 zp=44
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs XNN rndnu scalar               differ   0.0001%  max|d|=  1  e.g. x=-2 s=33.750001038905168 zp=119
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs XNN rndnu NEON                 differ   0.0001%  max|d|=  1  e.g. x=-2 s=33.750001038905168 zp=119
+  TFL-DR(=gemmlowp=CMSIS-NN default)   vs XNN fp32 (lrintf)              differ   0.0002%  max|d|=  1  e.g. x=24 s=1.52083338446379 zp=-77
+  TFL-SR(=CMSIS-NN single)             vs TFL-int64 path (16-bit M)      differ   0.0567%  max|d|=  1  e.g. x=-20 s=4.8750162634809495 zp=44
+  TFL-SR(=CMSIS-NN single)             vs XNN rndnu scalar               differ   0.0001%  max|d|=  1  e.g. x=-2 s=33.750001038905168 zp=119
+  TFL-SR(=CMSIS-NN single)             vs XNN rndnu NEON                 differ   0.0001%  max|d|=  1  e.g. x=-2 s=33.750001038905168 zp=119
+  TFL-SR(=CMSIS-NN single)             vs XNN fp32 (lrintf)              differ   0.0002%  max|d|=  1  e.g. x=24 s=1.52083338446379 zp=-77
+  TFL-int64 path (16-bit M)            vs XNN rndnu scalar               differ   0.0566%  max|d|=  1  e.g. x=-20 s=4.8750162634809495 zp=44
+  TFL-int64 path (16-bit M)            vs XNN rndnu NEON                 differ   0.0566%  max|d|=  1  e.g. x=-20 s=4.8750162634809495 zp=44
+  TFL-int64 path (16-bit M)            vs XNN fp32 (lrintf)              differ   0.0568%  max|d|=  1  e.g. x=-20 s=4.8750162634809495 zp=44
+  TFL-int64 path (16-bit M)            vs exact round-half-away          differ   0.0567%  max|d|=  1  e.g. x=-20 s=4.8750162634809495 zp=44
+  XNN rndnu scalar                     vs XNN fp32 (lrintf)              differ   0.0002%  max|d|=  1  e.g. x=-2 s=33.750001038905168 zp=119
+  XNN rndnu scalar                     vs exact round-half-away          differ   0.0001%  max|d|=  1  e.g. x=-2 s=33.750001038905168 zp=119
+  XNN rndnu NEON                       vs XNN fp32 (lrintf)              differ   0.0002%  max|d|=  1  e.g. x=-2 s=33.750001038905168 zp=119
+  XNN rndnu NEON                       vs exact round-half-away          differ   0.0001%  max|d|=  1  e.g. x=-2 s=33.750001038905168 zp=119
+  XNN fp32 (lrintf)                    vs exact round-half-away          differ   0.0002%  max|d|=  1  e.g. x=24 s=1.52083338446379 zp=-77

@@ -146,6 +146,9 @@ pub struct Ctx<const W: usize> {
     /// stop after this many states (0 = no limit); `aborted` is set if the limit was hit
     pub limit: u64,
     pub aborted: bool,
+    /// greedy reducers (Lemma G of README.md): if some product of two elements of S lies in
+    /// (S+T) \ S, take it and do not branch.  false = the plain exhaustive search of tools/mc222.
+    pub greedy: bool,
 }
 
 impl<const W: usize> Ctx<W> {
@@ -161,7 +164,7 @@ impl<const W: usize> Ctx<W> {
                 assert!(e.insert(*t, 0), "targets dependent modulo affine functions");
             }
         }
-        Ctx { n, targets, k, ea, memo: HashSet::new(), states: 0, helpers: 0, limit: 0, aborted: false }
+        Ctx { n, targets, k, ea, memo: HashSet::new(), states: 0, helpers: 0, limit: 0, aborted: false, greedy: false }
     }
 
     fn canon(&self, gens: &[V<W>]) -> Vec<V<W>> {
@@ -176,7 +179,8 @@ impl<const W: usize> Ctx<W> {
     }
 
     /// All classes t in ((S+T)/S) \ {0} such that some product u*v (u,v in S) lies in S + t.
-    fn reducer_classes(&self, gens: &[V<W>], est: &Ech<W>, rem: usize) -> Vec<(u64, u64, u64)> {
+    /// With first_only the scan stops at the first class found.
+    fn reducer_classes(&self, gens: &[V<W>], est: &Ech<W>, rem: usize, first_only: bool) -> Vec<(u64, u64, u64)> {
         let m = gens.len() - 1;
         assert!(m <= 24);
         let z = [0u64; W];
@@ -248,7 +252,7 @@ impl<const W: usize> Ctx<W> {
                         cnt += 1;
                     }
                 }
-                if cnt == full {
+                if cnt == full || (first_only && cnt > 0) {
                     break;
                 }
             }
@@ -348,7 +352,26 @@ impl<const W: usize> Ctx<W> {
             self.aborted = true;
             return false;
         }
-        for (_t, um, vm) in self.reducer_classes(gens, &est, rem) {
+        if self.greedy {
+            if let Some(&(_t, um, vm)) = self.reducer_classes(gens, &est, rem, true).first() {
+                let g = vand(&Self::comb(gens, um), &Self::comb(gens, vm));
+                gens.push(g);
+                gates.push((um, vm));
+                if self.dfs(gens, gates) {
+                    return true;
+                }
+                gens.pop();
+                gates.pop();
+                if !self.aborted {
+                    if self.memo.len() > 1_500_000 {
+                        self.memo.clear();
+                    }
+                    self.memo.insert(key);
+                }
+                return false;
+            }
+        }
+        for (_t, um, vm) in self.reducer_classes(gens, &est, rem, false) {
             let g = vand(&Self::comb(gens, um), &Self::comb(gens, vm));
             gens.push(g);
             gates.push((um, vm));

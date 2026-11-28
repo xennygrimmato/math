@@ -67,7 +67,7 @@ struct Row {
 }
 
 /// MC_q, lower bound and (if needed) circuit search for one space.
-fn process(sol: &mut Solver, n: usize, idx: usize, rep: &[u16], size: u64, allroots: bool, limit: u64, circ_dir: &Option<String>) -> Row {
+fn process(sol: &mut Solver, n: usize, idx: usize, rep: &[u16], size: u64, allroots: bool, limit: u64, circ_dir: &Option<String>, greedy: bool) -> Row {
     let t0 = Instant::now();
     let q = sol.mcq(n, rep);
     let (lb, r) = sol.lb(n, rep);
@@ -84,6 +84,7 @@ fn process(sol: &mut Solver, n: usize, idx: usize, rep: &[u16], size: u64, allro
         } else {
             let mut ctx = Ctx::<1>::new(n, targets.clone(), k);
             ctx.limit = limit;
+            ctx.greedy = greedy;
             match ctx.run(&roots) {
                 Some((gens, gates)) => {
                     row.result = "COUNTEREXAMPLE".into();
@@ -113,6 +114,7 @@ fn row_line(n: usize, r: &Row) -> String {
 /// Rows are appended to the journal file (if given) as they finish; rows already in the journal
 /// (same index and space, not ABORTED) are not recomputed, so an interrupted run can be resumed.
 fn run_rows(n: usize, reps: &[(Vec<u16>, u64)], threads: usize, allroots: bool, limit: u64, circ_dir: Option<String>, progress: bool, journal: Option<String>) -> Vec<Row> {
+    let greedy = std::env::args().any(|a| a == "--greedy");
     let next = AtomicUsize::new(0);
     let mut done: std::collections::HashMap<usize, Row> = std::collections::HashMap::new();
     if let Some(j) = &journal {
@@ -144,7 +146,7 @@ fn run_rows(n: usize, reps: &[(Vec<u16>, u64)], threads: usize, allroots: bool, 
                     if done_ref.contains_key(&i) {
                         continue;
                     }
-                    let row = process(&mut sol, n, i, &reps[i].0, reps[i].1, allroots, limit, &circ_dir);
+                    let row = process(&mut sol, n, i, &reps[i].0, reps[i].1, allroots, limit, &circ_dir, greedy);
                     if let Some(f) = jfile.lock().unwrap().as_mut() {
                         writeln!(f, "{}", row_line(n, &row)).unwrap();
                         f.flush().unwrap();
@@ -447,6 +449,7 @@ fn search_cmd<const W: usize>(n: usize, k: usize, specs: &[String], name: &str, 
             sc.spawn(|| {
                 let mut ctx = Ctx::<W>::new(n, targets.clone(), k);
                 ctx.limit = limit;
+                ctx.greedy = std::env::args().any(|a| a == "--greedy");
                 loop {
                     let r = next.fetch_add(1, Ordering::SeqCst);
                     if r >= roots.len() || stop.load(Ordering::Relaxed) {

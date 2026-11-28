@@ -1,0 +1,28 @@
+# symmetry check passed; 24 plane orbits, sizes [7, 588, 784, 1176, 1568, 1568, 3136, 4704, 6272, 7056, 28224, 56448, 75264, 75264, 75264, 86016, 112896, 112896, 112896, 225792, 301056, 301056, 301056, 903168]
+# problem mm133x n=12 k=4 orbits=true roots 0..24 of 24 (mcwide, W=64)
+root 0 plane (1,2) none states 1 helpers 0 time 0.00s
+root 1 plane (1,8) none states 1 helpers 0 time 0.00s
+root 2 plane (1,64) none states 1 helpers 0 time 0.00s
+root 3 plane (1,80) none states 1 helpers 0 time 0.00s
+root 4 plane (1,640) none states 1 helpers 0 time 0.01s
+root 5 plane (1,672) none states 1 helpers 0 time 0.00s
+root 6 plane (8,16) none states 1 helpers 0 time 0.01s
+root 7 plane (8,64) none states 1 helpers 0 time 0.00s
+root 8 plane (8,65) none states 1 helpers 0 time 0.01s
+root 9 plane (8,80) none states 1 helpers 0 time 0.00s
+root 10 plane (8,128) none states 1 helpers 0 time 0.01s
+root 11 plane (8,160) none states 1 helpers 0 time 0.00s
+root 12 plane (8,640) none states 1 helpers 0 time 0.01s
+root 13 plane (8,672) none states 1 helpers 0 time 0.00s
+root 14 plane (8,1280) none states 1 helpers 0 time 0.00s
+root 15 plane (80,152) none states 1 helpers 0 time 0.00s
+root 16 plane (80,160) none states 1 helpers 0 time 0.00s
+root 17 plane (80,544) none states 1 helpers 0 time 0.01s
+root 18 plane (80,640) none states 1 helpers 0 time 0.00s
+root 19 plane (80,672) none states 1 helpers 0 time 0.01s
+root 20 plane (80,768) none states 1 helpers 0 time 0.00s
+root 21 plane (80,2064) none states 1 helpers 0 time 0.01s
+root 22 plane (80,2200) none states 1 helpers 0 time 0.00s
+root 23 plane (672,1304) none states 1 helpers 0 time 0.00s
+# SUMMARY problem mm133x k=4 roots done 24/24 found=false states=24 wall=0.1s
+# RESULT: no circuit with <= 4 AND gates for roots 0..24

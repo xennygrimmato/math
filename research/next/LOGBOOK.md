@@ -3352,3 +3352,10 @@ density for formulas covered by scopes of size ≤ n^{0.9} with O(n) incidences 
 sub-formulas of pathwidth ≤ n^{0.9}/2 in different variable orders); and corollaries of the composition with
 Theorem R: contracting (characteristic 0) ⇒ NTIME[t] ⊆ DTIME[2^{O(t^{1−δ} log t)}], δ < 187/(5H+187), and a
 stronger form with exponent t^ρ(log t)^{1+ρ}, ρ = H/(H+187) (unrefereed as a whole).
+
+**Kernel audit finished** (`research/practical/audit/REPORT.md`, written by the lead from the agent's report).
+One apparently unreported defect (F1, the RISC-V Q4_K int16 reduction, now also with a Lean bound); two
+known unfixed ones; about forty kernel families of llama.cpp and bitnet.cpp proved safe with exact margins
+(z3; one in Lean); a requantisation compatibility table across TFLite, CMSIS-NN, gemmlowp and XNNPACK with
+four equalities proved over the whole domain. Not audited: anything needing upstream builds (denied here),
+ONNX Runtime, several kernels read only mechanically. Draft issue texts in `audit/drafts/`; nothing filed.
