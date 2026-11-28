@@ -1,0 +1,9 @@
+mode  u  lower bound  points  restarts
+F     2        2         9  138141
+      example: ['pr', 'rp']
+F     3        6        27    5092
+      example: ['ppq', 'pqr', 'qqp', 'qrr', 'rpp', 'rrq']
+all   2       20        49   10783
+F     4       16        81    1608
+      example: ['pppr', 'ppqp', 'prpp', 'prqr', 'qppq', 'qprr', 'qqpp', 'qqqr', 'qrqq', 'qrrp', 'rpqq', 'rprp', 'rqpr', 'rqqp', 'rrpq', 'rrrr']
+all   3      112       343    2832

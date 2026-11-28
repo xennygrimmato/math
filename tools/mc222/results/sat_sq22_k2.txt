@@ -1,0 +1,4 @@
+# sq22 k=2: gen_cnf.py sq22 2 (no root, no cube): CaDiCaL 2.1.3 UNSATISFIABLE, lrat-check VERIFIED
+# sha256  bytes  file
+6be5bfd0bbfe0e07a079ed03204b644cd8c9279f17990bfaebe22e8b9740d4cb 20929 sq2.cnf
+783fbe97f88ae0076e857f553bddd66264aabb6d4b4e6ffdd27e2e217d9df455 23801 sq2.lrat

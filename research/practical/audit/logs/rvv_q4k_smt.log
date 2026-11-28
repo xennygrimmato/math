@@ -1,0 +1,7 @@
+L=32, q8 in [-127,127]: wrong result possible? sat 7.18s
+  witness q4 = [15, 15, 15, 13, 12, 3, 11, 15, 15, 15, 15, 15, 15, 15, 11, 15, 14, 13, 5, 15, 15, 6, 8, 7, 11, 9, 6, 15, 12, 3, 13, 11]
+  witness q8 = [-127, -127, -112, -36, -72, -127, -44, -127, -127, -127, -127, -127, -119, -127, 8, -123, -123, -124, -100, -102, -127, 86, -64, 110, -122, 114, -64, -127, -101, -17, 47, -33]
+  exact = -32774, kernel int16 = 32762
+canonical witness q4=15, q8=127 (all 32): exact 60960, int16 -4576
+q8 in [-127,127]: longest exact int16 reduction = 17 products (UNSAT certificate for L=17, SAT for L=18)
+q8 in [-128,127]: longest exact int16 reduction = 17 products (UNSAT certificate for L=17, SAT for L=18)

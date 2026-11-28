@@ -1,0 +1,10 @@
+# problem comm22 n=8 ands=5
+# generator indices: 0 = constant 1, 1..n = inputs x0..x(n-1), n+1+i = gate i
+G 2 | 7
+G 3 | 6
+G 1 4 | 5 6 7 8
+G 1 2 4 | 5 7 8
+G 1 3 4 | 5 6 8
+O k11 9 10
+O k12 9 11 12
+O k21 10 11 13

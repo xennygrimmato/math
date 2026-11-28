@@ -45,7 +45,7 @@ for c in "sq22 2" "sq22 3" "sym22 5" "sym22 6" "comm22 4" "comm22 5"; do
   grep -E "RESULT|FOUND" out/fmt/exact_$1_k$2.log
   [ -f out/fmt/circuit_$1_$2.txt ] && python3 verify_circuit.py out/fmt/circuit_$1_$2.txt
 done
-for c in "sym22 5" "comm22 4"; do
+for c in "sq22 2" "sym22 5" "comm22 4"; do
   set -- $c
   grep "^root" out/fmt/exact_$1_k$2.log | sort -k2 -n | sed -E 's/.*plane \(([0-9]+),([0-9]+)\).*/\1 \2/' > out/fmt/rust_reps_$1.txt
   cut -d' ' -f1,2 plane_orbits_$1.txt | diff - out/fmt/rust_reps_$1.txt && echo "$1: same representatives as orbits_formats.py"
@@ -58,6 +58,10 @@ $WB mm223 7 | grep RESULT;  $WB mm223 7 --no-orbits | grep RESULT
 $WB mm133x 4 | grep RESULT
 $WB mm124 8 --prefix "1,4;1,8;1,16;1,32" --out out/fmt/circuit_mm124_8_p4.txt | grep FOUND
 python3 verify_circuit.py out/fmt/circuit_mm124_8_p4.txt
+$WB mm133 9 --prefix "1,8;1,16;1,32;2,64;2,128;2,256" --out out/fmt/circuit_mm133_9_p6.txt | grep FOUND
+python3 verify_circuit.py out/fmt/circuit_mm133_9_p6.txt
+$WB mm223 11 --prefix "9,272;12,16;1,288;8,144;3,256;5,48;10,384;1,64;4,64" --out out/fmt/circuit_mm223_11_p9.txt | grep FOUND
+python3 verify_circuit.py out/fmt/circuit_mm223_11_p9.txt
 python3 verify_circuit.py results/circuit_mm124_8_naive.txt results/circuit_mm133_9_naive.txt results/circuit_mm223_11_strassen.txt
 
 echo "== (B) SAT validation: circuits from scratch inside one cube, decoded and verified"
@@ -72,7 +76,6 @@ sat() { # args for gen_cnf.py
 }
 sat sq22 3 --helpers none; sat sym22 6 --helpers 0,1; sat comm22 5 --helpers 0,1
 sat mm124 8 --helpers 0,1,2,3
-sat mm133 9 --root 1,8 --helpers 0,1,2,3,4,5
 
 echo "== (B) SAT + LRAT, all cubes"
 python3 gen_cnf.py sq22 2 > out/fmt/sat/sq2.cnf          # k=2 < rem=3: one plain formula

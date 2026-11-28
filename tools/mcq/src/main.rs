@@ -363,7 +363,8 @@ fn main() {
         "orbits" => {
             let n: usize = args[2].parse().unwrap();
             let m: usize = args[3].parse().unwrap();
-            let reps = reps_for(n, m);
+            // --direct: enumerate the m-spaces themselves even if 2m > np (no duality)
+            let reps = if args.iter().any(|a| a == "--direct") { orbits::orbits(n, m, None) } else { reps_for(n, m) };
             for (u, s) in &reps {
                 println!("{}\t{}", fmt_space(u), s);
             }

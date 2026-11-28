@@ -7,7 +7,7 @@
     clause in S' (c' -> 1).  Consequence: any cover of the clauses by scopes of size
     <= n^(1-gamma) has total size >= m/c.
 (2) Cost per variable of the encodings of section 3, in edges of a tensor network.
-(3) Proposition B1 (pieces that are boxes): lower bound on (log N)/n, against the
+(3) Proposition B (pieces that are boxes): lower bound on (log N)/n, against the
     budget 1/sqrt(log n) and against the first-moment bound on log|I(H)|/n.
 (4) Item 4: exponents of the corollaries for several values of the constant H.
 """
@@ -45,26 +45,26 @@ def table2():
     for Dname, D in (("log^(1/4) n", logn ** 0.25), ("sqrt(log n)", sqrt(logn)), ("log n", logn), ("log^2 n", logn ** 2)):
         c = least_c(logn, D, 0.1, 'inside')
         cl, fi, mk = 3 * D, D / c, log2(2 * D)
-        print(f"  {Dname:>12s}  {cl:12.1f}  {fi:14.1f}  {mk:12.1f}        2^{0.2*logn + log2(9):.0f}"
+        print(f"  {Dname:>12s}  {cl:12.1f}  {fi:14.1f}  {mk:12.1f}        2^{0.2*logn + log2(4.5):.0f}"
               f"                  {cl*eng:.2f} / {fi*eng:.2f} / {mk*eng:.2f}")
-    print("  full information on block triples costs 3b(n/b)^3/n = 3(n/b)^2 per variable: O(1) only for b = Omega(n)")
+    print("  full information on block triples costs 3b*(n/b)^3/6/n = (n/b)^2/2 per variable: O(1) only for b = Omega(n)")
 
 def Hbin(x):
     return 0.0 if x <= 0 or x >= 1 else -x * log2(x) - (1 - x) * log2(1 - x)
 
 def table3():
-    print("\n(3) Proposition B1: pieces that are boxes (density-1 circuit-CSPs on the same variables)")
+    print("\n(3) Proposition B (boxes) and Theorem 2 with C = 1: lower bound on the number of pieces")
     print("        D   lower bound on (log N)/n   first-moment bound on log|I(H)|/n   N exceeds 2^(n/sqrt(log n)) once log n >")
-    tau, delta, cp = 1 / 8, 0.5, 1.0
+    tau, cp = 1 / 8, 1.0
     for D in (500, 2000, 10 ** 4, 10 ** 5, 10 ** 6, 10 ** 8):
         theta = 1 / (4 * sqrt(D))
-        a1 = (cp / ((1 - delta) * D)) ** (1 / 3)
-        ok = D * a1 * a1 * delta * delta > 2 * log(e / a1)        # validity of the Chernoff step
+        a1 = (2 * cp / D) ** (1 / 3)                              # |V minus Z| <= a1 n by (F1)
+        ok = D * a1 * a1 > 8 * log(e / a1)                        # validity of (F1)
         lb = theta * ((1 - tau) * log2((1 - tau) / (e * a1)) - tau * log2(e / tau))
         ub = max(Hbin(b) - D * b ** 3 * log2(e) for b in [i / 10 ** 5 for i in range(1, 30000)])
         lim = (1 / lb) ** 2 if lb > 0 else float('nan')
         print(f"  {D:9d}   {lb:12.5f}{'' if ok else '*'}            {ub:12.5f}                       {lim:14.0f}")
-    print("  (* = D too small for the Chernoff step with delta = 1/2; the statement is for D >= D_0)")
+    print("  (* = D too small for (F1); the statement is for D >= D_0)")
 
 def table4():
     print("\n(4) item 4: contracting => NTIME[t] in DTIME[2^(t^(1-d))]")

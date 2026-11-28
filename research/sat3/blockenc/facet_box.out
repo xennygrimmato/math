@@ -2,4 +2,9 @@
 (A) greedy maximal boxes, 3 blocks of 3: 300 boxes, violations: 0
 (A) greedy maximal boxes, 4 blocks of 3: 300 boxes, violations: 0
 (B) 400 random CSPs (210 valid and nonempty), 7193 nonempty fibres: not a subcube: 0; valid CSP but fibre not in a facet: 0
+(C) parity example, u = 2: 3 constraints, accepted points in F: 2, accepted points with a full edge: 0
+(C) parity example, u = 3: 4 constraints, accepted points in F: 4, accepted points with a full edge: 0
+(C) parity example, u = 4: 5 constraints, accepted points in F: 8, accepted points with a full edge: 0
+(C) parity example, u = 5: 6 constraints, accepted points in F: 16, accepted points with a full edge: 0
+(C) parity example, u = 6: 7 constraints, accepted points in F: 32, accepted points with a full edge: 0
 PASS

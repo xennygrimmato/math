@@ -1,0 +1,12 @@
+# problem sym22 n=6 ands=6
+# generator indices: 0 = constant 1, 1..n = inputs x0..x(n-1), n+1+i = gate i
+G 1 | 2 4
+G 2 | 1 5
+G 2 3 | 5 6
+G 1 3 | 5
+G 1 2 | 4 5
+G 2 | 4 6
+O c11 7 8
+O c12 7 8 11 12
+O c21 7 8 10 11
+O c22 7 8 9 10 11 12

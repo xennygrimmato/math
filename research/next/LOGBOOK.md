@@ -3327,3 +3327,28 @@ The owner must decide whether upstream code may be built here.
 **Launched:** audit of integer kernels (ggml quant kernels on all instruction sets; bitnet.cpp lookup
 kernels; requantisation paths), each verdict with an SMT or exhaustive certificate, own replica and witness;
 draft issue texts only, nothing filed. → `research/practical/audit/REPORT.md`.
+
+**Kernel audit, first finding (unreported as far as searched) [verified at source level by a second,
+independent fetch].** llama.cpp, RISC-V vector kernel `ggml_vec_dot_q4_K_q8_K_vl256`
+(`ggml/src/ggml-cpu/arch/riscv/quants.c`, commit 115deee8): each 32-element sub-block is computed as
+`__riscv_vwmul_vv_i16m2` (int8 × int8 → int16, exact) followed by the NON-widening reduction
+`__riscv_vredsum_vs_i16m2_i16m1` over 32 products, read back as int16. Worst case 32·15·127 = 60960 > 32767.
+The lead had the file fetched independently: the two reduction lines are as quoted; the 128-bit and
+xtheadvector variants of the same kernel use widening `vwredsum`. SMT: exact for at most 17 products
+(UNSAT at 17, SAT at 18). Witness with valid quantised inputs (weights and activations all 1.0, n = 4096):
+exact 4097.5, emulated kernel −307.6. Reachability on synthetic data: never with zero-mean activations;
+needs sub-blocks where weights and activations are both large with a common sign; then the error is of the
+order of the result. Fix: `__riscv_vwredsum_vs_i16m2_i32m1`, same instruction count. Not run on RISC-V
+hardware (scalar emulation of the documented semantics). A related RVV tail bug in IQ4_NL is already
+reported upstream. Draft issue text only; nothing filed.
+
+**H51 (block encoding) finished: negative** (`research/sat3/block-encoding.md`). Without auxiliary bits,
+every encoding of random negative-monotone 3-CNFs or Example H as constraints of arity ≤ n^{0.9} has
+≥ (2 − o(1))·m incidences [R]: arity saves the factor 3/2 only. Branching does not repair it [R for subcube
+and box pieces]. No lower bound is available once auxiliary edges are allowed (it would be a superlinear
+circuit lower bound). The large-arity idea is already in Anthropic's Appendix D. The missing statement is
+again the contraction theorem with hyperedges. Positive by-products [D]: #SAT in 2^{O(n/√log n)} at any
+density for formulas covered by scopes of size ≤ n^{0.9} with O(n) incidences (e.g. conjunctions of p
+sub-formulas of pathwidth ≤ n^{0.9}/2 in different variable orders); and corollaries of the composition with
+Theorem R: contracting (characteristic 0) ⇒ NTIME[t] ⊆ DTIME[2^{O(t^{1−δ} log t)}], δ < 187/(5H+187), and a
+stronger form with exponent t^ρ(log t)^{1+ρ}, ρ = H/(H+187) (unrefereed as a whole).

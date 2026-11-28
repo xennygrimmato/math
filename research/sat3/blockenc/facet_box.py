@@ -12,6 +12,11 @@
     of the variables p,q,r.  Then for every assignment y of the other variables the
     fibre of A over y is a subcube of {0,1}^{p,q,r}; if A has no point with
     p=q=r=1, the fibre lies in a facet x_v = 0.
+
+(C) The parity example of section 4.4: u edges, u+1 constraints, each seeing p_i or q_i
+    of every edge (selections 0 and the unit vectors), acceptance = the views of the
+    points a in {p,q}^u of even parity.  The accepted set has no point with
+    x_p = x_q = 1 on an edge (x_r is unconstrained) and has 2^(u-1) points in F.
 Fixed seeds.
 """
 import itertools, random
@@ -127,6 +132,19 @@ def facet_lemma(rng, trials=400):
             if valid and not any(pr == {0} for pr in proj): notfacet += 1
     return checked, nvalid, fibres, notcube, notfacet
 
+def parity_example(u):
+    sels = [tuple(0 for _ in range(u))] + [tuple(1 if i == j else 0 for i in range(u)) for j in range(u)]
+    T = [a for a in itertools.product((0, 1), repeat=u) if sum(a) % 2 == 0]
+    hon = lambda a: tuple((0, 1) if ai == 0 else (1, 0) for ai in a)      # (x_p, x_q) of each edge
+    view = lambda x, s: tuple(x[i][s[i]] for i in range(u))
+    acc = [{view(hon(a), s) for a in T} for s in sels]
+    bad = inF = 0
+    for x in itertools.product(itertools.product((0, 1), repeat=2), repeat=u):
+        if all(view(x, s) in ac for s, ac in zip(sels, acc)):
+            bad += any(t == (1, 1) for t in x)
+            inF += all(t in ((0, 1), (1, 0)) for t in x)
+    return inF, bad
+
 if __name__ == '__main__':
     rng = random.Random(7)
     bad = 0
@@ -138,4 +156,7 @@ if __name__ == '__main__':
     c, nv, f, nc, nf = facet_lemma(rng)
     print(f"(B) {c} random CSPs ({nv} valid and nonempty), {f} nonempty fibres: not a subcube: {nc}; "
           f"valid CSP but fibre not in a facet: {nf}")
+    for u in (2, 3, 4, 5, 6):
+        inF, b = parity_example(u); bad += b + (inF != 2 ** (u - 1))
+        print(f"(C) parity example, u = {u}: {u + 1} constraints, accepted points in F: {inF}, accepted points with a full edge: {b}")
     print("PASS" if (bad == 0 and nc == 0 and nf == 0) else "FAIL")
