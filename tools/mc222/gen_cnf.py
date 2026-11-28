@@ -46,6 +46,32 @@ def targets(problem):
         return 6, [lambda x, i=i: (x[2*i] & x[4]) ^ (x[2*i+1] & x[5]) for i in range(2)]
     if problem == "mm123":  # x = a1 a2 b11 b12 b13 b21 b22 b23; c_j = a1 b1j + a2 b2j
         return 8, [lambda x, j=j: (x[0] & x[2+j]) ^ (x[1] & x[5+j]) for j in range(3)]
+    if problem == "mm223":  # x = a11 a12 a21 a22 b11 b12 b13 b21 b22 b23; c_ij = a_i1 b_1j + a_i2 b_2j
+        return 10, [lambda x, i=i, j=j: (x[2*i] & x[4+j]) ^ (x[2*i+1] & x[7+j])
+                    for i in range(2) for j in range(3)]
+    if problem == "mm124":  # x = a1 a2 b11 b12 b13 b14 b21 b22 b23 b24; c_j = a1 b1j + a2 b2j
+        return 10, [lambda x, j=j: (x[0] & x[2+j]) ^ (x[1] & x[6+j]) for j in range(4)]
+    if problem == "mm133":  # x = a1 a2 a3 b11 b12 b13 b21 .. b33; c_j = sum_k a_k b_kj
+        return 12, [lambda x, j=j: (x[0] & x[3+j]) ^ (x[1] & x[6+j]) ^ (x[2] & x[9+j]) for j in range(3)]
+    if problem == "sq22":  # x = a b c d, A = [[a,b],[c,d]]; entries 11, 12, 21 of A*A
+        # (as functions a*a = a; entry 22 = entry 11 + a + d is affinely dependent and left out)
+        def ent(x, i, j):
+            A = [[x[0], x[1]], [x[2], x[3]]]
+            return (A[i][0] & A[0][j]) ^ (A[i][1] & A[1][j])
+        return 4, [lambda x, i=i, j=j: ent(x, i, j) for (i, j) in ((0, 0), (0, 1), (1, 0))]
+    if problem == "comm22":  # x = a11 a12 a21 a22 b11 b12 b21 b22; entries 11, 12, 21 of AB + BA
+        # (entry 22 equals entry 11 identically and is left out: the targets must be independent)
+        def ent(x, i, j):
+            A = [[x[0], x[1]], [x[2], x[3]]]
+            B = [[x[4], x[5]], [x[6], x[7]]]
+            return (A[i][0] & B[0][j]) ^ (A[i][1] & B[1][j]) ^ (B[i][0] & A[0][j]) ^ (B[i][1] & A[1][j])
+        return 8, [lambda x, i=i, j=j: ent(x, i, j) for (i, j) in ((0, 0), (0, 1), (1, 0))]
+    if problem == "sym22":  # x = a11 a12 a22 b11 b12 b22; A, B symmetric; the 4 entries of AB
+        def ent(x, i, j):
+            A = [[x[0], x[1]], [x[1], x[2]]]
+            B = [[x[3], x[4]], [x[4], x[5]]]
+            return (A[i][0] & B[0][j]) ^ (A[i][1] & B[1][j])
+        return 6, [lambda x, i=i, j=j: ent(x, i, j) for i in range(2) for j in range(2)]
     raise SystemExit("unknown problem")
 
 
@@ -222,7 +248,10 @@ def decode(problem, k, root, helper, model_path):
         s += "G " + " ".join(str(gen(c)) for c, v in enumerate(Ls) if v in true)
         s += " | " + " ".join(str(gen(c)) for c, v in enumerate(Rs) if v in true) + "\n"
     names = {"mm222": ["c11", "c12", "c21", "c22"], "f4": ["c0", "c1"], "mm221": ["c1", "c2"],
-             "mm123": ["c1", "c2", "c3"]}
+             "mm123": ["c1", "c2", "c3"],
+             "mm223": ["c11", "c12", "c13", "c21", "c22", "c23"], "mm124": ["c1", "c2", "c3", "c4"],
+             "mm133": ["c1", "c2", "c3"], "sq22": ["s11", "s12", "s21"], "comm22": ["k11", "k12", "k21"],
+             "sym22": ["c11", "c12", "c21", "c22"]}
     nm = names.get(problem, [f"c{t}" for t in range(len(outs))])
     for t, (e0, ell, lam) in enumerate(outs):
         lst = ([0] if e0 in true else []) + [1 + j for j, v in enumerate(ell) if v in true] \

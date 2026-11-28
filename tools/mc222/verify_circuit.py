@@ -29,6 +29,42 @@ def targets(problem):
             B = [[x[2], x[3], x[4]], [x[5], x[6], x[7]]]
             return {f"c{j+1}": (a[0] & B[0][j]) ^ (a[1] & B[1][j]) for j in range(3)}
         return 8, f
+    if problem in ("mm223", "mm124", "mm133"):  # general <p,m,q> product, A p x m (row-major), then B m x q
+        p, m, q = {"mm223": (2, 2, 3), "mm124": (1, 2, 4), "mm133": (1, 3, 3)}[problem]
+        def f(x):
+            A = [[x[i*m + k] for k in range(m)] for i in range(p)]
+            B = [[x[p*m + k*q + j] for j in range(q)] for k in range(m)]
+            out = {}
+            for i in range(p):
+                for j in range(q):
+                    v = 0
+                    for k in range(m):
+                        v ^= A[i][k] & B[k][j]
+                    out[f"c{i+1}{j+1}" if p > 1 else f"c{j+1}"] = v
+            return out
+        return p*m + m*q, f
+    if problem == "sq22":  # A = [[x0,x1],[x2,x3]], outputs (A*A)_11, _12, _21 ; _22 = _11 + x0 + x3 is checked
+        def f(x):
+            A = [[x[0], x[1]], [x[2], x[3]]]
+            S = [[(A[i][0] & A[0][j]) ^ (A[i][1] & A[1][j]) for j in range(2)] for i in range(2)]
+            assert S[1][1] == S[0][0] ^ x[0] ^ x[3]
+            return {"s11": S[0][0], "s12": S[0][1], "s21": S[1][0]}
+        return 4, f
+    if problem == "comm22":  # A = x0..x3, B = x4..x7 row-major; outputs (AB+BA)_11, _12, _21 ; _22 = _11 is checked
+        def f(x):
+            A = [[x[0], x[1]], [x[2], x[3]]]
+            B = [[x[4], x[5]], [x[6], x[7]]]
+            K = [[(A[i][0] & B[0][j]) ^ (A[i][1] & B[1][j]) ^ (B[i][0] & A[0][j]) ^ (B[i][1] & A[1][j])
+                  for j in range(2)] for i in range(2)]
+            assert K[1][1] == K[0][0]
+            return {"k11": K[0][0], "k12": K[0][1], "k21": K[1][0]}
+        return 8, f
+    if problem == "sym22":  # A = [[x0,x1],[x1,x2]], B = [[x3,x4],[x4,x5]]; the 4 entries of AB
+        def f(x):
+            A = [[x[0], x[1]], [x[1], x[2]]]
+            B = [[x[3], x[4]], [x[4], x[5]]]
+            return {f"c{i+1}{j+1}": (A[i][0] & B[0][j]) ^ (A[i][1] & B[1][j]) for i in range(2) for j in range(2)}
+        return 6, f
     if problem in ("polymul2", "polymul3"):
         t = 2 if problem == "polymul2" else 3
         def f(x):

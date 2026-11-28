@@ -293,6 +293,88 @@ fn problem(name: &str) -> Problem {
             }
             Problem { name: name.into(), n: 8, targets, tnames, sym }
         }
+        "sq22" | "comm22" | "sym22" => {
+            // Shared-structure formats (README_formats.md).  A linear map is given by the images of
+            // the unit vectors; `lin` builds the column list from a map on input bit masks.
+            let lin = |n: usize, f: &dyn Fn(u8) -> u8| -> Vec<u8> { (0..n).map(|k| f(1u8 << k)).collect() };
+            let gb = |x: u8, k: usize| (x >> k) & 1;
+            let m2 = |x: u8, o: usize| [[gb(x, o), gb(x, o + 1)], [gb(x, o + 2), gb(x, o + 3)]];
+            let put2 = |m: [[u8; 2]; 2], o: usize| (m[0][0] << o) | (m[0][1] << (o + 1)) | (m[1][0] << (o + 2)) | (m[1][1] << (o + 3));
+            let tr2 = |m: [[u8; 2]; 2]| [[m[0][0], m[1][0]], [m[0][1], m[1][1]]];
+            let s: [[u8; 2]; 2] = [[0, 1], [1, 0]];
+            let t: [[u8; 2]; 2] = [[1, 1], [0, 1]];
+            let mut targets = vec![];
+            let mut tnames = vec![];
+            let mut sym = vec![];
+            let n;
+            if name == "sq22" {
+                // A = [[x0,x1],[x2,x3]]; targets (A*A)_11 = x0 + x1x2, _12 = x0x1 + x1x3, _21 = x2x0 + x3x2.
+                // (A*A)_22 = _11 + x0 + x3 is affinely dependent and left out.
+                n = 4;
+                let mut t11 = vand(&var(0), &one(4));
+                vxa(&mut t11, &quad(4, &[(1, 2)]));
+                targets.push(t11);
+                targets.push(quad(4, &[(0, 1), (1, 3)]));
+                targets.push(quad(4, &[(2, 0), (3, 2)]));
+                tnames = vec!["s11".into(), "s12".into(), "s21".into()];
+                // A -> P A P^-1 (P in {s,t}) and A -> A^T
+                for p in [s, t] {
+                    let pi = mat2_inv(p);
+                    sym.push(lin(4, &|x| put2(mat2_mul(mat2_mul(p, m2(x, 0)), pi), 0)));
+                }
+                sym.push(lin(4, &|x| put2(tr2(m2(x, 0)), 0)));
+            } else if name == "comm22" {
+                // A = x0..x3, B = x4..x7 (row-major); targets (AB+BA)_11, _12, _21; _22 = _11.
+                n = 8;
+                let a = |i: usize, k: usize| 2 * i + k;
+                let b = |k: usize, j: usize| 4 + 2 * k + j;
+                for (i, j) in [(0, 0), (0, 1), (1, 0)] {
+                    let mut terms = vec![];
+                    for k in 0..2 {
+                        terms.push((a(i, k), b(k, j)));
+                        terms.push((b(i, k), a(k, j)));
+                    }
+                    targets.push(quad(8, &terms));
+                    tnames.push(format!("k{}{}", i + 1, j + 1));
+                }
+                // (A,B) -> (PAP^-1, PBP^-1); (A^T, B^T); (B, A); (A, A+B); (A + b11 I, B); (A + a12 I, B)
+                for p in [s, t] {
+                    let pi = mat2_inv(p);
+                    sym.push(lin(8, &|x| put2(mat2_mul(mat2_mul(p, m2(x, 0)), pi), 0) | put2(mat2_mul(mat2_mul(p, m2(x, 4)), pi), 4)));
+                }
+                sym.push(lin(8, &|x| put2(tr2(m2(x, 0)), 0) | put2(tr2(m2(x, 4)), 4)));
+                sym.push(lin(8, &|x| put2(m2(x, 4), 0) | put2(m2(x, 0), 4)));
+                sym.push(lin(8, &|x| (x & 15) | ((((x & 15) ^ (x >> 4)) & 15) << 4)));
+                sym.push(lin(8, &|x| x ^ (gb(x, 4) * 0b1001)));
+                sym.push(lin(8, &|x| x ^ (gb(x, 1) * 0b1001)));
+            } else {
+                // sym22: A = [[x0,x1],[x1,x2]], B = [[x3,x4],[x4,x5]] symmetric; targets the 4 entries of AB.
+                n = 6;
+                let a = |i: usize, k: usize| i + k; // a11 = x0, a12 = a21 = x1, a22 = x2
+                let b = |k: usize, j: usize| 3 + k + j;
+                for i in 0..2 {
+                    for j in 0..2 {
+                        let terms: Vec<_> = (0..2).map(|k| (a(i, k), b(k, j))).collect();
+                        targets.push(quad(6, &terms));
+                        tnames.push(format!("c{}{}", i + 1, j + 1));
+                    }
+                }
+                // (A,B) -> (P A P^T, P^-T B P^-1) for P in {s,t}: AB -> P AB P^-1;  and (A,B) -> (B,A): BA = (AB)^T
+                let symm = |x: u8, o: usize| [[gb(x, o), gb(x, o + 1)], [gb(x, o + 1), gb(x, o + 2)]];
+                let puts = |m: [[u8; 2]; 2], o: usize| {
+                    assert_eq!(m[0][1], m[1][0]);
+                    (m[0][0] << o) | (m[0][1] << (o + 1)) | (m[1][1] << (o + 2))
+                };
+                for p in [s, t] {
+                    let pi = mat2_inv(p);
+                    let pt = tr2(p);
+                    let pit = tr2(pi);
+                    sym.push(lin(6, &|x| puts(mat2_mul(mat2_mul(p, symm(x, 0)), pt), 0) | puts(mat2_mul(mat2_mul(pit, symm(x, 3)), pi), 3)));
+                }
+                sym.push(lin(6, &|x| (x >> 3) | ((x & 7) << 3)));
+            }
+            Problem { name: name.into(), n, targets, tnames, sym }
+        }
         "mm221" => {
             // A 2x2 (x0..x3, a(i,k)=2i+k), b 2x1 (x4,x5); c_i = sum_k a_ik b_k
             let mut targets = vec![];

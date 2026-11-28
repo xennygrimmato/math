@@ -3276,3 +3276,23 @@ open problem of the literature.
   helps), or a proved classification of small cases. → `research/mm/quadratic-question.md`, `tools/mcq/`.
 - H50: exact MC over F₂ of the next formats (⟨1,2,4⟩, ⟨1,3,3⟩, ⟨2,2,3⟩; squaring, commutator, symmetric
   product), by both methods with LRAT records. → `tools/mc222/README_formats.md`.
+
+**Read on the user's pointer: arXiv:2611.11832** (Strassle, Subercaseaux, 9 Nov 2026, "Simulating
+Nondeterministic Turing Machines in Subexponential Deterministic Time"; read through a fetch agent, HTML
+version, statements paraphrased). Assuming the labs' results: NTIME[t] ⊆ DTIME[2^{O(t/√log t)}] (Thm 1), by a
+generalised Cook–Levin (block-respecting machines, 2^{O(t/b)} head-movement patterns, one circuit-CSP per
+pattern with O(t) variables, arity O(b), density ≤ 2) plus OpenAI's Thm D.1 (tensor contraction with O(σ)
+edges and degree ≤ σ^{9/10} in 2^{O(σ/√log σ)}). The 3-SAT-only route (their Thm 3) gives the weaker
+2^{O(t log log t/√log t)}: a 3-SAT solver in 2^{O(n/s)} gives NTIME[t] ⊆ DTIME[2^{O(t log s(t)/s(t))}].
+Relevance here:
+- It confirms the diagnosis of H48 from the other side: high ARITY is free in OpenAI's contraction theorem,
+  what costs is the number of (constraint, variable) incidences. Their log log disappears because the
+  Cook–Levin instances have density ≤ 2. For 3-SAT in n alone the same trick needs a grouping of the clauses
+  into constraints of ≤ n^{9/10} variables with O(n) incidences in total, which expanding formulas do not
+  have (lead's count; Example H of `research/sat3/loglog.md` has Δ incidences per variable under any
+  grouping without new variables). So it does not remove our log log n, and sharpens what would: an encoding
+  with auxiliary variables and O(n) incidences.
+- New conditional corollary by composition with our Theorem R [D, one line]: contracting over a field of
+  characteristic 0 ⇒ 3-SAT in 2^{O(n^{1−δ})} ⇒ (their Thm 3 with s = n^δ) NTIME[t] ⊆ DTIME[2^{O(t^{1−δ} log t)}].
+  Not checked beyond the composition of the two statements.
+- Nothing on multiplicative complexity, tensor rank, flat/contracting/ports or lower bounds.
