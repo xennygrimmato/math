@@ -3296,3 +3296,17 @@ Relevance here:
   characteristic 0 ⇒ 3-SAT in 2^{O(n^{1−δ})} ⇒ (their Thm 3 with s = n^δ) NTIME[t] ⊆ DTIME[2^{O(t^{1−δ} log t)}].
   Not checked beyond the composition of the two statements.
 - Nothing on multiplicative complexity, tensor rank, flat/contracting/ports or lower bounds.
+
+## 28 Nov: practical direction and the block-encoding idea
+
+User's steer: results that affect the practical LLM / GPU ecosystem would be the great achievement; the lead
+is to pick problems. Honest position: nothing in the 3-SAT or AND-gate work affects practice as it stands.
+- Scout launched (`research/practical/scout.md`): 3–5 concrete problems where exact search, SAT with proofs,
+  Rust kernels and Lean could give practitioners something measurable (low-bit LLM inference kernels on CPU;
+  small fixed-size matrix products; AND-optimal circuits for private inference; verified quantised kernels;
+  selection networks), each with prior work actually opened and a kill test run on this machine (4 cores,
+  no GPU).
+- H51 launched (`research/sat3/block-encoding.md`): use the large-arity, low-sharing encoding of
+  arXiv:2611.11832 with OpenAI's contraction theorem to remove the log log n for dense 3-SAT, or prove that
+  arity does not help; also the checked corollary "contracting ⇒ NTIME[t] ⊆ DTIME[2^{t^{1−δ′}}]".
+Still running: H49 (does degree help), H50 (MC of the next formats).
