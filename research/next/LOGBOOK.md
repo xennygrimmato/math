@@ -3438,3 +3438,14 @@ quadratic-question agent: construct from the F₄ mechanism, or a shape-restrict
   architecture variants or from IEEE on some of the 2^32 inputs. Exhaustive enumeration of our own replicas.
   Agent (execution) launched: output `research/practical/float/`.
 - Rule kept: no upstream code is built or run; nothing is filed.
+
+## 28 Nov 2026 (night) — audit 2 finished (H53 confirmed)
+
+- [N] N1: llama.cpp RVV IQ3_XXS vl1024 kernel wrong for VLEN >= 1024 (cumulative slidedown with vl=32).
+- [N] N2: llama.cpp RVV IQ2_S vl1024 kernel wrong for VLEN other than 128/256/512 (vmerge operands swapped).
+- [N] N3: 20 RVV accumulators in vl512/vl1024 kernels read tail/mask-agnostic elements (latent; right under
+  QEMU's undisturbed default, wrong under all-ones, which the spec allows).
+- [N] N4: ncnn int8 Winograd43 holds 576*t in int32: wraps from 26 input channels at extreme inputs.
+- Evidence level: our replicas + reading; lead re-fetched the files and confirmed the quoted lines. Not run on
+  hardware or QEMU. No prior reports found. Nothing filed. Write-up `research/practical/audit2/findings.md`.
+- F1 (audit 1) is more reachable than stated: VLEN-1024 hardware exists and routes all Q4_K through `_vl256`.

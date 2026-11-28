@@ -1,0 +1,10 @@
+float32(1/576) = 0.0017361111240461469 (exact 1/576 = 0.001736111111111111); below exact: False
+t range [-3728270, 3728270] (7456541 values): wrong for 116508 values (1.562%)
+smallest |t| wrong: 1864137; max |error| = 1
+first few wrong t: [1864137, -1864137, -1864141, 1864141, -1864145, 1864145]
+int32 overflow of X = 576 t starts at |t| = 3728271 (2^31/576 = 3728270.2)
+  inch=  16: worst-case |t| = 9*127*127*inch =    2322576 -> fits
+  inch=  26: worst-case |t| = 9*127*127*inch =    3774186 -> can wrap
+  inch=  32: worst-case |t| = 9*127*127*inch =    4645152 -> can wrap
+  inch=  64: worst-case |t| = 9*127*127*inch =    9290304 -> can wrap
+  inch= 256: worst-case |t| = 9*127*127*inch =   37161216 -> can wrap

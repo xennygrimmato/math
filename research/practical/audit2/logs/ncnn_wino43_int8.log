@@ -1,0 +1,6 @@
+random tiles (C in {1,3,8,16}, values in [-127,127]): 300/300 identical to the direct int32 convolution (scalar and float /576)
+max |U| (kernel transform) = 18288, max |V| (input transform) = 12700: both fit int16 (margins 14479, 20067)
+max |U*V| per channel = 232257600; int32 headroom of the 576-scaled result: |t| <= 3728270
+witness C=25: direct 3629025, winograd43 scalar 3629025, float-path 3629025
+witness C=26: direct 3774186, winograd43 scalar -3682354, float-path -3682354
+witness C=32: direct 4645152, winograd43 scalar -2811388, float-path -2811388

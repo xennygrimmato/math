@@ -1,0 +1,18 @@
+A. IQ3_XXS vl1024 vs generic, random blocks (q8 in [-127,127]); integer block sums
+  block 0: ref -1008044  kernel(undisturbed)   274516  kernel(ones)    39268
+  block 1: ref   525712  kernel(undisturbed)  -613198  kernel(ones)  -105934
+  block 2: ref   253046  kernel(undisturbed)  -282270  kernel(ones)  -325326
+  200/200 random blocks differ (undisturbed tail); front end with a non-cumulative slide agrees on all 200
+  witness (q8=1 on elements 64..95 only, all-zero IQ3_XXS block): ref 128, kernel 0 (undisturbed), -192 (ones)
+B. IQ2_S vl1024 vs generic
+  block 0: ref   -693826  kernel   -598032  fixed   -693826
+  block 1: ref   -316096  kernel   -810526  fixed   -316096
+  block 2: ref    273359  kernel    193895  fixed    273359
+  200/200 random blocks differ; with the merge operands swapped all 200 agree
+  witness (scales[0]=0xF0, q8=1 on elements 0..15): ref 128, kernel 3968
+C. IQ2_XXS vl512 slide loop, blocks b_j = all (j+1):
+  want             [32, 64, 96, 128, 160, 192, 224, 256]
+  undisturbed-inpl [32, 64, 96, 128, 160, 192, 224, 256]
+  tail all ones    [32, -32, -32, -32, -32, -32, -32, -32]
+D. Q6_K/Q3_K vl512 accumulator (one vaux register, two loop iterations):
+  exact 300108, undisturbed 300108, agnostic=all-ones 320456
