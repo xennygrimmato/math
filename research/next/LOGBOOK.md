@@ -3475,3 +3475,10 @@ quadratic-question agent: construct from the F₄ mechanism, or a shape-restrict
 - [N] Safe: all other ncnn int8 kernels read (<= 2 products per int16 lane, margin 509), MNN x86 and RVV kernels,
   llama.cpp WASM layouts and tails. Winograd23 certified up to 3698 input channels.
 - Nothing filed. Write-up `research/practical/audit3/findings.md`.
+
+## 29 Nov 2026 — barrier paper update and Lean for Theorem A started
+
+- Owner's steer: "paper + machine check". Two agents: (1) fold the later 3-SAT round into `paper-barriers`;
+  (2) Lean for the placement side of Theorem A, layered (arithmetic of the value; incidence over F_q; apartment
+  distances; final statement), with whatever global building fact is not formalised stated as a hypothesis.
+- H55: formalising the placement exposes no further missing hypothesis (Prop. 6.2 already needed one).
