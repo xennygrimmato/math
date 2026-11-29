@@ -3485,3 +3485,18 @@ quadratic-question agent: construct from the F₄ mechanism, or a shape-restrict
 - Barrier paper updated to 22 pages: new §8 with the later round, every new item tagged not refereed. Agent's
   corrections of my shorthand: the rank formula is a proved upper bound with equality only numerical/conjectural;
   the cyclic lower end 0.6547 rests on scans to g = 40 for non-special pairs.
+
+## 29 Nov 2026 — Theorem A in Lean (H55 confirmed: no missing hypothesis)
+
+- [L] Eight new files `research/ports/lean/PortsLean/Filt*.lean` (2,932 lines). Placement side with no hypothesis
+  (`theoremA_lower_filtDist`: value > valA − ε for the apartment-wise distance on filtrations of K^2 ⊕ K^m, every
+  finite field, m ≥ 2, ≥ 2 slopes). Cap side (`theoremA_upper`, Thm 3.2 and Cor 3.4) in every pseudometric space
+  with a CN interpolation map — the cap was NOT in Lean before; earlier entries saying so meant the bimedian
+  inequality only. Assembled `theoremA` takes one structure hypothesis `FiltModel` (Fact 1.2: filtration space is
+  CAT(0) with Euclidean apartments), not shown inhabited in Lean.
+- Lead rebuilt (18306 jobs, success) and ran the axiom check: 52 of 52 theorems on the three standard axioms;
+  no sorry, axiom or native_decide in the files.
+- Differences from the paper are listed in `research/sat3/lean-theoremA.md` (ordered edges, delta = 0 convention,
+  the limit is not attained at finite T, only the first of the paper's two recipes for off-class rank-one edges).
+- Not formalised: Lemma 1.1(a), that the distance is a metric / CAT(0), F_CAT as a supremum, prices, Theorem W
+  beyond Lemma S, Theorem T beyond Lemma N.

@@ -15,3 +15,11 @@ import PortsLean.FivePoint
 import PortsLean.Bimedian
 import PortsLean.LemmaS
 import PortsLean.LemmaN
+import PortsLean.FiltArith
+import PortsLean.FiltSpace
+import PortsLean.FiltDist
+import PortsLean.FiltNet
+import PortsLean.FiltPlacement
+import PortsLean.FiltCap
+import PortsLean.FiltTheoremA
+import PortsLean.FiltAxioms
