@@ -76,7 +76,7 @@
 \DeclareUrlCommand\src{\def\UrlFont{\small\ttfamily}\def\UrlBreaks{\do\/\do\-\do\.}\def\UrlBigBreaks{}}
 \DeclareUrlCommand\lean{\urlstyle{tt}\def\UrlBreaks{\do\.\do\_}\def\UrlBigBreaks{}}
 % repository commit
-\newcommand{\commit}{9a5ee04142d99baea3c44a6beb5cd6e899c6f150}
+\newcommand{\commit}{eaadab59ce26fe31bb0d78b9cf88f48e3e21bbe5}
 \edef\repourl{https://github.com/xennygrimmato/math/tree/\commit/research/sat3}
 
 \begin{document}
@@ -1542,13 +1542,35 @@ by averaging exactly over all balanced cuts (\lean{LemmaN.core}, \lean{LemmaN.su
 as \lean{LemmaN.lemmaN_false_K2}. For the star lemma only the bit counts and the arithmetic of the proof of
 \cref{thm:T} are formalised (\lean{LemmaN.star_row_bits}, \lean{LemmaN.star_hosted_bits},
 \lean{LemmaN.star_overhead}, \lean{LemmaN.thmT_arith}); the row-wise restrictions are not. Nothing else of this
-paper is formalised. We checked that the three files contain no \texttt{sorry}, and
+paper was formalised at that date (see the last paragraph of this section). We checked that the three files contain no \texttt{sorry}, and
 \texttt{\#print axioms} (run against the built library with \texttt{lake env lean}) gives \lean{propext},
 \lean{Classical.choice} and \lean{Quot.sound} for the seventeen theorems
 that we printed: \lean{bimedian_weighted}, \lean{bimedian_half}, \lean{dist_interp_le}, \lean{bimedian_inner_eq},
 \lean{lemmaS_core}, \lean{lemmaS_interp}, \lean{lemmaS_inner}, \lean{circle_of_linear}, \lean{circle_of_sSup},
 \lean{Nc_le}, \lean{Nb_le}, \lean{lemmaN}, \lean{core}, \lean{sum_cuts_same}, \lean{lemmaN_false_K2},
 \lean{star_overhead} and \lean{thmT_arith}.
+
+Added on 29 November 2026, after the reports above and not refereed: eight files
+\src{research/ports/lean/PortsLean/FiltArith.lean}, \texttt{FiltSpace}, \texttt{FiltDist}, \texttt{FiltNet},
+\texttt{FiltPlacement}, \texttt{FiltCap}, \texttt{FiltTheoremA} and \texttt{FiltAxioms} (namespace
+\lean{PortsLean.FiltA}) formalise both sides of \cref{thm:A}. \emph{Placement side, with no hypothesis}
+(\lean{theoremA\_lower\_filtDist}, \lean{theoremA\_placement}, \lean{tendsto\_value\_placementA}): for every finite
+field, every $m\ge2$ and every family of at least two slopes, the placement of \cref{thm:A} has value tending to
+$(g-q)/(\sqrt2(g+1))+1/(g+1)$ as $T\to\infty$, for the distance that is Euclidean on each apartment; the value is
+strictly below this limit at every finite $T$ (\lean{value\_placementA\_lt}), so the bound is a limit and is not
+attained. All distances used come from explicit common adapted bases of pairs of filtrations
+(\lean{prop\_2\_1} is \cref{prop:generic}). \emph{Cap side} (\lean{cap\_two}, \lean{cap\_net},
+\lean{theoremA\_upper}): \cref{thm:cap2} and \cref{cor:cap} in every pseudometric space with a global interpolation
+map \lean{IsCNInterp}; these were not in Lean before. \emph{Assembly} (\lean{theoremA}, \lean{theoremA\_iSup}): both
+sides in one space, under a single structure hypothesis \lean{FiltModel}, which is \cref{fact:cat} (the space of
+filtrations is a metric space with an interpolation map satisfying~\eqref{eq:CN} in which apartments are Euclidean).
+\cref{fact:cat} itself is not formalised, and \lean{FiltModel} is not shown to be inhabited in Lean. Also not
+formalised: that any two filtrations have a common adapted basis, $F_{\mathrm{CAT}}$ as a supremum over all
+CAT(0) spaces, the averaged form of \cref{cor:cap}, and the second of the two recipes for rank-one edges whose
+kernel slope is outside the family. Further differences from the text (ordered edges, the convention for
+$\delta_k=0$) are listed in \src{research/sat3/lean-theoremA.md}. The files contain no \texttt{sorry}, \texttt{axiom}
+or \texttt{native\_decide}; \texttt{\#print axioms} gives the three standard axioms for the 52 theorems printed by
+\texttt{FiltAxioms.lean}.
 
 % =====================================================================
 \section{How this paper was produced}\label{sec:provenance}
