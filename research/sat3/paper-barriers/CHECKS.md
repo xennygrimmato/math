@@ -1,7 +1,8 @@
 # CHECKS for main.tex ("Three barriers at exponent one half for the counting engines")
 
-Build: `pdflatex`, `bibtex`, `pdflatex`, `pdflatex` in this folder. Result: **17 pages** (amsart 10pt, 1 in margins) after the review fixes of `REVIEW.md`.
-`main.log`: no errors, no undefined references or citations, no overfull boxes. `main.blg`: no warnings.
+Build: `pdflatex`, `bibtex`, `pdflatex`, `pdflatex` in this folder. Result: **22 pages** (amsart 10pt, 1 in margins) after the update of 29 Nov 2026 (new
+Section 8; 17 pages before). `main.log`: no errors, no undefined references or citations, no overfull boxes; one underfull box (badness 1264) in the
+bibliography entry SS26. `main.blg`: no warnings. PDF copied to `docs/barriers-three-merge-note.pdf`.
 Not committed or pushed by the author of this folder. (Note: a snapshot commit by another session, c45c683, picked up an early version of `refs.bib`; the
 working copy differs from it.)
 
@@ -10,17 +11,19 @@ paper: P = proved here (full proof in the paper; also checked by an AI referee u
 in Lean, R = refereed by an AI referee only (sketch in the paper), C = conditional, N = numerical, U = not refereed,
 I = imported (quoted from an unrefereed lab paper).
 
-Pinned repository commit in the paper (`\commit`): e97d95610af61382c28171bda4d9ebeb18345051, the HEAD of the working repository at the time of
-the final build (`git rev-parse HEAD`). This folder itself (main.tex, CHECKS.md, main.pdf) is not in that commit.
+Pinned repository commit in the paper (`\commit`): 9a5ee04142d99baea3c44a6beb5cd6e899c6f150 (HEAD on 29 Nov 2026; before the update it was
+e97d956, which does not contain the notes of Section 8). Every `\src{…}` path of the paper exists at 9a5ee04 (checked with `git cat-file -e`), except
+the short form `LemmaS.lean` in §12, which is relative to the full path given just before it. This folder's updated files are not in that commit.
 
 ## Section 1 (introduction)
 
 | statement | source | status |
 |---|---|---|
-| AN and OA claim #3-SAT in 2^{O(n/√log n)}; unrefereed | AN-ETH `pb/aneth/paper.txt` (scratchpad), OA-ETH; `prior-barriers.md` | quoted |
+| AN and OA claim #3-SAT in 2^{O(n log log n/√log n)} (2^{O(n/√log n)} for O(n) clauses); unrefereed (corrected per REVIEW F1) | AN-ETH `pb/aneth/paper.txt` (scratchpad), OA-ETH; `prior-barriers.md` | quoted |
 | ρ = 1/√2 from App. B, α′ = log_β(1/ρ*) = 1/2 | `notes.md` §1.1, `research/ports/c1d1/notes.md` D1.1 | quoted / R |
 | p-nets have β = 2 for every p; flat floor would allow ½log₂p | `notes.md` §1.2 (table rows (a), (d)) | R (`review-sat3.md` did not object) |
 | Items (1)–(4) | see Sections 4–7 below | as there |
+| Paragraph on Section 8 (later round, 27–28 Nov, none refereed) | Section 8 below | U |
 
 ## Section 2 (setting)
 
@@ -118,7 +121,56 @@ the final build (`git rev-parse HEAD`). This folder itself (main.tex, CHECKS.md,
 | Tower: geometric mean ≥ 1/√2 | `q2-notes.md` §4; `review-q2.md` "§4 tower statement" | R; C |
 | What the referee did/did not verify in HC | `review-q2.md` item 7 | as stated |
 
-## Section 8 (open)
+## Section 8 (further attacks; added 29 Nov 2026)
+
+No referee report exists for any note used here (`ls research/sat3/review-*.md`: only q1, q2, sat3, thmW, lemma53, all of 26 Nov).
+Every row is therefore U in the paper's labels; the last column repeats the note's own tag ([R] proof written out, [D] derivation
+sketched, [N] numerical, [C] conjecture, [X] dead end).
+
+| statement | source | note's tag |
+|---|---|---|
+| Prop. 8.1 crossing identity = Szegő four-point function, sewing expansion | `true-costs.md` §2 Prop. 2.1; `truecost/szego_check.py` | R; N (symbolic to order 6) |
+| C_ref bound and generating function | `true-costs.md` §3.1 | R |
+| rank = C_ref for k ≤ min f + (n₁−n₂)², 16 class pairs, 3 predicted; values 1,3,7,…,120 vs 1,6,20,…,675 | `true-costs.md` §3.2 table; `truecost/psi_build.py`, `factored.py` | N; C in general |
+| ln C_ref/ln cert → 1; 0.758, 0.947, 0.992 at k = 10, 10³, 10⁵ | `true-costs.md` §3.5 item 1; `truecost/asymptotics.py` | R (limit); N (values) |
+| true = certified in exponent at the balanced point | `true-costs.md` §3.5 item 3 (arc lemma `hunch-char2.md` §2.2) | R under flat; C otherwise |
+| third cut full, d(d+1)/2 at Θ/2; four-party cost 3/2 at computed sizes; [1.2071, 1.5] asymptotically | `true-costs.md` §4.1, §4.2; `truecost/four_party.py` | N; R given ranks |
+| Lemma G, g/(√2(g+1)); LP values 0.5690/0.6036/0.6243/0.6243/0.6381; O2 0.4714 | `true-costs.md` §5.1, §5.2 table; `truecost/game_true.py`, `game_scan.py` | R given (A); N |
+| ¬C_OA ⇒ 𝒞_N(2^s) inside a spectral space (H_spec) | `dichotomy-attack.md` §1 | D |
+| single-term constraints hold on ℓ¹ metrics; √rk not of negative type for μ = 3, 4; D.2 constructs no tensor | `dichotomy-attack.md` §3 Lemma 3.1, §5; `dich/negtype.py` | R; N |
+| (8/3)a ≤ δ(tips) ≤ c₃a = 2.7342a, margin 2.5 %, no violation at any arm ratio | `dichotomy-attack.md` §0 item 1, §4.1 (Theorem L), §4.3; `dich/gauss_chain.py`, `label_lp.py`, `filt_lp.py` | K (left, K-MM Prop. 8.1); D (right); N |
+| Cor. 8.3: ¬C_OA ⇒ ω_k ≥ 6/c₃ = 2.1944 | `dichotomy-attack.md` §10.3 | D (uses K-EG Thm 5.3, Prop. 5.2) |
+| label law L on books; submodularity M = 1 (8e-13) | `dichotomy-attack.md` §10.2 Prop. O; `dich/booklaw4.py` | R (items 1–3); N (M = 1); C (M ≥ 2) |
+| tripod branch of the equality analysis empty for finite arms; compactness argument not valid as it stands | `cyclic-cap.md` §2.2 Prop. 2.2, Cor. 2.3, §2.5 | D |
+| subspace ansatz value √(k/w) (Lemma 3.1); w ≥ 5k/2 on special differences (Prop. 3.2); Δ₃ arrangement (2,5,10) | `cyclic-cap.md` §3; `cyc/z3_arrangement.py` | R; N (exact) |
+| octahedron placement of Z_g, 4 ≤ g ≤ 40; value ((g−2)√(2/5)+1)/(g+1): 0.4829, 0.5203, 0.5876, 0.6106 | `cyclic-cap.md` §4.2–4.3 Prop. 4.1; `cyc/cyclic_octa.py`, `cyclic_octa_coll.py`, `cyclic_octa_char2.py` | N (exact); D (formula) |
+| octahedron over ℂ for all primes g ≥ 5 | `cyclic-cap.md` §9.5; `cyc/octa_torsion.py` | R (symbolic) |
+| block (3,7,15), √(3/7) = 0.6547 on non-special pairs, 6 ≤ g ≤ 40; liminf ≥ 0.6547; octahedron better up to g ≈ 90 | `cyclic-cap.md` §9.2 Prop. 9.1; `cyc/cyclic_line3.py` | N (exact) + D |
+| Shannon + Ingleton 9/4 on Z₆, Z₇; blocks stop at 7/3; limit 1/√2 | `cyclic-cap.md` §9.3, §9.4, §4.4 | N; D (counting); C |
+| Theorem W + these placements ⇒ window [0.6547, 0.7071] for nested covers on cyclic nets in the limit | `research/next/LOGBOOK.md` entries "H46 interim" and "H46 continuation" | as stated there |
+| type B on Z₅: game value 0.638071; filter empty at 8 weights; uniform 0.773799 → 0.771218 → 0.769856; Δ₃ 0.939002 → 0.925198, game value 0.891022; leaf DP 200/200; Z₇ level 1 0.655330 | `attain-notes.md` §11.1–11.3; `attain/out4/`, `level1_z7.txt` | N |
+| density form 2^{O(n log(2+m/n)/√log n)} | `loglog.md` §1 | D |
+| Prop. 8.4 (Props. S1, S2, Lemma F); Lemma F tested on 4000 + 600 instances | `loglog.md` §2; `loglog/sparsify_lb.py` | R; N |
+| degree branching, other checks (Lemmas N, W, M, V), reductions keeping m+n (counting) dead | `loglog.md` §§3, 4, 7 | R / D / X |
+| level identity: exact, 300 formulas; O(n) planted, O(n log² D) worst case | `loglog.md` §5; `loglog/verify_identities.py` | R; N; D |
+| rank arguments stop at U ≥ 2n | `loglog.md` §8 | R |
+| Example H: Θ(n log Δ) in the clause-mark model; best scheme 2^{Θ(n log Δ/√log n)} | `loglog.md` §6 | R (lemma); D (application) |
+| hyperwire reformulation (HW) ⇔ target for clause tables; far end ⇒ k-clique in N^{o(k)} | `loglog.md` §7 | R; D |
+| S–S summary (NTIME[t] ⊆ DTIME[2^{O(t/√log t)}] assuming the labs) | `block-encoding.md` §1 (S–S read in HTML v1); LOGBOOK 28 Nov entry | K (paraphrased) |
+| Thm. 8.5 (Theorem 1 of the note): (2 − o(1))m incidences without auxiliary bits; (2+o(1))m attained | `block-encoding.md` §2, Lemmas C, Sp | R |
+| Theorem 2, Prop. B (subcube and box pieces); arbitrary circuit-CSP pieces open (Conj. S3) | `block-encoding.md` §4 | R; C |
+| no lower bound with auxiliary edges (cuts stop at n; superlinear circuit bound) | `block-encoding.md` §6 | R |
+| Prop. P / pathwidth corollary 2^{O(pn/√log n)} | `block-encoding.md` §7 | D |
+| Cor. 8.6: contracting (char 0) ⇒ NTIME[t] ⊆ DTIME[2^{O(t^{1−δ} log t)}], δ < 187/(5H+187); Cor. 4.2 exponent t^ρ(log t)^{1+ρ} | `block-encoding.md` §8 Cor. 4.1, 4.2 | D |
+| full affine planes: pair cap g/((g+1)√2), node pods √(2g−2)/(g+1) (g ≤ 5, formula fitted); F_CAT(AG(2,3)) ≤ (3/4)F_CAT(Δ₃) | `ideas-round2.md` §1; `cyclic-cap.md` §5 Prop. 5.1 | R (given Thm 3.2) / N; R |
+
+**Recomputed for this file (Python one-liners, not kept; no script of the notes was rerun):** c₃ = 3e^{−t²/2} with P(G>t) = 1/3:
+2.734228, 6/c₃ = 2.194403, c₃/(8/3) − 1 = 2.53 %; √(2/5) = 0.632456, √(3/7) = 0.654654; ((g−2)√(2/5)+1)/(g+1) = 0.482894, 0.520285,
+0.587587, 0.610569 at g = 5, 7, 19, 40; g/(√2(g+1)) = 0.530330, 0.565685, 0.589256 (g = 3, 4, 5), equal to the pair cap g/((g+1)√2);
+node pods √(2g−2)/(g+1) = 0.5000, 0.4899, 0.4714; (1+√2)/2 = 1.207107; C_ref series for the window [0, ≥ 4] from the generating
+function: 1, 3, 7, 14, 26, 45, 75, 120, 187, 284; (2k+1)P(2k): 1, 6, 20, 49, 108, 209, 390, 675. All agree with the notes.
+
+## Section 9 (open; Section 8 before the update)
 
 | statement | source | status |
 |---|---|---|
@@ -131,12 +183,12 @@ the final build (`git rev-parse HEAD`). This folder itself (main.tex, CHECKS.md,
 | Full nets g = 3, 5: 0.5202, 0.5519 vs flat 0.4979, 0.5244 | `s3-experiments.md` §4 | N |
 | Cyclic Z_g limit of subgroup construction 0.5857 | `review-sat3.md` 4(iii) (`refsat3/transfer.py`) | N |
 | Table 2, type A values (Z₅ and Δ₃) | `attain-notes.md` §10.3 (`attain/out3/`); out4 driver reruns | N |
-| Table 2, type B values: Z₅ at (½,½,0), (0.48,0.48,0.04), (0.45,0.45,0.1), (0.4,0.4,0.2), uniform; Δ₃ uniform and (½,½,0) | `attain/out4/B_z5_50.txt`, `B_z5_48.txt`, `B_z5_45.txt`, `B_z5_40.txt`, `B_z5_uni.txt`, `B_d3_uniform.txt`, `B_test_d3.txt`; `research/next/LOGBOOK.md` entry "H45, type B (executor, interim)" | N, U (not written up in `attain-notes.md`; §11 there does not exist yet; `B_z5_40`, `B_z5_45`, `B_z5_uni` were untracked when checked) |
+| Table 2, type B values: Z₅ at (½,½,0), (0.48,0.48,0.04), (0.45,0.45,0.1), (0.4,0.4,0.2), uniform; Δ₃ uniform and (½,½,0) | `attain-notes.md` §11.2 (written up since the first version); `attain/out4/B_z5_50.txt`, `B_z5_48.txt`, `B_z5_45.txt`, `B_z5_40.txt`, `B_z5_uni.txt`, `B_d3_uniform.txt`, `B_test_d3.txt` | N, U (§11 not refereed) |
 | Uniform-weight gain 0.5% (0.773799 → 0.769856) | `attain/out4/B_z5_uni.txt` (computed: 0.51%) | N |
 | Δ₃ game value 0.89190 → ≤ 0.89102 (type A) | `attain-notes.md` §10.3 | N |
 | O(1/g) window 0.354/(g+1) to 1.121/(g+1) | `q1-notes.md` §2.2 "Finite g"; `review-q1.md` Minor | R |
 
-## Sections 9–12
+## Sections 10–13 (9–12 before the update)
 
 | statement | source | status |
 |---|---|---|

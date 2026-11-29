@@ -210,3 +210,74 @@ bibliography looks invented.
 - `review-thmW.md` itself disagrees with itself (650+ against its table's 503). The paper now follows the table.
 - The hypothesis that Theorem R's uniform form needs (the audit) and the unrefereed lab inputs (Prop. C.3,
   `thm_alt_rank_price`, HC Thm 3.1, IM Thm 7.1) are reported, not re-checked.
+
+## Update of 29 November 2026: the later round folded in
+
+Done by an AI agent on the lead's instruction; not a referee pass. The mathematics of the new material was not
+re-derived; every statement and number was taken from the notes, with the note's own tag.
+
+**What changed in `main.tex`.**
+- New **Section 8, "Further attacks and what they show"** (§§8.1–8.6, about 4.5 pages, plus Table 2, a status
+  table for every new item): true costs of the crossing pieces (`true-costs.md`); multi-party constraints against
+  the filtration space and the ω corollary (`dichotomy-attack.md`); cyclic nets (`cyclic-cap.md`, with
+  `q1-cyclic.md`); depth-two games with type B (`attain-notes.md` §§10–11); the factor log log n (`loglog.md`);
+  the block encoding of arXiv:2611.11832 (`block-encoding.md`). Every statement there is marked not refereed,
+  with the note's tag (new macros `\stUR`, `\stUD`, `\stUN`, `\stUC`), and every new number points to its note
+  section or script. Old Sections 8–12 are now 9–13.
+- Abstract: one paragraph on the later round, with its status; the closing list of open items now reads "cyclic
+  nets, full affine planes, true costs at large sizes and non-algebraic algorithms".
+- Introduction: a paragraph pointing to Section 8 and Table 2; the status paragraph explains the added tags.
+- What is open (§9): cyclic-net paragraph updated (liminf ≥ √(3/7) from scans up to g = 40; tripod branch now
+  excluded for finite arms by `cyclic-cap.md` §2, still not refereed; placements above 0.5857 from g = 19); the
+  depth-two subsection now cites `attain-notes.md` §11 instead of "not yet written up", and says depth two is
+  closed on Z₅ for types A and B; the true-costs bullet replaced; new bullets: full affine planes, three-party
+  constraints, the factor log log n.
+- Limitations: a bullet saying that Section 8 is unrefereed and what it rests on. Provenance: dates 27–28 Nov for
+  Section 8, LOGBOOK pointer, "the notes behind Section 8 have no referee report".
+- Date line: "27 November 2026; Section 8 added 29 November 2026". `\commit` moved from e97d956 (which lacks
+  the new notes) to 9a5ee04 (HEAD on 29 Nov); all `\src` paths checked to exist there.
+- `refs.bib`: new entries `OpenAIMM` (ω = 9/4 paper, 24 Nov 2026, as recorded in `research/mm/why-nine-fourths.md`)
+  and `SS26` (Strassle–Subercaseaux, arXiv:2611.11832v1).
+- Build: 22 pages (was 17); no overfull boxes, no undefined references, bibtex 0 warnings; one underfull box
+  (badness 1264) in the SS26 bibliography line, left as is. PDF copied to `docs/barriers-three-merge-note.pdf`.
+- `CHECKS.md`: new Section 8 table with source and tag for every item; recomputed constants listed; section
+  numbers shifted; type-B row updated; stale Section 1 running-time row corrected (it still said 2^{O(n/√log n)}).
+
+**Inconsistencies found (the notes were followed).**
+1. "Exact rank formula" (task brief; LOGBOOK H44 summary "no gain (exact formula)"). `true-costs.md` proves only
+   the upper bound C_ref; equality is numerical in the stable range (16 class pairs) and a conjecture in general.
+   The paper says so.
+2. LOGBOOK H48 says Proposition S2 "relies on a fibre lemma checked numerically". `loglog.md` §2 proves Lemma F
+   ([R]) and only additionally tests it (4000 + 600 instances). The paper follows the note.
+3. Cyclic bracket [0.6547, 0.7071]: the lower end is a liminf "as far as g ≤ 40 represents all g" (exact scans,
+   6 ≤ g ≤ 40), for non-collinear non-special pairs only; at finite g the octahedron (√(2/5)) is the better
+   placement up to g ≈ 90, and is below the tree records at g = 4, 5. Only the octahedron has a proof for all
+   primes g ≥ 5, over ℂ (symbolic), not over F_{2^s}. The paper carries all of this.
+4. `cyclic-cap.md` §0 item 4 (√(5/12) = 0.6455) is superseded by §9.2 by the note's own banner; the LOGBOOK H46
+   report still quotes 0.6455. Not used.
+5. `dichotomy-attack.md` §0 item 2 cites "ω ≤ 9/4 (K-MM Oct, …)"; the OpenAI paper is dated 24 Nov 2026 in
+   `research/mm/`, and its title claims ω = 9/4. The paper cites it with the November date.
+6. LOGBOOK H45 says "none of the 9×10⁸ (quadruple, split) combinations passes even the first filter"; the count
+   9×10⁸ is not in `attain-notes.md` §11. The paper says "no type-B strategy gets past even the first filter" at
+   eight weight vectors, which is in the note's table.
+7. `attain-notes.md` §10.3 gives Δ₃ level-one values with 9 ratios (0.939512, 0.909268), §11.2 with 11 ratios
+   (0.939002, 0.908503). The paper's Table 3 uses the 11-ratio values throughout, as before.
+8. Full affine plane pair cap g/((g+1)√2): [D] in the LOGBOOK, [R given Thm 3.2] in `ideas-round2.md` §1. Both are
+   unrefereed; the paper gives it without a stronger status. The node-pod value √(2g−2)/(g+1) is a fitted formula
+   (numerical for g ≤ 5).
+9. `block-encoding.md` §0 item 7 states the inclusion as DTIME[2^{O((t log t)^{1−δ})}], Cor. 4.1 as
+   DTIME[2^{O(t^{1−δ} log t)}] and says its proof gives the former; these are consistent (the former is
+   stronger). The paper states Cor. 4.1's form, as the brief asked.
+10. README.md row B2 still says "Later work not yet in the paper"; not edited here (the lead commits).
+
+**Could not source.** The first names of Strassle and Subercaseaux are not in any project text; the bib entry
+gives surnames only, and its date (9 Nov 2026) comes from the LOGBOOK entry, read through a fetch agent. Nothing
+of arXiv:2611.11832 was read here directly; the paper says it paraphrases the note's reading.
+
+**Left out, deliberately.** The characteristic-0 realisation of all finite tree metrics (`dichotomy-attack.md`
+§6.1), because its source (Vrana–Zuiddam, via a literature check) was not opened by anyone; the (GE⁺) ports
+strengthening and the hub floor 0.650 on Δ₃ under H_spec (outside the paper's line); the Δ₃ searches in building
+cones and the hyperbolic plane (`cyclic-cap.md` §7; no value above 36); the streaming-verifier, Cook–Levin-CNF
+and Weak-ETH-equivalence remarks of `block-encoding.md` §§5, 7, 8; the other killed routes of `ideas-round2.md`;
+and the 28–29 Nov work on multiplicative complexity and kernels, which is not 3-SAT material. The Lean work on
+Theorem A in `research/ports/lean` is in progress elsewhere and is not mentioned.

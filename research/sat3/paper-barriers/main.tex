@@ -67,11 +67,16 @@
 \newcommand{\stN}{numerical}
 \newcommand{\stU}{not refereed}
 \newcommand{\cond}[1]{conditional on #1}
+% statuses of the later round (Section 8): no referee; the tag of the note is repeated
+\newcommand{\stUR}{not refereed; proof written out in the note}
+\newcommand{\stUD}{not refereed; derivation sketched in the note}
+\newcommand{\stUN}{not refereed; numerical}
+\newcommand{\stUC}{conjecture of the note}
 % sources in the repository
 \DeclareUrlCommand\src{\def\UrlFont{\small\ttfamily}\def\UrlBreaks{\do\/\do\-\do\.}\def\UrlBigBreaks{}}
 \DeclareUrlCommand\lean{\urlstyle{tt}\def\UrlBreaks{\do\.\do\_}\def\UrlBigBreaks{}}
 % repository commit
-\newcommand{\commit}{e97d95610af61382c28171bda4d9ebeb18345051}
+\newcommand{\commit}{9a5ee04142d99baea3c44a6beb5cd6e899c6f150}
 \edef\repourl{https://github.com/xennygrimmato/math/tree/\commit/research/sat3}
 
 \begin{document}
@@ -80,7 +85,7 @@
 
 \author{Vaibhav Tulsyan}
 
-\date{27 November 2026}
+\date{27 November 2026; Section~8 added 29 November 2026}
 
 \subjclass[2020]{68Q17, 68Q25, 15A69, 51E24, 53C23}
 \keywords{Exponential Time Hypothesis, \#3-SAT, tensor networks, asymptotic spectrum, CAT(0) spaces, spherical buildings, nets, Lean~4}
@@ -107,8 +112,17 @@ at least the value of every CAT(0) placement: a barrier for a proof method, not 
 (4) If an unrefereed theorem of OpenAI holds, every straight-line program computing the clique
 polynomial over a field whose characteristic has no ports needs $2^{cK^2\lambda/\sqrt{\log K}}$ gates
 for large even $K$ and $\lambda\ge CK(\log K)^{3/2}$; with a second one, such programs over $\Q$ with
-log-exponent above $1/2$ would give a deterministic power-saving algorithm for 3-SAT. Cyclic nets,
-true versus certified costs and non-algebraic algorithms remain open. No lower bound for 3-SAT is
+log-exponent above $1/2$ would give a deterministic power-saving algorithm for 3-SAT. A later round of
+attacks, not refereed, found no gain and no faster algorithm. In the computed range the true ranks of
+the crossing pieces are below their certificates by polynomial factors only, and on the nets of order at
+most $5$ true costs leave the level-one value unchanged. Three-party label constraints, partly numerically,
+cannot refute the filtration space on books; they give $\omega\ge2.1944$ if contracting fails in OpenAI's class. On cyclic
+nets new placements give CAT(0) value $\sqrt{3/7}$ in the limit (from scans up to $g=40$), while
+$\Delta_3$ stays in $[2/3,1/\sqrt2]$. Depth-two certified games of the two classes computed leave the value
+$0.638071$ of the $\Z_5$ net unchanged. The factor $\log\log n$ is not removed by sparsification on the same variables or by
+large-arity encodings without auxiliary bits, which save only a factor $3/2$; the missing statement is a
+contraction identity that charges a bit read by many nodes once. Cyclic nets, full affine planes, true costs at large
+sizes and non-algebraic algorithms remain open. No lower bound for 3-SAT is
 claimed. The mathematics, proofs, code and text were produced by AI systems, the referees were AI
 agents, and no person has checked the proofs.
 \end{abstract}
@@ -186,6 +200,13 @@ into a lower bound on true costs when contracting fails. Statement (3) needs no 
 only certified costs. Statement (4) covers every straight-line program that computes $f_{K,\lambda}$ as
 a polynomial, in its regime, but rests on unrefereed work of another group; it says nothing about
 algorithms that are correct only on bounded integer tables.
+
+\Cref{sec:further} reports a later round of work, on 27--28 November 2026, on the questions these results
+leave open: the true costs of the crossing pieces, multi-party constraints that might refute the
+filtration space (and so prove contracting), placements for cyclic nets, depth-two certified games, and the
+factor $\log\log n$ of the published running time, including the block encoding of Strassle and
+Subercaseaux~\cite{SS26}. None of it has been refereed, and none of it gives a faster algorithm or a
+lower bound for 3-SAT; \cref{tab:further} lists the status of each statement.
 \Cref{sec:open} lists what is open, and \cref{sec:limits} the limitations.
 
 \subsection{Status of each claim}\label{sec:status}
@@ -196,7 +217,8 @@ Lean~4 library~\cite{Lean4,Mathlib20}, with the scope stated in \cref{sec:lean}.
 AI referee only}: the full proof is in the repository notes and was checked by an AI referee; here we
 give a sketch with pointers. \emph{Conditional on $X$}: the statement assumes $X$. \emph{Numerical}:
 a computation, with the script named in the repository. \emph{Not refereed}: written up but not yet
-checked by a referee. No statement of this paper has been checked by a person. The repository files
+checked by a referee; in \cref{sec:further} we add the tag of the note (proof written out, derivation
+sketched, numerical, conjecture). No statement of this paper has been checked by a person. The repository files
 are cited as \src{q1-notes.md}~\S2 and so on, relative to \src{research/sat3/} unless a path from the repository root
 is given. The file \src{paper-barriers/CHECKS.md} lists every statement with its source and status.
 
@@ -1055,6 +1077,285 @@ the bound and found no error, but did not verify its Theorems~5.1 and 6.1, Lemma
 (\src{review-q2.md} item~7).
 
 % =====================================================================
+\section{Further attacks and what they show}\label{sec:further}
+% =====================================================================
+
+After the reports above the project attacked, on 27--28 November 2026, the places that the barriers leave
+open. Each attack is written up in a note of \src{research/sat3/} with its own scripts. \emph{None of these
+notes has been refereed.} Every statement of this section is therefore not refereed, and we repeat the tag
+of the note: proof written out in the note, derivation sketched in the note, numerical (script named),
+conjecture, or dead end. No faster algorithm was found. Nothing here is a lower bound for 3-SAT: like
+\cref{sec:price,sec:thmW,sec:thmT}, the negative results concern stated proof methods and stated classes
+of identities or encodings. \Cref{tab:further} lists the status of each item.
+
+\subsection{True costs of the crossing pieces}\label{sec:truecosts}
+Source: \src{true-costs.md}, scripts \src{truecost/}. Notation as in \cref{sec:thmW}: classes
+$\Sigma_i=\Sigma(n_i,e_i)$ of symbols of size $n_i$ and energy $e_i$ at the legs $a,c$ and $b,d$,
+$d_i=|\Sigma_i|$, $f_i=e_i/2-n_i^2$, $\Theta=2(e_1+e_2)$, and $\Psi_N$ the piece of degree $N$ of Anthropic's
+crossing identity, certified across $ad|bc$ by $(N+1)P(N)$. Ranks were computed exactly modulo the prime
+$2147483629$ for $16$ class pairs with $d_i\le40$, and two methods (the full tensor and the two-hub expansion)
+agree wherever both were run.
+
+\begin{proposition}[\stUR, \src{true-costs.md} Prop.~2.1; checked symbolically to order $6$, \src{truecost/szego_check.py}]\label{prop:szego}
+After sign changes on the rows and columns of the parties $b$ and $d$, the matrix of Anthropic's proof of the
+crossing identity is antisymmetric, and the generating functions of its blocks are those of the Szeg\H{o}
+kernel $1/(z-w)$ of the Riemann sphere, with the parties at $0,1,1/y,\infty$ ($y=X^2$) in M\"obius local
+coordinates. So the crossing identity is crossing symmetry of a free-fermion four-point function, the
+classes are weight spaces of $\Lambda^nD_{1/2}\otimes\Lambda^nD_{1/2}$, and the expansion in Anthropic's
+proof is the sewing expansion in the channel $ad|bc$.
+\end{proposition}
+
+Counting the terms of that expansion exactly gives, for $N=2k$ (\src{true-costs.md}~\S3.1, \stUR),
+\begin{gather*}
+\rk_{ad|bc}(\Psi_{2k})\le C_{\mathrm{ref}}(k)=\sum_{m\le k}(k-m+1)\,p_{[|n_1-n_2|,\,n_1+n_2]}(m)\le(2k+1)P(2k),\\
+\sum_kC_{\mathrm{ref}}(k)q^k=\frac1{(1-q)^2}\sum_{t=|n_1-n_2|}^{n_1+n_2}\frac{q^{t^2}}{(q;q)_t^2},
+\end{gather*}
+with $p_{[s,t]}(m)$ the number of partitions of $m$ with Durfee square in $[s,t]$. Equality holds for
+$k\le\min(f_1,f_2)+(n_1-n_2)^2$ in all $16$ class pairs computed other than $n_1=n_2=1$, three of them predicted
+before the computation (\stUN, \src{truecost/psi_build.py}, \src{truecost/factored.py}); in general the
+equality is a conjecture of the note. For $n_1=n_2\ge2$ the ranks begin $1,3,7,14,26,45,75,120$ against the
+certificates $1,6,20,49,108,209,390,675$. The gap seen by the referee of Theorem~W ($7$ against $20$) is this
+polynomial factor: $\ln C_{\mathrm{ref}}/\ln\mathrm{cert}\to1$, with values $0.758$, $0.947$, $0.992$ at
+$k=10,10^3,10^5$ (\stUR{} for the limit; \src{truecost/asymptotics.py}). In the regime that matters for an
+engine (energies $\to\infty$, $N$ of the order of $\Theta$) equality of true and certified ranks in the
+exponent follows from the flat hypothesis through an arc lemma (\src{hunch-char2.md}~\S2.2) and is a
+conjecture of the note otherwise; no computation of feasible size reaches that regime, since at every
+computed size the middle terms have full rank. Nothing found suggests a true two-cut law inside the circle,
+and no statement about the flat or contracting hypothesis follows.
+
+The third cut $ac|bd$ has full rank $\min(d_1^2,d_2^2)$ for classes of equal size, except at $N=\Theta/2$, where
+it is $d_i(d_i+1)/2$ (\stUN). The cheapest network on four groups for a piece costs exactly $3/2$ per bit, the
+certified value, at every computed size in the middle range (lower and upper bounds coincide; \stUN,
+\src{truecost/four_party.py}); asymptotically at the balanced term it lies in $[(1+\sqrt2)/2,3/2]=[1.2071,1.5]$,
+undecided (\stUR{} given the ranks).
+
+\begin{lemma}[Lemma G; \stUR{} given (A), \src{true-costs.md}~\S5.1]\label{lem:G}
+Assume (A): for every factor the middle term $\Psi_{\Theta/2}$ has full single-party ranks and both two-cut
+ranks of exponent at least $\sqrt{p^2+q^2}-o(1)$, its certified value. Then on every 3-net of order $g$ (any
+Latin square), for all merge weights, the level-one value with true D1 costs is at least $g/(\sqrt2(g+1))$,
+whatever the third cut and the multi-group networks cost.
+\end{lemma}
+
+Hypothesis (A) is numerical for the single cuts, follows from the flat hypothesis for the two-cut exponent,
+and is a conjecture of the note otherwise. If (A) fails for the two-cut exponent the flat hypothesis fails,
+so a level-one value with true costs below $g/(\sqrt2(g+1))$ on any net, cyclic nets included, would
+imply that the flat hypothesis fails (and then contracting holds, by \cref{imp:AN}(c)). The level-one linear programme with cut-rank
+lower bounds in place of certified costs and the measured third-cut ranks keeps its minimum at the two-merge
+corner, equal to the certified value, on $K_4$, $\Z_3$, $\Z_2^2$, $\Z_4$, $\Z_5$: $0.5690$, $0.6036$, $0.6243$,
+$0.6243$, $0.6381$ (\stUN, \src{truecost/game_true.py}, \src{truecost/game_scan.py}). Only with the third-cut
+rank set to $0$, which the tables refute, would it drop, to $0.4714$ on $K_4$. So true costs change nothing at
+level one on these nets.
+
+\subsection{Multi-party constraints against the filtration space}\label{sec:dichotomy}
+Source: \src{dichotomy-attack.md}, scripts \src{dich/}. If contracting fails, \cref{thm:B} makes the
+filtration space a space of prices. An inequality valid for all prices, involving more than pairs of sites,
+that fails on some $\cC_N(2^s)$ would therefore prove contracting. Wire-only constraints cannot fail, since
+$\cC_N$ is CAT(0); the note tests constraints on the common label $\delta(S)$ (the price of the binary diagonal
+on a set $S$ of sites) in OpenAI's class of spectral spaces~\cite{OpenAIEG}, \S2, whose metrics are prices in
+Anthropic's sense, so that contracting in Anthropic's class implies contracting in OpenAI's. That failure of
+contracting in OpenAI's class makes every $\cC_N(2^s)$ a subspace of such a spectral space is a derivation
+of the note (\S1), not refereed. Structural facts (\stUR): constraints derived from restrictions,
+degenerations and products alone hold on every $\ell^1$ metric; the filtration space is not $\ell^1$, and
+$(\Mat_\mu(\F_2),\sqrt{\rk})$ is not even of negative type for $\mu=3,4$ (\stUN, \src{dich/negtype.py}); and
+the proof of \cref{imp:AN}(d) is a compactness limit that constructs no tensor.
+
+\emph{The tripod test.} For the three tips of a pod with arms $a$ inside $\mathbb T_3\times\R^M\subset\cC_{M+1}$,
+\[
+\tfrac83a\ \le\ \delta(\text{tips})\ \le\ c_3a=2.7342a\ <\ 3a,\qquad c_3=3e^{-t^2/2},\ \ P(G>t)=\tfrac13
+\]
+for a standard Gaussian $G$, as $M\to\infty$. The left side is OpenAI's tripod inequality~\cite{OpenAIMM},
+Prop.~8.1; the right side (Theorem~L of the note, \stUD) combines the mean-width law on flats and
+submodularity on intersecting sets of~\cite{OpenAIEG}, Thm.~5.3 and Prop.~5.2. The margin is $2.5\%$, and
+no arm ratio gives a violation (\stUN, \src{dich/gauss_chain.py}, linear programmes \src{dich/label_lp.py},
+\src{dich/filt_lp.py}).
+
+\begin{corollary}[\stUD, \src{dichotomy-attack.md}~\S10.3; uses~\cite{OpenAIEG}, Thm.~5.3 and Prop.~5.2, unrefereed]\label{cor:omega}
+If the contracting hypothesis fails over $k$ in OpenAI's class, then $R_k(\langle n,n,n\rangle)\ge n^{6/c_3}$ for
+every $n\ge2$, so $\omega_k\ge6/c_3=2.1944$. Contrapositively, $\omega_k<2.1944$ would prove contracting over $k$
+in OpenAI's class, hence ports over $k$, and in characteristic $0$ OpenAI's power-saving conclusion for 3-SAT.
+\end{corollary}
+
+The conclusion is contracting in OpenAI's class, not in Anthropic's; reaching Theorem~R needs an exact
+extension theorem for Anthropic's spectral points that is not written anywhere (\src{dichotomy-attack.md}~\S1).
+The corollary is consistent with OpenAI's unrefereed claim $\omega=9/4$~\cite{OpenAIMM}, and reaching $9/4$ by
+this route would follow from equality $\delta=\tfrac83a$ on the $\sqrt{\rk}$ pod.
+
+\emph{The label route is closed on books.} No derivation below $2.7342a$ was found, also with branching spines
+and further apartments (\stUN, \src{dich/tripod2.py}, \src{dich/tripod2R.py}). On the book $\mathbb T_k\times\R^M$
+the note constructs a set function $L$ (an infimum over convex spine bodies of a sum of mean widths) that is
+$0$ on singletons, monotone, hull-invariant and equal to the mean width on flat sets, with $L(\text{tips})$
+equal to the chain value (\stUR); submodularity on intersecting sets is numerical for $M=1$ (largest violation
+$8\cdot10^{-13}$, \src{dich/booklaw4.py}) and a conjecture for $M\ge2$. So the label constraints used here cannot
+refute the filtration space on books. Untested are constraints on tensors other than labels (OpenAI's decoder
+family and polynomial-multiplication tensors), for which neither lab gives a pricing calculus outside flats.
+
+\subsection{Cyclic nets}\label{sec:further-cyclic}
+Source: \src{cyclic-cap.md}, scripts \src{cyc/}. For $\Delta_3$ nothing changes: $\Fcat(\Delta_3)\in[2/3,1/\sqrt2]$.
+The tripod branch of the equality analysis of \src{q1-cyclic.md}~\S3 is empty for every finite arm (Prop.~2.2
+of the note, \stUD), so a configuration attaining the cap would need the three hub-pair midpoints of each node
+to be distinct; that branch, and the regime of unbounded cross-class hub distances, are open, and the
+compactness argument for strict inequality is not valid as it stands (\src{cyclic-cap.md}~\S2.5).
+
+\emph{The subspace ansatz.} Hubs are $k$-dimensional subspaces of $K^N$, placed as 0/1 filtrations; the node
+space $W_n$ is the sum of the three hubs of $n$, of dimension $w$, and a pair of nodes is independent if
+$W_n\cap W_{n'}=0$. With the legs of \cref{prop:generic}, every independent pair saves at least $\delta\sqrt{k/w}$ under
+all merges at once (Lemma~3.1 of the note, \stUR); \cref{thm:A} is the case $k=1$, $w=2$. In a 3-net with
+classes $r,c,r+c$ call the differences $(a,a)$ with $2a\ne0$, $(a,-2a)$ and $(-2a,a)$ \emph{special}. If an
+independent pair has special difference and transversal row and column hubs, then $w\ge5k/2$ (Prop.~3.2 of the
+note, \stUR). Every edge of $\Delta_3$ is
+special, and an arrangement with $(k,w,N)=(2,5,10)$ over $\Q$ attains the bound (\stUN, exact,
+\src{cyc/z3_arrangement.py}); so inside the ansatz the value of $\Delta_3$ is exactly $\sqrt{2/5}=0.6325$, below
+the tree value $2/3$.
+
+\emph{Placements for $\Z_g$.} A character construction in $\cC_{12}(\F_q)$, $q\equiv1\bmod g$ prime, with
+$2$-dimensional hubs and $5$-dimensional node spaces (the cut space of the octahedron) makes all non-collinear
+pairs independent, for every $4\le g\le40$ (\stUN, exact, \src{cyc/cyclic_octa.py},
+\src{cyc/cyclic_octa_coll.py}). With collinear edges served like the rank-one edges of \cref{sec:placement} this
+gives the value
+\[
+\min_k\frac{b_k}{E}=\frac{(g-2)\sqrt{2/5}+1}{g+1}:\qquad0.4829\ (g=5),\ 0.5203\ (7),\ 0.5876\ (19),\ 0.6106\ (40),\ \to0.6325
+\]
+(formula \stUD). It lies below the tree records at $g=4,5$ and above the earlier cyclic limit $0.5857$ from
+$g=19$ on. Over $\mathbb C$ the independence holds for all primes $g\ge5$ (symbolic torsion analysis,
+\src{cyc/octa_torsion.py}); over $\F_{2^s}$ it was checked for the odd $g\le39$ listed in the note, and there
+\cref{thm:B} makes the placement a price when contracting fails, in the per-level form. A second block with
+$(k,w,N)=(3,7,15)$ gives $\delta\sqrt{3/7}=0.6547\delta$ on every non-collinear, non-special pair, for
+$6\le g\le40$ (\stUN, exact, \src{cyc/cyclic_line3.py}). The special differences are $3(g-1)$ of $(g-1)(g-2)$, so
+$\liminf_g\Fcat(\text{net of }\Z_g)\ge\sqrt{3/7}=0.6547$, as far as the scans up to $g=40$ represent all $g$; at
+finite $g$ the octahedron is the better placement up to $g\approx90$. With the cap, the limit lies in
+$[0.6547,0.7071]$. Inside the ansatz the limit is not decided: for the non-special classes of $\Z_6$, $\Z_7$
+the Shannon linear programme with Ingleton inequalities gives $w/k\ge9/4$, and the blocks found give $7/3$
+(\stUN); the note conjectures, weakly, that the limit is $1/\sqrt2$. Since $\cC_{12}(\F_q)$ is CAT(0),
+\cref{thm:W} turns these placements into lower bounds on the certified level value of covers built from
+Anthropic's identity on these nets.
+
+\subsection{Depth-two games}\label{sec:further-depth2}
+Source: \src{attain-notes.md}~\S\S10--11, scripts \src{attain/depth2B_core.py}, \src{attain/depth2B_run.py},
+outputs \src{attain/out4/}. Type~B, two level-one pieces whose hub--hub bonds are crossed, is now written up
+(\S11 there). On the $\Z_5$ net the game value with level one, type~A and type~B is $0.638071$, at the two-merge
+corner where \cref{thm:W} forbids any gain (\stUN). At eight weight vectors at or near the corner no type-B strategy
+gets past even the first filter, a valid lower bound in which the adversary repeats its level-one angles. At
+uniform weights the value goes $0.773799\to0.771218\to0.769856$ (level one with $11$ split ratios, type~A,
+type~B), a total gain of $0.5\%$, where about $17\%$ would be needed to go below $0.638071$. On $\Delta_3$ type~B
+helps only near uniform weights ($0.939002\to0.925198$), and the game value stays at type~A's $0.891022$.
+Strategies are counted only with a certified branch-and-bound bracket, and the leaf cost agrees with brute
+force in $200$ of $200$ cases. Not covered: a third wire chosen after the angles, mixed moves, depth at least
+three, continuous splits, and $\Z_7$ beyond level one (two-merge value $0.655330$, \src{attain/out4/level1_z7.txt}).
+\Cref{tab:depth2} has the values.
+
+\subsection{The factor \texorpdfstring{$\log\log n$}{log log n}}\label{sec:loglog}
+Source: \src{loglog.md}, scripts \src{loglog/}. In both labs' papers the running time is
+$2^{O(n\log\log n/\sqrt{\log n})}$ in general and $2^{O(n/\sqrt{\log n})}$ only for formulas with $O(n)$ clauses
+(\cref{sec:intro}). The factor has one source in both: $O(n)$ marks of parity checks, each an address of
+$\log(\text{clause density})$ bits, at the density of a sparsifier output with $\eps\approx1/\sqrt{\log n}$. Read
+with the average density $D=m/n$ in place of the maximum occurrence, the two published bounds are the ends of
+one bound $2^{O(n\log(2+m/n)/\sqrt{\log n})}$ (\stUD). The question is therefore already open at density
+$(\log n)^{1/4}$, and it is not about sparsification as such.
+
+\begin{proposition}[\stUR, \src{loglog.md}~\S2, Props.~S1, S2 and Lemma~F]\label{prop:sparsify}
+Let $T(b,J)$ be the 3-CNF on $J$ blocks of $b$ variables with all clauses $(\neg x\vee\neg y\vee\neg z)$ inside a
+block, $n=bJ$. (a) If its solutions are covered by $N\le2^{\eps n}$ subcubes whose restricted formulas have at
+most $cn$ clauses, then $c+1\ge(1/\eps-1)^2/225$. (b) If its solution set is a union of $N\le2^{\eps n}$ solution
+sets of 3-CNFs on the same $n$ variables with at most $cn$ clauses each, then $c\ge(69400\,\eps)^{-1/3}$.
+\end{proposition}
+
+So every sparsification on the same variables has $\log D(\eps)=\Theta(\log(1/\eps))$, and at
+$\eps=1/\sqrt{\log n}$ the factor stays $\Theta(\log\log n)$; pieces with new variables are not covered (the
+fibre lemma behind (b) is proved in the note and was also tested on $4600$ instances, \src{loglog/sparsify_lb.py}).
+The other routes examined are dead ends, each with a lemma in the note (\stUR): branching on high-degree
+variables does not lower the average density; other check functions, isolation and merged marks leave
+$\Theta(n)$ marks or checks; and, by counting solution sets, for $D\to\infty$ no reduction to one instance with
+$m'+n'=O(n)$ whose solutions project onto those of the input exists, so a reduction must branch. A new exact expansion without parity checks (the level identity, \S5 there, verified
+by brute force on $300$ formulas, \src{loglog/verify_identities.py}) costs $O(n)$ on planted random formulas
+(\stUD) but $O(n\log^2D)$ in the worst case. Rank arguments cannot show that the factor is necessary: cut ranks
+and the tensor rank of the solution tensor stop at total $U\ge2n$ (\stUR).
+
+\emph{Example H} (\S6 there): $n/2$ guards, each guarding a bundle of $\Delta$ random clauses
+$(x_i\vee u\vee w)$ on the other $n/2$ variables, $1\ll\Delta\ll\sqrt{\log n}\,\log\log n$. In the clause-mark
+model every pointwise-exact mark polynomial for it costs $\Theta(n\log\Delta)$ (\stUR{} for the lemma, \stUD{} for its
+application to random H), and the best scheme examined runs in $2^{\Theta(n\log\Delta/\sqrt{\log n})}$, which for
+$\Delta=(\log n)^{1/4}$ is $2^{\Theta(n\log\log n/\sqrt{\log n})}$. What has to be shared has joint entropy $O(n)$
+bits; the $n\log\Delta$ is the sum of its marginals over the wires: one bit of a guard's node, read by $\Delta$
+nodes, is paid $\Delta$ times. Call a bit read by up to $(\log n)^{O(1)}$ nodes a \emph{hyperwire}. Removing the
+factor is equivalent to evaluating networks of clause tables on $n$ hyperwires in time $2^{O(n/\sqrt{\log n})}$
+(\stUR{} for the equivalence); what would give it is a contraction identity that charges a hyperwire once
+and not once per reader. Both engines are built on pairwise identifications, and no such
+multi-reader identity is known; at its far end (a bit read by all $K$ nodes, arbitrary tables) it would
+give $k$-clique in time $N^{o(k)}$ (\stUD).
+
+\subsection{Block encoding}\label{sec:blockenc}
+Source: \src{block-encoding.md}, scripts \src{blockenc/}. Strassle and Subercaseaux~\cite{SS26} show, assuming
+the labs' results, $\mathrm{NTIME}[t]\subseteq\mathrm{DTIME}[2^{O(t/\sqrt{\log t})}]$: a generalised Cook--Levin
+reduction produces $2^{O(t/b)}$ circuit-CSPs with $O(t)$ variables, arity $O(b)$ and density at most $2$, and
+OpenAI's contraction theorem (Theorem~D.1 of~\cite{OpenAIETH}) charges edges, that is (bit, vertex)
+incidences, and allows arity up to $s^{9/10}$. (We read their paper through its HTML version; statements are
+paraphrased in the note.) The question is whether large arity removes the factor $\log\log n$ for 3-SAT.
+
+\begin{theorem}[\stUR, \src{block-encoding.md}~\S2, Theorem~1]\label{thm:blockenc}
+Let $\varphi$ be a random negative-monotone 3-CNF with $m=Dn$ clauses, or Example~H with $\Delta\le n^{\gamma/2}$.
+With high probability every encoding of $\varphi$ by constraints on its own variables (no auxiliary bits) with
+scopes of size at most $n^{1-\gamma}$ has at least $(2-o(1))m$ incidences, and one with $(2+o(1))m$ incidences
+exists (part~(b) there).
+\end{theorem}
+
+The clause network has $3m$ incidences, so arity saves the factor $3/2$ and nothing else. Branching does not
+repair this for pieces that are subcubes or boxes: residual encodings with at most $Cn$ incidences need
+$N\ge2^{c_1n\log(D/C)/\sqrt D}$ pieces for $D\ge D_0C$ (Theorem~2 and Prop.~B of the note, \stUR). Pieces that are arbitrary circuit-CSPs of density at least $2$ are not excluded
+(Conjecture~S3 there). With auxiliary edges no lower bound is available: arguments by ranks or communication
+across cuts stop at $n$ edges, and a bound $\omega(n)$ for an explicit formula would be a superlinear circuit
+lower bound (\stUR). Large arity is already used in Anthropic's Appendix~D. What is missing is again
+Theorem~D.1 with hyperedges, a bit read by up to polylogarithmically many vertices counted once. Two
+by-products are derived in the note (\stUD): \#SAT in time $2^{O_C(n/\sqrt{\log n})}$ at any density for formulas
+whose clauses are covered by scopes of size at most $n^{0.9}$ with at most $Cn$ incidences, for instance
+conjunctions of $p$ sub-formulas of pathwidth at most $n^{0.9}/2$ in their own variable orders
+($2^{O(pn/\sqrt{\log n})}$); and the following composition.
+
+\begin{corollary}[\stUD, \src{block-encoding.md}~\S8, Cor.~4.1; \cond{Theorem~R and~\cite{SS26}, Thm.~3}]\label{cor:ntime}
+If the contracting hypothesis holds over a field of characteristic $0$, then for every rational
+$\delta<187/(5H+187)$, with $H$ the constant of Anthropic's Theorem~J.4, and every growth function $t(n)\ge n$,
+$\mathrm{NTIME}[t]\subseteq\mathrm{DTIME}[2^{O(t^{1-\delta}\log t)}]$.
+\end{corollary}
+
+This is the composition of the two statements and was not checked beyond it. Its uniform form inherits the
+status of Theorem~R (\cref{sec:prices}); the refereed form with advice gives the inclusion with advice of
+length $\mathrm{poly}(t)$. The note also derives a stronger exponent $t^\rho(\log t)^{1+\rho}$, $\rho=H/(H+187)$
+(Cor.~4.2 there, unrefereed as a whole).
+
+\begin{table}[ht]
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.50\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}@{}}
+\toprule
+statement & source & tag in the note\\
+\midrule
+Crossing identity as a free-fermion four-point function (\cref{prop:szego}) & \src{true-costs.md}~\S2 & proof; symbolic check\\
+Rank bound $C_{\mathrm{ref}}$ and its generating function & \S3.1 there & proof\\
+Equality $\rk=C_{\mathrm{ref}}$ in the stable range & \S3.2 there & numerical; conjecture in general\\
+True $=$ certified in the exponent at the balanced point & \S3.5 there & proof under flat; conjecture\\
+Third cut full; four-party cost $3/2$ at computed sizes & \S4 there & numerical\\
+Lemma G; level-one LP with true-cost lower bounds & \S5 there & proof given (A); numerical\\
+Tripod bounds $\tfrac83a\le\delta\le2.7342a$ & \src{dichotomy-attack.md}~\S4 & derivation (OpenAI class)\\
+$\omega_k\ge2.1944$ if contracting fails, OpenAI class (\cref{cor:omega}) & \S10.3 there & derivation\\
+Label law on books; submodularity & \S10.2 there & proof; numerical ($M=1$); conjecture\\
+Tripod branch of the equality analysis empty & \src{cyclic-cap.md}~\S2 & derivation\\
+Ansatz value of $\Delta_3$ exactly $\sqrt{2/5}$; $w\ge5k/2$ & \S3 there & proof; exact computation\\
+Octahedron placement of $\Z_g$, $4\le g\le40$; all primes over $\mathbb C$ & \S\S4, 9.5 there & numerical (exact); symbolic\\
+$\liminf\Fcat(\Z_g)\ge\sqrt{3/7}$ & \S9.2 there & numerical (exact, $g\le40$)\\
+Limit $1/\sqrt2$ for cyclic nets & \S4.4 there & conjecture\\
+Depth two, types A and B: $\Z_5$ value $0.638071$ & \src{attain-notes.md}~\S\S10--11 & numerical\\
+Density form of the published bound & \src{loglog.md}~\S1 & derivation\\
+Sparsification bounds (\cref{prop:sparsify}) & \S2 there & proof\\
+Example H costs $\Theta(n\log\Delta)$ in the clause-mark model & \S6 there & proof (lemma); derivation\\
+Hyperwire equivalence & \S7 there & proof\\
+Encodings without auxiliary bits need $(2-o(1))m$ (\cref{thm:blockenc}) & \src{block-encoding.md}~\S2 & proof\\
+Branching with subcube or box pieces & \S4 there & proof\\
+Contracting $\Rightarrow$ $\mathrm{NTIME}[t]\subseteq\mathrm{DTIME}[2^{O(t^{1-\delta}\log t)}]$ (\cref{cor:ntime}) & \S8 there & derivation\\
+\bottomrule
+\end{tabular}
+\caption{Status of the statements of \cref{sec:further}. None has been refereed. ``Proof'' means a proof
+written out in the note, ``derivation'' a derivation sketched there.}\label{tab:further}
+\end{table}
+
+% =====================================================================
 \section{What is open}\label{sec:open}
 % =====================================================================
 
@@ -1073,7 +1374,10 @@ has coinciding hubs at some node. Under the hypothesis, cyclic nets have no real
 skew generic node planes, and point hubs give $\Delta_3$ at most $1/3$. Realisations with coinciding or
 non-transversal hubs, hubs at interior points of $\cC_N$, and spaces other than $\cC_N$ are not bounded by
 anything here. So $\Fcat(\Delta_3)\in[2/3,1/\sqrt2]$, and for no cyclic net is an upper bound below
-$1/\sqrt2$ known.
+$1/\sqrt2$ known. The later placements of \cref{sec:further-cyclic} raise the lower side for large $g$:
+$\liminf_g\Fcat(\text{net of }\Z_g)\ge\sqrt{3/7}=0.6547$, from exact scans up to $g=40$; the limit is not decided,
+and within the subspace ansatz the smallest deciding instance is $\Z_7$ with $(k,w)=(4,9)$
+(\src{cyclic-cap.md}~\S9.6).
 
 The evidence on cyclic nets is numerical and was not refereed (\src{q1-cyclic.md},
 \src{s3-experiments.md}).
@@ -1088,9 +1392,11 @@ bounds the value by the flat value, and legs may be replaced by convex sets, are
 and filtration spaces $\cC_3(\F_2)$, $\cC_3(\F_3)$ all land on $\Gamma=36$, i.e. $6$ per merge on $\Delta_3$, and
 never above (\stN). For full cyclic nets the best tree values are $0.5202$, $0.5519$ at $g=3,5$ against the
 flat $0.4979$, $0.5244$, and the subgroup construction of \cref{sec:trees} gives only $0.5857$ for $\Z_g$ in
-the limit (\src{review-sat3.md}~4(iii)).
+the limit (\src{review-sat3.md}~4(iii)); the placements of \cref{sec:further-cyclic} exceed $0.5857$ from
+$g=19$ on.
 \item The equality analysis of \src{q1-cyclic.md}~\S3 excludes exact equality at both ends of the
-symmetric-tripod branch and is undecided in between (\stU).
+symmetric-tripod branch and is undecided in between (\stU); \src{cyclic-cap.md}~\S2 excludes the
+whole branch for finite arms (\stUD) and leaves the branch with distinct hub-pair midpoints open.
 \end{itemize}
 
 \subsection{Depth-two certified games}
@@ -1099,8 +1405,9 @@ drop below $\Fcat$, which is unknown there. At the two-merge corners no depth he
 value. The certified depth-two game was computed on $\Delta_3$ and on the $\Z_5$ net for two strategy types
 (\stN; upper bounds for restricted strategy classes, every added strategy verified by an accurate evaluation).
 Type~A crosses the bond of a level-one piece with a third wire and may stop or nest adaptively
-(\src{attain-notes.md}~\S10, outputs \src{attain/out3/}). Type~B crosses two hub--hub bonds (executor runs,
-outputs \src{attain/out4/}; not yet written up in the notes and not refereed).
+(\src{attain-notes.md}~\S10, outputs \src{attain/out3/}). Type~B crosses two hub--hub bonds (\src{attain-notes.md}~\S11,
+outputs \src{attain/out4/}; written up after the first version of this paper, not refereed;
+\cref{sec:further-depth2}).
 
 \begin{table}[ht]
 \small
@@ -1125,19 +1432,37 @@ On the $\Z_5$ net the game value stays at the two-merge corner, $0.638071$, for 
 strategy of either type improves on level one, and at uniform weights nesting gains $0.5\%$, far from the drop
 below $0.638$ that a gain in the game value would need. On $\Delta_3$ alone, where level one has no rectangles,
 nesting is strictly better than level one, and the level-one game value $0.89190$ drops to at most $0.89102$
-with type A. The room between the tree record $0.5519$ and $0.6381$ on $\Z_5$ allowed by Theorem~W is not
-entered by these strategies. Depth three, third wires depending on the first angle, continuous splits and
-$\Z_7$ were not computed.
+with type A, and type B does not lower it further. The room between the tree record $0.5519$ and $0.6381$ on
+$\Z_5$ allowed by Theorem~W is not entered by these strategies, so depth two is closed on $\Z_5$ for the
+classes A and B. Depth three, third wires depending on the first angle, mixed moves, continuous splits and
+$\Z_7$ beyond level one were not computed.
 
 \subsection{True versus certified costs, and other gaps}
 \begin{itemize}
 \item \emph{True costs.} The only lower bounds on true costs here are prices (\cref{sec:price}), and they need
-the contracting hypothesis to fail. Whether the certificates of Anthropic's crossing identity can be improved
-on nested pieces, and whether true ranks below the certificates (\cref{sec:thmW}) can be used, is open.
+the contracting hypothesis to fail. In the computed range the true ranks of the crossing pieces are below the
+certificates by polynomial factors only, and at level one true costs change nothing (\cref{sec:truecosts}).
+Open: the rank formula beyond the computed cases, equality of true and certified ranks in the exponent at the
+balanced point without the flat hypothesis, the true four-group cost of the balanced piece (between $1.2071$
+and $3/2$ per bit), and true costs of nested pieces.
 \item \emph{Odd $q$.} Whether $\sqrt{\rk}$ on $\Mat_\mu(\F_3)$, or $\tau$ on $\mathrm{Sub}(\F_3^N)$, is a price when
 contracting fails is open; for nets of $\F_3^m$ only the certified statement holds.
 \item \emph{The $O(1/g)$ window.} For $q=2$ the deficit of $\Fcat$ below $1/\sqrt2$ lies between
 $0.354/(g+1)$ (the cap, to first order in $1/g$) and $1.121/(g+1)$ (the placement); within placements with these hubs the rank-one edges cannot do better.
+\item \emph{Full affine planes.} Nets with more than $\sqrt g+1$ classes, in particular the full plane
+$\mathrm{AG}(2,g)$ with all $g+1$ classes, have no generic edges, so \cref{thm:A,thm:C,thm:Dprime} do not apply
+(\src{ideas-round2.md}~\S1). Summing \cref{thm:cap2} over pairs of classes caps their value at
+$g/((g+1)\sqrt2)$; the best placements known, node pods, give $\sqrt{2g-2}/(g+1)$ (numerical for $g\le5$, formula
+fitted), which tends to $0$; and $\Fcat(\mathrm{AG}(2,3),\text{four classes})\le\tfrac34\Fcat(\Delta_3)$
+(\src{cyclic-cap.md} Prop.~5.1, \stUR). The window is open and wider than the cyclic one; neither note is
+refereed.
+\item \emph{Three-party constraints.} The tripod label of the filtration space lies in $[\tfrac83a,2.7342a]$
+(\cref{sec:dichotomy}); a derivation below $\tfrac83a$ would prove contracting in OpenAI's class. Constraints on
+tensors other than labels have not been tested, and the transfer to Anthropic's class is missing.
+\item \emph{The factor $\log\log n$.} Whether \#3-SAT with $m=Dn$ clauses runs in $2^{O(n/\sqrt{\log n})}$
+uniformly in $D\le(\log n)^{O(1)}$ is open; Example~H is the test instance, and a contraction identity for
+multi-reader bits (\cref{sec:loglog,sec:blockenc}) is the missing statement. Sparsification with new
+variables and pieces that are arbitrary circuit-CSPs are not excluded.
 \item \emph{A rate.} A quantitative form of \cref{imp:AN}(d) would make \cref{cor:perlevel} uniform in $g$
 and extend \cref{thm:Dprime} to whole-level identities.
 \item \emph{Non-algebraic algorithms.} Branching on table values, hashing and instance-adaptive algorithms
@@ -1164,6 +1489,9 @@ after the other results and which uses a quoted two-sided bound for the partitio
 \item The hypotheses ``contracting fails'' and ``no ports'' are used in different statements. We do not know
 whether either holds; if contracting holds, 3-SAT has a power-saving algorithm by Theorem~R (characteristic
 $0$) or Theorem~C1-AN (characteristic $p$, randomised), and the price barriers become moot.
+\item The statements of \cref{sec:further} have not been refereed at all; several rest on unrefereed papers of
+OpenAI (the tripod inequality, the mean-width law, Theorem~D.1) or on the reading of~\cite{SS26} in the notes, and
+the cyclic limits rest on exact scans up to $g=40$.
 \item All referees were AI agents, the numerical checks ran on one machine, and no person has checked the proofs
 or the code.
 \end{itemize}
@@ -1227,10 +1555,11 @@ that we printed: \lean{bimedian_weighted}, \lean{bimedian_half}, \lean{dist_inte
 % =====================================================================
 
 The mathematics, the proofs, the code, the Lean files and the text of this paper were produced by AI systems
-under the author's direction, on 26--27 November 2026, as recorded in the repository notes. Each main note was checked by a
+under the author's direction, on 26--27 November 2026 (\cref{sec:further}: 27--28 November), as recorded in the
+repository notes and in \src{research/next/LOGBOOK.md}. Each main note was checked by a
 separate AI agent acting as referee, with its own scripts; the reports are \src{review-q1.md},
 \src{review-sat3.md}, \src{review-thmW.md}, \src{review-q2.md} and \src{review-lemma53.md}, and their corrections are
-included above. The
+included above. The notes behind \cref{sec:further} have no referee report. The
 referees were AI agents. No person has checked the proofs, the code or the computations. The notes, reports,
 scripts and Lean sources are in the repository~\cite{Repo} at commit \texttt{\commit}:
 \begin{center}\footnotesize\expandafter\url\expandafter{\repourl}\end{center}

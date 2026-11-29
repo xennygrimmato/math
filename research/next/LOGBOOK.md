@@ -3482,3 +3482,6 @@ quadratic-question agent: construct from the F₄ mechanism, or a shape-restrict
   (2) Lean for the placement side of Theorem A, layered (arithmetic of the value; incidence over F_q; apartment
   distances; final statement), with whatever global building fact is not formalised stated as a hypothesis.
 - H55: formalising the placement exposes no further missing hypothesis (Prop. 6.2 already needed one).
+- Barrier paper updated to 22 pages: new §8 with the later round, every new item tagged not refereed. Agent's
+  corrections of my shorthand: the rank formula is a proved upper bound with equality only numerical/conjectural;
+  the cyclic lower end 0.6547 rests on scans to g = 40 for non-special pairs.

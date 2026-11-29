@@ -75,10 +75,20 @@ Ruhollah Majdoddin, \emph{Lowered crossover points of {A}nthropic's
   Preprint dated 24~November 2026, unrefereed; repository
   \url{https://github.com/openai/math}, folder \texttt{preprints}, 2026.
 
+\bibitem{OpenAIMM}
+\bysame, \emph{The matrix multiplication exponent is nine fourths}, Preprint
+  dated 24~November 2026, unrefereed; repository
+  \url{https://github.com/openai/math}, folder \texttt{preprints}, 2026.
+
 \bibitem{Sra26}
 Suvrit Sra, \emph{Euclidean tensor prices and sharp multiquadratic composition
   bounds}, Hexagon preprint hexagon:2611.01066, 25~November 2026,
   \url{https://hexagonmath.org/abs/2611.01066}, 2026.
+
+\bibitem{SS26}
+Strassle and Subercaseaux, \emph{Simulating nondeterministic {T}uring machines
+  in subexponential deterministic time}, arXiv:2611.11832v1, 9~November 2026;
+  read in its HTML version, 2026.
 
 \bibitem{Mathlib20}
 {The mathlib Community}, \emph{The {L}ean mathematical library}, Proc. 9th ACM
