@@ -3528,3 +3528,17 @@ quadratic-question agent: construct from the F₄ mechanism, or a shape-restrict
 - Consequence for us: do not rewrite history or drop commit 4193596 or the repository redirect; their build
   fetches it under the old name. Their last open problem (a faster engine for counting packages) is the question
   our barrier paper addresses for certified costs.
+
+## 2 Dec 2026 (later) — second check of the labs' repositories and Hexagon
+
+- [K] anthropics/formal-math: new folder `isp-hilbert-spaces/` (merged 2 Dec, 6bb031d): a bounded operator on l^2
+  with no non-trivial closed invariant subspace (negative answer to the invariant subspace problem on separable
+  Hilbert space), paper and Lean. Read: commit title and README row only.
+- [K] openai/math: still no commit since 24 Nov.
+- [K] Hexagon 2612.00226 (T. S. Tomar, 42 pp), "Euclidean prices for tensors and graphs": uses the price space
+  (nonpositively curved) of a spectral point and a weighted Fermat-Weber comparison for the bit shared by three
+  parties; asymptotic rank exactly D when a^2+b^2 <= 4/5 (previous disk 5/8); conditional on theorems from
+  OpenAI preprints. Abstract only. Close to our price/CAT(0) work (three-party prices, Delta_3): to be read.
+- [K] Hexagon 2612.00221 (C. Cruz, 32 pp), NTIME[t] in DSPACE[t/sqrt(log t)] from Anthropic's grid recursion,
+  Lean claimed. Abstract only. Related to our corollary contracting => NTIME[t] in DTIME[2^{O(t^{1-delta} log t)}].
+- Nothing running on our side; no change to our repository since 9a7f795.
