@@ -3500,3 +3500,17 @@ quadratic-question agent: construct from the F₄ mechanism, or a shape-restrict
   the limit is not attained at finite T, only the first of the paper's two recipes for off-class rank-one edges).
 - Not formalised: Lemma 1.1(a), that the distance is a metric / CAT(0), F_CAT as a supremum, prices, Theorem W
   beyond Lemma S, Theorem T beyond Lemma N.
+
+## 2 Dec 2026 — check of the labs' repositories and Hexagon
+
+- [K] anthropics/formal-math: new folder `lattices/` (commit 44431b0, merged 30 Nov as 487d559): four papers on
+  lattice problems with a Lean formalisation (4,328 Lean files; 132 main statements under Comparator). Headline:
+  quasi-polynomial quantum algorithms for integral and module lattices (search Module-LWE in time
+  2^(c·rank^8·log^2 n) for fixed rank, almost all matrices); README says not practical for ML-KEM/ML-DSA
+  parameter sets. Read: the two READMEs only. Nothing else new since the vp-vnp release (23 Nov).
+- [K] openai/math: no commit since 24 Nov (3344da5).
+- [K] Hexagon, items near our work published since our survey (titles and listing only, not read):
+  2611.01425 faster deterministic min-plus matrix multiplication (30 Nov); 2611.01113 tensor rank of the
+  permanent (26 Nov); 2611.00972 uniform exponent bound for asymptotic tensor rank (24 Nov); 2612.00123 exact
+  prime counting in N^{o(1)} (1 Dec). Search for "multiplicative complexity", "ports hypothesis", "contracting
+  hypothesis": no results. No work on the AND count of 2x2 matrix multiplication is listed.
