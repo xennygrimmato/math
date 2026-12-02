@@ -3514,3 +3514,17 @@ quadratic-question agent: construct from the F₄ mechanism, or a shape-restrict
   permanent (26 Nov); 2611.00972 uniform exponent bound for asymptotic tensor rank (24 Nov); 2612.00123 exact
   prime counting in N^{o(1)} (1 Dec). Search for "multiplicative complexity", "ports hypothesis", "contracting
   hypothesis": no results. No work on the AND count of 2x2 matrix multiplication is listed.
+
+## 2 Dec 2026 — Hexagon 2612.00123 (J. Ni): exact pi(N), prime sum, prime finding in N^{o(1)}
+
+- [K] Read: intro, formula, formal and open-problem sections of the TeX source (not the proofs, not the Lean;
+  nothing built). Claims Lean proofs of three TM statements against a Mathlib-only specification, with Comparator.
+- Builds on our parity paper (2611.00116): uses its counting-package interface, fetched at our commit 4193596
+  (10 Nov, an ancestor of main; checked), and cites the barrier paper (2611.00149). Supplies the analytic
+  component our notes said was missing: 1_prime(n) = -mu(n)Lambda(n)/log n; both Moebius values as Ramanujan sums
+  (no factoring); coprimality by unique Bezout witnesses; log, 1/log and the phases as short sums of rational
+  kernels (trapezoidal rule for a Cauchy integral), rounded exactly; polynomially many counting queries of
+  linear size.
+- Consequence for us: do not rewrite history or drop commit 4193596 or the repository redirect; their build
+  fetches it under the old name. Their last open problem (a faster engine for counting packages) is the question
+  our barrier paper addresses for certified costs.
