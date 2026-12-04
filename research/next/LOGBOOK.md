@@ -3542,3 +3542,17 @@ quadratic-question agent: construct from the F₄ mechanism, or a shape-restrict
 - [K] Hexagon 2612.00221 (C. Cruz, 32 pp), NTIME[t] in DSPACE[t/sqrt(log t)] from Anthropic's grid recursion,
   Lean claimed. Abstract only. Related to our corollary contracting => NTIME[t] in DTIME[2^{O(t^{1-delta} log t)}].
 - Nothing running on our side; no change to our repository since 9a7f795.
+
+## 4 Dec 2026 — P = BQP: status check (web, lab repositories, Hexagon)
+
+- [K] No claim on the record. anthropics/formal-math and openai/math: no new commits since 2 Dec and 24 Nov.
+  Hexagon search for BQP / classical simulation: nothing. The 26 Nov rumour (X; "proved at MIT") was denied the
+  same day by a Google researcher who knew of the MIT workshop; explainer pages of 27 Nov–4 Dec record it as
+  unsubstantiated. S. Aaronson (30 Nov, 2 Dec): the rumour he knew to be true was the lattice result, released by
+  Anthropic on 30 Nov (quasi-polynomial QUANTUM algorithm for low-rank Module-LWE, exponential in poly(rank));
+  he did not know the factoring / P = BQP rumours to be valid.
+- [K] Related, real: Aaronson–Ambainis conjecture proved (Turturean, arXiv:2611.09773, 6 Nov, Lean): classical
+  query simulation of quantum algorithms on most inputs; says nothing about P vs BQP unrelativised.
+- [K] arXiv:2611.41566 (Meichanetzidis et al., Quantinuum/MIT, 30 Nov): the #SAT engines give sub-exponential
+  amplitude simulation only for G = o(n sqrt(log n)) gates. Same territory as our Hexagon note 2611.00090 (sparse
+  circuits); not checked whether it cites it. Read: abstract and excerpt only.
