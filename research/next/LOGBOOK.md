@@ -3556,3 +3556,15 @@ quadratic-question agent: construct from the F₄ mechanism, or a shape-restrict
 - [K] arXiv:2611.41566 (Meichanetzidis et al., Quantinuum/MIT, 30 Nov): the #SAT engines give sub-exponential
   amplitude simulation only for G = o(n sqrt(log n)) gates. Same territory as our Hexagon note 2611.00090 (sparse
   circuits); not checked whether it cites it. Read: abstract and excerpt only.
+
+## 4 Dec 2026 (evening) — repositories rechecked; H56 started
+
+- [K] anthropics/formal-math: main unchanged since 2 Dec (6bb031d); the only open pull request not merged is a CI
+  fix (#74) and dependency bumps. openai/math: unchanged since 24 Nov. "BQP" appears in Anthropic's repository only
+  in the lattices READMEs (the machine model defines BQP); no P = BQP statement.
+- H56: Ni's method (Hexagon 2612.00123), which uses our counting-package interface, extends to prime CORRELATION
+  counts, because a product of two prime indicators is a product of two four-factor sums over separate index
+  tuples with O(b) bits in total: exact twin-prime count, Goldbach representation number (so a deterministic
+  N^{o(1)} Goldbach test for one N), prime values of n^2+1, gaps of a fixed size. To check: bit budget, error
+  analysis for products, term count, edge cases, and above all novelty. Agent launched; output
+  `research/primes-constellations/`.
