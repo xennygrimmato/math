@@ -1,0 +1,14 @@
+[1] exact identity (float logs), N=300: max|ind-1_P|=1.45e-16; twin sum=19.000000000 (true 19); Goldbach r(300)=42.000000000 (true 42)
+[tables] beta=10 M=535 p=102 t=95; indicator numerators for n<=502 in 35.9s; max table error = 0.701 * 2^-p (tolerance 2)
+[6] max_n |Ptilde(n)-1_P(n)| = 2^-87.4;  max ratio to the bound n^2(12+10b)2^(-6b-6) = 1.523e-11 (must be <= 1)
+[2] twins: pi_2(500) = 24; rounding failures over all prefixes 2..500: 0; max |Re Z/s^8 - pi_2| = 2^-83.1; rigorous bound 66*2^(-2b-7) = 2^-21.0
+[3] Goldbach: r(N') exact for all 4<=N'<=500 (even and odd): failures 0; max error 2^-81.5; even N' with r=0: []
+[5] consecutive primes p<= 500 with next prime p+2: got 24, true 24 (1 constellation sums, up to 2 indicators)
+[5] consecutive primes p<= 500 with next prime p+4: got 26, true 26 (2 constellation sums, up to 3 indicators)
+[5] consecutive primes p<= 500 with next prime p+6: got 24, true 24 (4 constellation sums, up to 4 indicators)
+[5] consecutive primes p<= 500 with next prime p+8: got 7, true 7 (8 constellation sums, up to 5 indicators)
+[4] #{n<=40: n^2+1 prime} = 12; beta=12 M=605; rounding failures over prefixes: 0; (12.1s)
+    #{p<=40: p and p^2+1 prime} = 1, got 1  (only p=2 is possible)
+[7] 8-factor partitioned expansion, N=3, M=3, p=14, t=12: 12 bases, 1171250 non-empty query classes; sum_q gamma(q)#(q) == direct Z: True
+all checks passed in 81.0s
+exit=0

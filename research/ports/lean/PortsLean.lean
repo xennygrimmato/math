@@ -23,3 +23,5 @@ import PortsLean.FiltPlacement
 import PortsLean.FiltCap
 import PortsLean.FiltTheoremA
 import PortsLean.FiltAxioms
+import PortsLean.PrimeCorrelation
+import PortsLean.PrimeCorrelationRamanujan

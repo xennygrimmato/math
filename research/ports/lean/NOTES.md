@@ -282,3 +282,18 @@ How the formal proof differs from the notes (none of these is an error in the no
 5. *D = 0* is handled inside `five_point_weighted` (B_i = A_i, κ ≤ 1), as in §3.1. CMP is not used there.
 6. Theorem D enters through `clstar_gen` with K = 1 + 9/w² and t = 3/w, as in `clstar_weighted`.
 7. In the note's §3.1, t is a fraction in [0,1]. In CMP, t is arc length in [0,D]. The two forms agree.
+
+## Prime correlations (`PortsLean/PrimeCorrelation.lean`, `PortsLean/PrimeCorrelationRamanujan.lean`). Status: proved
+
+Pure-mathematics core of `research/primes-constellations/notes.md` (4 Dec 2026). Build:
+`lake build PortsLean.PrimeCorrelation PortsLean.PrimeCorrelationRamanujan`. No `sorry`, no `axiom`, no
+`native_decide`; every theorem prints `[propext, Classical.choice, Quot.sound]`.
+
+- `amp_eq_ind`: `-μ(n)Λ(n)/log n = 1_prime(n)` for every `n : ℕ`; `ind_eq_divisor_sum`.
+- `ramanujan_sum`: `∑_{x<d, (x,d)=1} e(x/d) = μ(d)` for `d ≥ 1`; `ind_eq_phase_sum`; `twin_phase_sum`.
+- `constellation_card`, `twin_card`, `goldbach_card`, `poly_card`: pattern counts as sums of products of amplitudes.
+- `indicator_approx`, `prod_sub_prod_le`, `floor_re_add_half`, `constellation_round`, `twin_round`,
+  `goldbach_round`: stability and exact rounding for products of approximate indicators.
+
+Not formalised: the quadrature, the tables, the counting network and the machines (these are in the Lean
+development of Hexagon 2612.00123, which is not built here).

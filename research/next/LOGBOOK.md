@@ -3568,3 +3568,21 @@ quadratic-question agent: construct from the F₄ mechanism, or a shape-restrict
   N^{o(1)} Goldbach test for one N), prime values of n^2+1, gaps of a fixed size. To check: bit budget, error
   analysis for products, term count, edge cases, and above all novelty. Agent launched; output
   `research/primes-constellations/`.
+
+## 4 Dec 2026 (night) — H56 result: holds, but it is not new to this repository
+
+- Correction (lead): H56 was posed as new. It is Finding 1 of this logbook (24 Nov): `research/next/x1/` (paper
+  proofs of pi_2, Goldbach counts, k-tuples, n^2+1) and `research/next/lean-twins/` (commit 47ed17e, Lean: exact
+  twin-prime counting on one TM in N^{o(1)}, built on Ni's release). The lead had lost track of it. Also the
+  premise was wrong: Ni's Theorem 10.4 / Definition 10.3 already covers correlations as unlisted corollaries.
+- [R, unrefereed] New in this round (`research/primes-constellations/notes.md`): a product lemma that keeps the
+  precision independent of k (beta = b(N)+1 suffices for twins); fixed-gap counts by inclusion-exclusion; a table
+  of what holds and what fails (Goldbach up to X, maximal gap, k -> infinity do NOT follow); approximate
+  Sum Lambda(n)Lambda(n+h) to N^{-A}.
+- [N] `check.py`: with the paper's exact parameters, pi_2(N') and r(N') for all N' <= 500 round correctly.
+- [L] `PortsLean/PrimeCorrelation.lean`, `PrimeCorrelationRamanujan.lean`: the indicator identity, Ramanujan's
+  sum, the eight-factor correlation sum, product stability and exact rounding. Lead rebuilt. Machine-level
+  statements stay conditional on Ni's Theorem 10.4 (Lean proof not public) and the engine.
+- [K] Novelty search: no better-than-sieving method for exact pi_2 found in the classical literature; no
+  engine-based twin/Goldbach work found on Hexagon, arXiv or in Ni's repository.
+- Gap noticed: the README front page does not mention the twin-prime result at all.
