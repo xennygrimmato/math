@@ -3729,3 +3729,18 @@ Not checked: lean/ v4.34.1 toolchain; bridge build. Prep† proved = transpose (
 Quantum row C, Lean status (§8 list): (2) reflection identity ✓ (acceptance_eq_amplitude),
 (3) EPR-sum ✓, gate-count ceilings ✓. Remaining: (1) reversible JMV encoder, product formula for
 3 disjoint copies, (4) soundness lemma, (5) arithmetic module, (6) assembly, TM time-bound wrapper (bridge).
+
+---
+## 2026-12-05 — Time-budget arithmetic PROVED (QLBArith.lean)
+
+`lean/EthFollowup/Quantum/QLBArith.lean` (430 lines; Mathlib-only imports; mirrored in bridge).
+Plugs straight into amplitude_TM_rate' (same expressions, G := twoCount):
+  floor_step_bound_le / total_bound_le : for ε with 8·C·K·a·ε ≤ γ (rateEps), for large n, any G with
+    0 ≤ G ≤ K·ε·ℓ·√log₂ℓ + c₁·n, n ≤ ℓ ≤ a·n:  ⌊C·2^{C(G+2)/√log₂(G+2)}⌋ (+ B·2^{c ℓ^{4/5}}) ≤ 2^{γn}.
+    (the √log cancellation; proof splits on ℓ ≤ (G+2)², as in the classical Circuits/Arith.lean)
+  side_condition : G ≥ 2ℓ/a and log₂(L+2) ≤ c ℓ^{4/5}+c ⟹ log₂(L+2) ≤ (G+2)^{9/10}
+    (the referee's F3 fix: worst case is the MINIMAL G)
+  small_error_copies : u ≤ n + c log₂ n ⟹ 2^u·(2^{-δℓ})^{⌈3/δ⌉} < 8^{-⌈3/δ⌉}
+ε depends only on (C,K,a,γ), fixed before c₁ — matches the corrected quantifier order (F5).
+Independently recompiled: exit 0; all 9 results on [propext, Classical.choice, Quot.sound].
+Not checked: lean/ v4.34.1 toolchain.
