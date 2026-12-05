@@ -3744,3 +3744,24 @@ Plugs straight into amplitude_TM_rate' (same expressions, G := twoCount):
 ε depends only on (C,K,a,γ), fixed before c₁ — matches the corrected quantifier order (F5).
 Independently recompiled: exit 0; all 9 results on [propext, Classical.choice, Quot.sound].
 Not checked: lean/ v4.34.1 toolchain.
+
+---
+## 2026-12-05 — Three-copy detector PROVED (product formula, soundness, completeness)
+
+`lean/EthFollowup/Quantum/Detector.lean` (646 lines; mirrored). Independently recompiled together with
+AcceptanceStructural/Semantic, EPRSum, QLBArith: all exit 0; 20 audited results all on [propext,
+Classical.choice, Quot.sound]; no sorry/admit/axiom/native_decide.
+Unconditional (no extra hypotheses):
+  det_tensor2 / det_amplitude_par3 / det_prob_par3 : disjoint copies factorise (amplitudes & event probs)
+  det_circuitOp_unit : every circuit is unitary (all 12 gates)  ⟹ det_pW ∈ [0,1], Pr[out=0] = 1 − pW
+  det_soundness : ∀j pD j = 0 ⟹ a := [pW = 1] satisfies every clause — for ARBITRARY W
+  det_pD_pos_of_violated, det_completeness(′), det_sum_pD_eq_zero_iff
+Conditional on explicit hypotheses (to discharge next):
+  det_EncSpec — reversible encoder maps |j,0,0⟩ ↦ |j, gar j, var j 0, var j 1, var j 2⟩ (any garbage);
+  R/π — the sign-CNOT + AND step as a basis-permutation circuit writing the violation flag.
+  Under these: det_detector_amplitude: ⟨j,1|C'|j,0⟩ = pD(j) for C' = accCircuit(detector ++ R).
+Not yet wired: epr_sum ∘ det_detector_amplitude (register-layout matching).
+
+Lean status: ceiling ✓, acceptance=amplitude ✓, EPR-sum ✓, arithmetic ✓, detector ✓ (mod EncSpec, R).
+Remaining: R (Toffoli-style AND from the gate set — Toffoli is exact over {H,T,T†,CNOT}); the JMV
+reversible encoder (EncSpec) — hardest; layout glue; final assembly + TM wrapper (bridge build).
