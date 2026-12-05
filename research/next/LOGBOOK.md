@@ -3586,3 +3586,28 @@ quadratic-question agent: construct from the F₄ mechanism, or a shape-restrict
 - [K] Novelty search: no better-than-sieving method for exact pi_2 found in the classical literature; no
   engine-based twin/Goldbach work found on Hexagon, arXiv or in Ni's repository.
 - Gap noticed: the README front page does not mention the twin-prime result at all.
+
+## 5 Dec 2026 — quantum lower-bound survey (fable high); targets identified
+
+- Confirmed hard ceiling: P != BQP (and BPP != BQP) implies P != PP hence P != PSPACE. Unconditional separation
+  out of reach. Even BQP != EXP is open.
+- [K] Anthropic's lattices/ repo ALREADY defines TM2.P/BPP/BQP/PSPACE and proves P <= BPP <= BQP, P <= PSPACE,
+  self-lowness; it has NO BQP <= PSPACE and no PP/#P/AWPP. So the qualitative chain is not a contribution; copies
+  of their class files are in scratchpad dl/. cslib-frontier formalises the full chain in a different model.
+- BEST TARGET (H57): "quantum row C" — a superlinear lower bound against quantum (Clifford+T) circuits for a
+  language in E^NP, by plugging row Q's exact-amplitude engine into Williams' algorithmic method (our row C).
+  Candidate: no Clifford+T circuit with <= eps*l*sqrt(log l) two-qubit gates computes L_0 on {0,1}^l with error
+  <= 2^{-delta*l}; zero-error case cleanest. Soundness via three disjoint copies + AND, acceptance prob = one
+  amplitude, exact compare to 0. It is a lower bound AGAINST quantum circuits, NOT a classical/quantum separation,
+  and does not reach bounded error 1/3 (amplification multiplies gate count by ~l). Agent's sketch, unchecked.
+  Novelty: no algorithmic-method lower bound against general quantum circuits found; nearest is conditional
+  (Chia-Chou-Zhang-Zhang 2021).
+- CLEANEST MACHINE-CHECKABLE: fine-grained ceiling BQGATE[G] <= DTIME[2^{O(G/sqrt log G)}] from amplitude_TM_rate
+  (acceptance prob = <x,0,1|C^dag CNOT C|x,0,0>, 3G+1 two-qubit gates, exact compare to 1/2; no amplification).
+  New (Anthropic has only the qualitative chain). Plus BQP <= EXP from the delta-form.
+- Secretly-famous (do NOT target): amplitudes in 2^{o(G/sqrt log G)} (beats labs' #3-SAT); 2^{o(t)} in T-count /
+  magic-state stabiliser rank (open since 2016); bounded-error version of the target (needs linear-size PCPs);
+  random-oracle promise separation (= PromiseBPP != PromiseBQP); any unconditional superpoly strong-simulation LB
+  (gives P != P^#P).
+- Certified-cost transfer (barrier analogue): conditional on Theorem W, the crossing/price route to amplitudes
+  certifies no better than 2^{Omega(G/sqrt log G)} — a barrier for a proof method only; remark-level.
