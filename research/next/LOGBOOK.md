@@ -3796,3 +3796,22 @@ the full stack: exit 0; 17 audited results on standard axioms (subsets); no sorr
 Gap: this snapshot targets det_EncSpec (no sign bits); the detector headline needs dc_EncSpec (with
 the 3 sign bits) — revision in progress. Still assumed: the concrete classical circuit for the JMV
 clause map (hypothesis hpos).
+
+---
+## 2026-12-05 — Encoder hooked to dc_EncSpec; circuit layer of quantum row C ASSEMBLED (RowCCircuit.lean)
+
+ReversibleEncoder.lean revised (782 lines): rev_dc_EncSpec — any classical circuit c whose wires carry
+var j t and sgn j t compiles to an encoder satisfying dc_EncSpec (no relabelling); rev_dc_counts:
+twoCount ≤ 6g + 3(v+w) + 3, hcount ≤ 2g. Recompiled with full stack: 19 results on standard axioms.
+
+RowCCircuit.lean (capstone, written by me, compiled, axioms = [propext, Classical.choice, Quot.sound]):
+  rowC_sum_eq_amplitude : Σ_j pD(j) = 2^u · ⟨out| bigCircuit(rev_dcEnc c, W) |in⟩
+  rowC_soundness        : that amplitude = 0 ⟹ [pW=1] satisfies every clause, ARBITRARY W
+Hypotheses left: only hpos/hspos (a classical circuit c computing the JMV clause map).
+
+Machine-checked now (all sorry-free, standard axioms, Lean 4.36 + ports Mathlib):
+  ceiling, acceptance=amplitude, EPR sum, detector (product/soundness/completeness, unitarity),
+  exact Toffoli ×2, AND step, EPR glue, reversible compiler, time-budget arithmetic, circuit-layer assembly.
+NOT machine-checked: concrete classical circuit for the JMV map (+ its size O(n)); wiring QLBArith into
+amplitude_TM_rate' and the Žák/NTIME diagonalisation (needs the bridge build — infeasible here);
+nothing compiled under lean/'s own v4.34.1 toolchain.

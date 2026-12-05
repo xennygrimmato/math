@@ -4,7 +4,7 @@
 `research/quantum-lb/notes.md` §2 ("apply the reversible encoder Ê_x … O(n) two-qubit gates") and
 §8 item 1.  Written against `Circuit` (gate set, `circuitOp`, `twoCount`, `hcount`),
 `AcceptanceStructural` (`circuitOp_append`, `twoCount_append`, `hcount_append`), `EPRSum`
-(`rightPart`) and `Detector` (`det_EncSpec`, `det_in3`).  `sorry`-free, no new axioms; every name
+(`rightPart`), `Detector` (`det_EncSpec`, `det_in3`) and `DetectorCircuit` (`dc_EncSpec`).  `sorry`-free, no new axioms; every name
 carries the prefix `rev_`.
 
 ## Basis actions
@@ -34,8 +34,14 @@ carries the prefix `rev_`.
   circuit satisfies `det_EncSpec` exactly (no relabelling needed), garbage `gar j = rightPart (eval c j)`,
   given only `rev_eval c j (pos t i) = var j t i`.  `rev_det_counts` : `≤ 6g + 3(v+w)` two-qubit gates,
   `≤ 2g` Hadamards.  (The classical circuit computing `j ↦ var j` itself is an input of the theorem.)
+* `rev_dc_EncSpec` : the same for `DetectorCircuit.dc_EncSpec` (register `u + g + 3(v + w) + 3`, the
+  last three qubits the sign bits `sgn j t`, copied from wires `spos t`): the encoder
+  `rev_dcEnc w c pos spos` (= `rev_compile` on `u + g + (K + 3)`, definitionally the same register;
+  no qubit relabelling), garbage `gar j = rightPart (rev_eval c j)`, hypotheses
+  `rev_eval c j (pos t i) = var j t i` and `rev_eval c j (spos t) = sgn j t`.
+  `rev_dc_counts` : `≤ 6g + 3(v + w) + 3` two-qubit gates, `≤ 2g` Hadamards.
 -/
-import EthFollowup.Quantum.Detector
+import EthFollowup.Quantum.DetectorCircuit
 
 set_option linter.unusedVariables false
 set_option linter.unusedSimpArgs false
@@ -699,5 +705,78 @@ theorem rev_det_counts {u g w : ℕ} (c : rev_BCirc u g) (pos : Fin 3 → Fin v 
   ⟨rev_compile_twoCount c _, rev_compile_hcount c _⟩
 
 end Detector
+
+/-! ## Hook-up to `DetectorCircuit.dc_EncSpec` (index, garbage, three witness blocks, three sign bits) -/
+
+section DetectorCircuit
+
+variable {v : ℕ}
+
+/-- The output map for the `dc_EncSpec` layout `K + 3` (`K = 3(v + w)`): the three witness blocks
+(`rev_detOuts`), then the three sign bits copied from wires `spos 0, spos 1, spos 2`. -/
+def rev_dcOuts {m : ℕ} (w : ℕ) (pos : Fin 3 → Fin v → Fin m) (spos : Fin 3 → Fin m) :
+    Fin (v + w + (v + w) + (v + w) + 3) → Option (Fin m) :=
+  Fin.append (rev_detOuts w pos) (fun t => some (spos t))
+
+/-- **The encoder** for `dc_EncSpec`: the compiler output, on the register `u + g + K + 3` (the same
+type as `u + g + (K + 3)`, definitionally; no relabelling of qubits). -/
+def rev_dcEnc {u g : ℕ} (w : ℕ) (c : rev_BCirc u g) (pos : Fin 3 → Fin v → Fin (u + g))
+    (spos : Fin 3 → Fin (u + g)) : List (Gate (u + g + (v + w + (v + w) + (v + w)) + 3)) :=
+  rev_compile (k := u) (s := g) (o := v + w + (v + w) + (v + w) + 3) c (rev_dcOuts w pos spos)
+
+theorem rev_dcOuts_bits {k s w : ℕ} (c : rev_BCirc k s) (x : Fin k → Bool)
+    (pos : Fin 3 → Fin v → Fin (k + s)) (spos : Fin 3 → Fin (k + s)) :
+    rev_outBit c x (rev_dcOuts w pos spos) =
+      Fin.append (det_in3 w (fun t i => rev_eval c x (pos t i))) (fun t => rev_eval c x (spos t)) := by
+  have e : rev_outBit c x (rev_dcOuts w pos spos) =
+      fun r => (rev_dcOuts w pos spos r).elim false (rev_eval c x) := rfl
+  rw [e, rev_dcOuts, rev_elim_append, ← rev_detOuts_bits]
+  rfl
+
+/-- **`dc_EncSpec`, discharged.**  If the classical circuit `c` on the `u`-bit clause index has wires
+`pos t i` carrying the bits of `var j t` and wires `spos t` carrying `sgn j t`, then the compiled
+encoder `rev_dcEnc w c pos spos` satisfies `dc_EncSpec` with garbage `gar j` = the `g` gate-wire
+values of `c` on input `j`. -/
+theorem rev_dc_EncSpec {u g w : ℕ} (c : rev_BCirc u g) (var : Basis u → Fin 3 → Basis v)
+    (sgn : Basis u → Fin 3 → Bool) (pos : Fin 3 → Fin v → Fin (u + g)) (spos : Fin 3 → Fin (u + g))
+    (hpos : ∀ j t i, rev_eval c j (pos t i) = var j t i)
+    (hspos : ∀ j t, rev_eval c j (spos t) = sgn j t) :
+    dc_EncSpec (w := w) (rev_dcEnc w c pos spos) var sgn (fun j => rightPart (rev_eval c j)) := by
+  intro j y
+  have hin : ∀ p, dc_encIn (v := v) (w := w) u g j p =
+      if h : p.val < u then j ⟨p.val, h⟩ else false := by
+    intro p
+    unfold dc_encIn det_fullIn
+    refine Fin.addCases (fun q => ?_) (fun r => ?_) p
+    · rw [Fin.append_left, rev_in_apply]; rfl
+    · rw [Fin.append_right, dif_neg (by simp; omega)]
+  have hin' : dc_encIn (v := v) (w := w) u g j =
+      (Fin.append (m := u + g) (n := v + w + (v + w) + (v + w) + 3)
+        (Fin.append j (fun _ => false)) (fun _ => false) : Basis (u + g + (v + w + (v + w) + (v + w) + 3))) := by
+    funext p
+    rw [hin p, rev_in_apply (s := g) (o := v + w + (v + w) + (v + w) + 3) j p]
+  have hout : dc_encOut (w := w) var sgn (fun j => rightPart (rev_eval c j)) j =
+      Fin.append (rev_eval c j) (rev_outBit c j (rev_dcOuts w pos spos)) := by
+    rw [rev_dcOuts_bits, rev_eval_split c j]
+    have hv : (fun t i => Fin.append j (rightPart (rev_eval c j)) (pos t i)) = var j := by
+      funext t i; rw [← rev_eval_split]; exact hpos j t i
+    have hs : (fun t => Fin.append j (rightPart (rev_eval c j)) (spos t)) = sgn j := by
+      funext t; rw [← rev_eval_split]; exact hspos j t
+    rw [hv, hs, dc_encOut, Fin.append_assoc]
+    rw [← rev_eval_split]
+    rfl
+  rw [hin', hout]
+  exact rev_compile_spec c (rev_dcOuts w pos spos) j y
+
+/-- Gate counts of the `dc_EncSpec` encoder: `≤ 6g + 3(v + w) + 3` two-qubit gates, `≤ 2g`
+Hadamards.  (The `3w` ancilla outputs actually cost nothing, so `6g + 3v + 3` would also hold; that
+sharper bound is not proved here.) -/
+theorem rev_dc_counts {u g w : ℕ} (c : rev_BCirc u g) (pos : Fin 3 → Fin v → Fin (u + g))
+    (spos : Fin 3 → Fin (u + g)) :
+    twoCount (rev_dcEnc w c pos spos) ≤ 6 * g + (v + w + (v + w) + (v + w) + 3) ∧
+      hcount (rev_dcEnc w c pos spos) ≤ 2 * g :=
+  ⟨rev_compile_twoCount c _, rev_compile_hcount c _⟩
+
+end DetectorCircuit
 
 end EthFollowup.Quantum

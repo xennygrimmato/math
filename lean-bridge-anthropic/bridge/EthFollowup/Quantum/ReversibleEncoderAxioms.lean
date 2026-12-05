@@ -20,3 +20,5 @@ import EthFollowup.Quantum.ReversibleEncoder
 #print axioms EthFollowup.Quantum.rev_compile_hcount
 #print axioms EthFollowup.Quantum.rev_det_EncSpec
 #print axioms EthFollowup.Quantum.rev_det_counts
+#print axioms EthFollowup.Quantum.rev_dc_EncSpec
+#print axioms EthFollowup.Quantum.rev_dc_counts
