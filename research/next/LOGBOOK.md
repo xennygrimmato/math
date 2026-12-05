@@ -3765,3 +3765,20 @@ Not yet wired: epr_sum ∘ det_detector_amplitude (register-layout matching).
 Lean status: ceiling ✓, acceptance=amplitude ✓, EPR-sum ✓, arithmetic ✓, detector ✓ (mod EncSpec, R).
 Remaining: R (Toffoli-style AND from the gate set — Toffoli is exact over {H,T,T†,CNOT}); the JMV
 reversible encoder (EncSpec) — hardest; layout glue; final assembly + TM wrapper (bridge build).
+
+---
+## 2026-12-05 — AND step + EPR glue PROVED: Σ_j p_D(j) = 2^u · ONE amplitude (DetectorCircuit.lean)
+
+`lean/EthFollowup/Quantum/DetectorCircuit.lean` (672 lines; mirrored). Independently recompiled with the
+full stack (Structural, Semantic, EPRSum, QLBArith, Detector): exit 0; 19 results all on [propext,
+Classical.choice, Quot.sound]; no sorry/admit/axiom/native_decide.
+  dc_toffoli_perm : exact Toffoli from {H,T,T†,CNOT} (7 T, 6 CNOT, 2 H), basis action x ↦ x[c ^= a∧b]
+  dc_perm_of_gates, dc_X_perm, dc_CNOT_perm : basis-permutation calculus (CNOT control = first qubit)
+  dc_R_perm, dc_Rfun_flag : AND step (3 sign-CNOTs + 2 Toffolis) writes the violation flag — R/π
+     hypotheses of det_detector_amplitude now DISCHARGED (injectivity from unitarity)
+  dc_sum_pD_eq_amplitude : Σ_j pD(j) = 2^u · amplitude(dc_bigCircuit Enc W o)(eprIn sIn)(eprIn tOut)
+  dc_twoCount_bigCircuit : ≤ 9·twoCount W + 3·twoCount Enc + 2u + 46   (no hypotheses)
+  dc_soundness_amplitude : amplitude = 0 ⟹ [pW=1] satisfies every clause, for ARBITRARY W
+  dc_completeness_amplitude : exact satisfying witness ⟹ amplitude = 0
+Only remaining hypothesis: dc_EncSpec (|j,0,0,0^3⟩ ↦ |j, gar j, var j 0..2 (padded), sgn j 0..2⟩).
+Encoder agent's ReversibleEncoder.lean targets det_EncSpec; redirected to dc_EncSpec (with signs).
