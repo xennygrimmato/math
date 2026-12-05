@@ -1,28 +1,44 @@
-# A superlinear two-qubit-gate lower bound for E^NP against Clifford+T circuits
+# A superlinear two-qubit-gate lower bound against Clifford+T circuits for a row-C E^NP language
+
+Qualifiers that belong in every statement of this result: **exact (zero error) or error `2^{-δℓ}`;
+infinitely often; existential `ε`; description-bounded (`≤ 2^{ℓ^{0.8}}`); conditional on the 2026
+ETH refutations; a bound AGAINST quantum circuits, NOT a BQP/classical separation.**
 
 Verdict, proof, gate counts, time-budget arithmetic, novelty, and Lean needs.
 
-Status of this note: **research analysis, on paper only, not claimed, not machine-checked.** It
-builds on two results of this repository that *are* machine-checked (standard axioms, fresh
-`leanchecker` replay) and conditional on the claimed 2026 ETH refutations: the classical "row C"
-circuit lower bound (`circuit-note/main.tex`, `enp_not_size_n_sqrt_log`) and the exact-amplitude
-theorem (`quantum-note/main.tex`, `amplitude_TM`, `amplitude_TM_rate`, `amplitude_TM_rate'`). It
-inherits their conditionality. Logarithms are base 2.
+Status of this note: **research analysis on paper; one adversarial referee pass passed (SOUND; its
+corrections F1–F9 are folded in below); the *structural* circuit-combinatorics layer is now
+machine-checked (`lean/EthFollowup/Quantum/AcceptanceStructural.lean`: the `3G+1` ceiling and the
+`√2`-exponent doubling, sorry-free, standard axioms); the full statement is not yet machine-checked
+and the result is not publicly claimed.** It builds on two results of this repository that *are*
+machine-checked (standard axioms, fresh `leanchecker` replay) and conditional on the claimed 2026 ETH
+refutations: the classical "row C" circuit lower bound (`circuit-note/main.tex`,
+`enp_not_size_n_sqrt_log`) and the exact-amplitude theorem (`quantum-note/main.tex`, `amplitude_TM`,
+`amplitude_TM_rate`, `amplitude_TM_rate'`). It inherits their conditionality. Logarithms are base 2.
 
 ---------------------------------------------------------------------------------------------------
 
-## 0. VERDICT: CORRECT
+## 0. VERDICT: CORRECT (two stated theorems; referee corrections applied)
 
 The candidate theorem is correct, with the honest framing the task demanded. The exact (zero-error)
-case is clean and goes through with a one-shot verifier (a single exact amplitude, tested against
-`0`). The small-error case goes through with `k = O(1/δ)` parallel copies and a threshold test
-`Σ_j p_D(j)^k < 8^{-k}`. The method provably **cannot** reach bounded (constant) error: amplification
-blows up the two-qubit-gate count by a factor `~ℓ`, which pushes the verification exponent from
-`O(εℓ)` to `O(εℓ²)` and destroys the time budget.
+case goes through with a one-shot verifier (a single exact amplitude, tested against `0`). The
+small-error case goes through with `k = O(1/δ)` parallel copies and a threshold test
+`Σ_j p_D(j)^k < 8^{-k}`. This method does **not** reach bounded (constant) error: separating the
+constant-error cases with this verifier requires amplifying `W` first, and the amplification needed
+blows up the two-qubit-gate count by a factor `~ℓ`, pushing the verification exponent from `O(εℓ)` to
+`O(εℓ²)` and destroying the time budget. (That is a failure of *this* route, not a proven
+impossibility — see §6. There is a smooth trade-off in between: error `2^{-ℓ/r}` is still ruled out
+below `≈ ℓ√log ℓ / r` two-qubit gates, superlinear while `r = o(√log ℓ)`.)
+
+The logically strongest of the two is the **small-error** theorem: the exact case is implied by it
+(a zero-error circuit has error `≤ 2^{-ℓ} ≤ 2^{-δℓ}`). The exact case is singled out only because its
+verifier is the simplest (one amplitude, threshold `0`) and it enjoys a better `ε` by the factor `k`.
 
 It is a lower bound **against quantum circuits** counted by their two-qubit gates — not a separation
-of BQP from any classical class. `L_0` is a *classical* `E^NP` language; the statement is that even
-quantum (Clifford+T) circuits need `≈ ℓ√log ℓ` two-qubit gates to compute it. The time-budget
+of BQP from any classical class. `L_0` is a *classical* `E^NP` language; the statement is that no
+Clifford+T circuit with fewer than `≈ ℓ√log ℓ` two-qubit gates computes it (in the exact / small-error,
+description-bounded, i.o. sense above). We claim **no matching upper bound** — only the lower bound.
+The time-budget
 arithmetic — the step flagged as most likely to break — checks out, and the reason it checks out is
 a clean numeric margin: the ancilla/description budget exponent `0.8` sits below the amplitude
 theorem's side-condition exponent `0.9`, and the `√log ℓ` in the gate count is exactly cancelled by
@@ -30,8 +46,11 @@ the `/√log G` in the amplitude theorem's rate.
 
 ### The theorem that is actually proved
 
-Let `L_0 ∈ E^NP` be the row-C language (Williams' greedy lex-first-witness language of
-`circuit-note/main.tex` §3.1 / Anthropic's `CircuitLowerBound.L0`; a classical language). A
+Let `L_0 ∈ E^NP` be the row-C language of `circuit-note/main.tex` §3.1 (Williams' greedy
+lex-first-witness language; a classical language). *This is the paper-side language built via Žák and
+JMV; the proof below covers exactly it.* (Anthropic's Lean `CircuitLowerBound.L0` is a related but
+distinct language built by a tableau and lazy diagonalisation; porting the argument to that object is
+separate work, flagged in §8 — do not conflate the two.) A
 *Clifford+T circuit* is over the gate set `G = {H,T,T†,S,S†,X,Z} ∪ {CNOT,CZ,CS,SWAP,CH}`; it has
 some number `G` of two-qubit gates (any connectivity), arbitrarily many one-qubit gates and ancillas.
 "Circuit `K` computes `L_0` at length `ℓ` with error `η`" means: `K` takes an `ℓ`-bit classical input
@@ -47,26 +66,39 @@ some number `G` of two-qubit gates (any connectivity), arbitrarily many one-qubi
 > `⌊εℓ√log ℓ⌋` two-qubit gates and total description length at most `2^{ℓ^{0.8}}` computes
 > `L_0 ∩ {0,1}^ℓ` with error at most `2^{-δℓ}` on every input.
 
-Here `(H_A)` is the Turing-machine form of Anthropic's `#3`-SAT engine used in `circuit-note`, in the
-guise of the exact-amplitude machine `amplitude_TM_rate'` built on it. `ε` is existential with no
-numerical value (the engine constant `C` is existential), the bound holds infinitely often, and
-everything is conditional on the refutations, still under review.
+Here `(H_A)` is the hypothesis of the **exact-amplitude** engine — Lemma 8(i) and Theorems A(a),(b),
+B of the network engine of `quantum-note/main.tex` (equivalently the conclusion of `quantum-note`
+Thm 1.1), realized as the Turing machine `amplitude_TM_rate'`. This is **not** the same as the `(H_A)`
+of `circuit-note`, which is a `#3`-SAT/SAT *decision* machine: a decision procedure does not yield the
+exact amplitudes this argument reads off, so the quantum bound rests specifically on the amplitude
+engine's hypothesis. `ε` is existential with no numerical value (the engine constant `C` is
+existential), the bound holds infinitely often, and everything is conditional on the refutations,
+still under review.
+
+The order of quantifiers (small-error theorem): fix `γ := 1/2` first; this fixes `L*`, the JMV map
+`E_x`, the constant `a`, and hence `L_0` — all **independent of `ε` and `δ`**. Only then, given `δ`,
+is `ε = ε(δ)` chosen small enough to meet the budget. So `L_0` does not depend on `ε`/`δ`, as the
+"∀δ ∃ε" phrasing requires.
 
 ### Honest caveats (to be stated prominently in any writeup)
 
 1. **Against quantum circuits, NOT a separation.** `L_0` is classical and sits in `E^NP`. The
-   theorem says quantum circuits do not help for it (they still need `≈ ℓ√log ℓ` two-qubit gates). It
-   does **not** separate BQP, BQL, or BQE from any classical class, and must not be written as if it
-   did. The hard language is the same one whose *classical* circuits row C lower-bounds; we extend the
-   adversary from `B_2` circuits to Clifford+T circuits, at the same rate.
+   theorem **lower-bounds** the two-qubit-gate count of any Clifford+T circuit for `L_0` (`≈ ℓ√log ℓ`);
+   it asserts **no upper bound** and does not say quantum circuits "do or don't help" in any absolute
+   sense. It does **not** separate BQP, BQL, or BQE from any classical class, and must not be written
+   as if it did. The hard language is the same one whose *classical* circuits row C lower-bounds; we
+   extend the adversary from `B_2` circuits to Clifford+T circuits, at the same rate.
 2. **Not bounded error.** The error budget is `2^{-δℓ}` (for the `δ` tied to the chosen `ε`); the
-   exact case is error `0`. Constant error `1/3` is provably out of reach for this method (§6).
-3. **Mild model restriction.** One-qubit gates and ancillas are free only up to total circuit
-   *description length* `≤ 2^{ℓ^{0.8}}`. This is generous (a circuit with `≤ εℓ√log ℓ` two-qubit
-   gates can only meaningfully entangle `O(εℓ√log ℓ)` qubits; idle one-qubit-only ancillas factor
-   out), but circuits with astronomically many gates/ancillas (description `> 2^{ℓ^{0.8}}`) are not
-   ruled out. The bound serves the nondeterministic guess (which must be `2^{o(n)}` bits) and the
-   amplitude machine's side condition.
+   exact case is error `0`. Constant error `1/3` is out of reach *for this method/verifier* (§6) — a
+   route failure, not a proven impossibility.
+3. **Mild model restriction + description length defined.** "Description length" of a circuit means
+   the length of its one-hot encoding `|circCode|` fed to the amplitude machine; equivalently it is
+   polynomial in (#qubits + #gates), so bounding it by `2^{ℓ^{0.8}}` is the same as bounding
+   #qubits, #gates `≤ 2^{ℓ^{0.8}}`. One-qubit gates and ancillas are free up to this budget. This is
+   generous (a circuit with `≤ εℓ√log ℓ` two-qubit gates can only meaningfully entangle
+   `O(εℓ√log ℓ)` qubits; idle one-qubit-only ancillas factor out), but circuits with astronomically
+   many gates/ancillas (description `> 2^{ℓ^{0.8}}`) are not ruled out. The bound serves the
+   nondeterministic guess (which must be `2^{o(n)}` bits) and the amplitude machine's side condition.
 4. **Infinitely often, existential ε, galactic constants, conditional.** As in row C.
 
 ---------------------------------------------------------------------------------------------------
@@ -99,9 +131,15 @@ The output is an exact element of `Z[ω]/√2^k`; `{1,ω,ω²,ω³}` is a `Q`-ba
 rate exponent is `G/√log G`, **not** `δG`: this is the form we must use (the `δ`-form alone gives
 `2^{δG} = 2^{δ·Θ(εℓ√log ℓ)}`, which exceeds `2^{γn}` because of the stray `√log ℓ`).
 
-`G` is closed under dagger: `H,X,Z,SWAP,CH` self-inverse, `T↔T†`, `S↔S†`, `CNOT,CZ` self-inverse,
-and `CS† = CS·CZ ∈ G`. So for any circuit `D` over `G`, `D†` is a circuit over `G` with
-`twoCount(D†) ≤ twoCount(D)` (CS†=CS·CZ at worst doubles the CS gates; still `O(·)`).
+`G` is closed under dagger: `H,X,Z,SWAP,CH` self-inverse, `T↔T†`, `S↔S†`, `CNOT,CZ` self-inverse.
+`CS` is the only gate whose dagger is not immediate, and there are two honest accountings, differing
+only by a constant that rescales `ε`:
+- **`CS† = CS·CZ`** (two two-qubit gates). Then `twoCount(D†) ≤ 2·twoCount(D)`, so for
+  `E = D†·CNOT·D` one gets `twoCount(E) ≤ 3·twoCount(D) + 1`. This is exactly the ceiling that is
+  machine-checked in `AcceptanceStructural.lean` (`twoCount_accCircuit_le`).
+- **`CS† = S†_ctrl · X_tgt · CS · X_tgt`** (one two-qubit gate `CS`, verified exactly). Then
+  `twoCount(D†) ≤ twoCount(D)` and `twoCount(E) = 2·twoCount(D) + 1`.
+Either way `twoCount(D†) = Θ(twoCount(D))`; the constant is immaterial to the asymptotics below.
 
 ---------------------------------------------------------------------------------------------------
 
@@ -140,19 +178,22 @@ So `twoCount(D) = 3s(ℓ) + O(n)`.
 ```
 because `D|j,0⟩|0⟩_anc = Σ_z c_z |z⟩|0⟩`, the CNOT maps this to `Σ_z c_z |z⟩|z_det⟩`, `D†` sends it
 back, and overlap with `⟨j,0|⊗⟨1|` collects `Σ_{z: z_det=1} c_z·⟨j,0|D†|z⟩ = Σ_{z:z_det=1}|c_z|² =
-p_D(j)`. So `p_D(j)` is one exact amplitude of the Clifford+T circuit `E`, with
-`twoCount(E) = 2·twoCount(D) + 1 = 6s(ℓ) + O(n)`. (The sketch's "`9s`" is the same count under a
-looser accounting that also internally uncomputes one copy of `W`; `D†` makes internal uncomputation
-unnecessary, so `6s` is the lean count. The exact constant only rescales `ε` and is immaterial.)
+p_D(j)`. So `p_D(j)` is one exact amplitude of the Clifford+T circuit `E`, with two-qubit-gate count
+depending on the `CS†` convention above:
+`twoCount(E) = twoCount(D) + 1 + twoCount(D†)`, which is `≤ 3·twoCount(D)+1 = 9s(ℓ)+O(n)` with
+`CS†=CS·CZ` (the machine-checked ceiling), or `= 2·twoCount(D)+1 = 6s(ℓ)+O(n)` with the one-two-qubit
+`CS†`. Either way `twoCount(E) = Θ(s(ℓ))`; the constant only rescales `ε` and is immaterial.
 
 **Summing over all `2^u` clauses is still ONE amplitude** (essential — iterating over the `2^u`
 clauses would cost `2^{n}·2^{O(εn)} = 2^{(1+O(ε))n} ≥ 2^{γn}`, busting the budget). Add `u` EPR
-pairs: `|Φ⟩ = 2^{-u/2} Σ_j |j⟩_A|j⟩_B` (`u` Hadamards + `u` CNOTs; the CNOTs are `u = O(n)` two-qubit
-gates, Hadamards free). Then
+pairs: `|Φ⟩ = 2^{-u/2} Σ_j |j⟩_A|j⟩_B`. Because the amplitude is basis-to-basis on **all** qubits, the
+EPR state must be both *prepared* and *un-prepared* inside the circuit (`Prep` and `Prep†`), so it
+contributes `2u` CNOTs, not `u` (Hadamards free). All `2u = O(n)` two-qubit gates. Then
 ```
-Σ_j p_D(j)  =  2^u · ⟨Φ,0,1| (E ⊗ I_B) |Φ,0,0⟩,
+Σ_j p_D(j)  =  2^u · ⟨Φ,0,1| (E ⊗ I_B) |Φ,0,0⟩,   with Prep,Prep† included in the circuit,
 ```
-one exact amplitude of a Clifford+T circuit with **`G := 6s(ℓ) + O(n)`** two-qubit gates. Since
+one exact amplitude of a Clifford+T circuit with **`G := Θ(s(ℓ)) + O(n)`** two-qubit gates (the
+`Θ(s(ℓ))` from `E`, constant per the `CS†` convention; `+2u = O(n)` from the EPR pairs). Since
 `s(ℓ) = εℓ√log ℓ ≥ ℓ ≥ n` for large `ℓ`, `G = Θ(εℓ√log ℓ)` (the `O(n)` is lower order). Run
 `amplitude_TM_rate'`, decode the exact integers, test the amplitude `= 0`.
 
@@ -164,9 +205,9 @@ one exact amplitude of a Clifford+T circuit with **`G := 6s(ℓ) + O(n)`** two-q
 
 `p_D(j) = ∏_{t=1}^3 Pr[literal t is false under copy t]`, a product of three probabilities because
 the three copies act on disjoint registers on a product basis input `|y_1⟩⊗|y_2⟩⊗|y_3⟩` (the `y_t`
-are definite after the reversible `Ê_x` on basis `|j⟩`; the EPR sum is linear in `j`). Everything is
-an exact dyadic in `Z[ω]/√2^{·}`, so "`Pr[...] = 0`" and "`= 1`" are well-defined and exactly
-computable.
+are definite after the reversible `Ê_x` on basis `|j⟩`; the EPR sum is linear in `j`). Every such
+probability is an exact element of `Z[√2]/2^{k}` (a non-negative value in `ℚ(√2)` with dyadic-times-√2
+denominators), so "`Pr[...] = 0`" and "`= 1`" are well-defined and exactly computable.
 
 Define the classical assignment `a(i) := [ p_W(i) = 1 ]` (a well-defined bit; we never compute it for
 all `i` — the single amplitude does all the work). For an **arbitrary** guessed `W`:
@@ -181,8 +222,9 @@ all `i` — the single amplitude does all the work). For an **arbitrary** guesse
   `a` airtight for arbitrary `W`.
 
 Hence `Σ_j p_D(j) = 0 ⟺ ∀j: p_D(j) = 0 ⟹ a satisfies every clause of φ_x ⟹ φ_x satisfiable ⟹
-x ∈ L*`. This is the soundness direction, valid for **every** guessed `W` (no unitarity/decomposition
-assumption; just that `W` is some circuit so `p_W(i)` is a well-defined exact probability).
+x ∈ L*`. This is the soundness direction, valid for **every** guessed `W` (every circuit over `G` is
+of course unitary — the point is that we assume **no structure or decomposition** of `W`, only that
+it is some circuit, so `p_W(i)` is a well-defined exact probability).
 
 - **Completeness** uses the assumed correct exact circuit `K_0` (exists by the contradiction
   hypothesis): `W_0(i) = K_0(xi)` computes `w*(x)_i` with `p_{W_0}(i) ∈ {0,1}`. If `x ∈ L*` then
@@ -206,21 +248,31 @@ Everything runs on a **classical** nondeterministic machine: it guesses a classi
 quantum circuit and then runs the *deterministic* exact-amplitude TM. The quantum circuit is never
 executed quantumly. So the class arithmetic is identical to row C.
 
-Write `G = 6s(ℓ)+O(n) = Θ(εℓ√log ℓ)`, and `L` = length of `circCode(E,·,·)` = `Θ(#qubits·#gates)`.
-The circuit `E` may use up to `2^{ℓ^{0.8}}` ancillas and one-qubit gates (the guessed description
-budget), so `#qubits, #gates ≤ 2^{O(ℓ^{0.8})}` and
+Write `G := twoCount(E)` for the circuit **actually fed to the machine**, and `L` = length of
+`circCode(E,·,·)` = `Θ(#qubits·#gates)`. The circuit `E` may use up to `2^{ℓ^{0.8}}` ancillas and
+one-qubit gates (the guessed description budget), so `#qubits, #gates ≤ 2^{O(ℓ^{0.8})}` and
 ```
 L ≤ 2^{O(ℓ^{0.8})},     log(L+2) = O(ℓ^{0.8}).
 ```
+`G` has a two-sided control: the construction forces a **lower** bound `G ≥ 2u` (the `2u` EPR
+`Prep`/`Prep†` CNOTs are present no matter how few two-qubit gates the guessed `K` has), and the
+guess bounds it **above** by `G ≤ Θ(εℓ√log ℓ)`. Both ends matter for the side condition below:
 
-**Side condition** `log(L+2) ≤ (G+2)^{9/10}`:
+**Side condition** `log(L+2) ≤ (G+2)^{9/10}`, checked for arbitrary guesses. The danger is a guess
+`K` with *few* two-qubit gates but a *huge* one-qubit description (up to `2^{ℓ^{0.8}}`): then the RHS
+`(G+2)^{9/10}` is smallest while `log(L+2)` is largest, so the inequality is tightest. We verify it at
+the **worst case `G = G_min = 2u`**. Since `u = n + O(log n)` and `ℓ = ℓ(n) ≤ a·n`, we have
+`G ≥ 2u ≥ 2n ≥ 2ℓ/a`, hence
 ```
-(G+2)^{9/10} = Θ( (εℓ√log ℓ)^{9/10} ) = Θ( ε^{9/10} · ℓ^{9/10} · (log ℓ)^{9/20} ),
-log(L+2)     = O( ℓ^{8/10} ).
+(G+2)^{9/10} ≥ (2ℓ/a)^{9/10} = Θ( ℓ^{9/10} ),     log(L+2) = O( ℓ^{8/10} ).
 ```
-Because `8/10 < 9/10`, `ℓ^{8/10} = o(ℓ^{9/10})`, so `log(L+2) ≤ (G+2)^{9/10}` for all large `ℓ`
-(even with fixed small `ε`). **This is exactly why the ancilla/description budget is `2^{ℓ^{0.8}}`:
-the `0.8` sits below the `0.9` of the side condition.** `amplitude_TM_rate'` applies.
+Because `8/10 < 9/10`, `ℓ^{8/10} = o(ℓ^{9/10})`, so `log(L+2) ≤ (G+2)^{9/10}` for all large `ℓ`,
+**uniformly over every guess** (the amplitude TM's running time is monotone increasing in `G`, so the
+bound at larger `G` is no worse). This is exactly why the ancilla/description budget is `2^{ℓ^{0.8}}`:
+the `0.8` sits below the `0.9` of the side condition, *and* below the `0.9` that even the minimal
+`G = Θ(n)` supplies. `amplitude_TM_rate'` applies on every branch. (Alternatively use
+`amplitude_TM_rate`, which carries no side condition at all — see the remark at the end of this
+section — making this check unnecessary.)
 
 **Amplitude running time** `⌊C·2^{C(G+2)/√log(G+2)}⌋`. With `G = Θ(εℓ√log ℓ)`:
 ```
@@ -250,8 +302,10 @@ The invoked theorem is Williams' route [Wil13, Lemma 3.2 + Thm 6.1] via JMV `imp
 `imp:hier`, exactly as in `circuit-note/main.tex` §3 — the **classical** row-C argument. The only
 change is the verifier of step (4): where row C builds a Tseitin `3`-CNF `ψ` and asks a `#3`-SAT/SAT
 machine whether `∃j: D(j)=1`, we instead compute the single exact amplitude `Σ_j p_D(j)` and test
-`= 0`. The exact-amplitude machine thus replaces *both* Tseitin and the SAT call. (It is still the
-same Anthropic engine underneath: `amplitude_TM` is built on Anthropic's networks, `(H_A)`.)
+`= 0`. The exact-amplitude machine thus replaces *both* Tseitin and the SAT call. (The engine
+underneath is Anthropic's networks, but invoked through its **exact-amplitude** hypothesis — Lemma 8(i)
+and Theorems A/B of `quantum-note`, i.e. the `(H_A)` of this note — not the `#3`-SAT *decision*
+hypothesis `circuit-note` uses. Row C needs only a yes/no SAT answer; we need the exact amplitude.)
 
 Why the class arithmetic is unchanged:
 - The guessed object is a *quantum witness circuit*, but it is guessed as a **classical string**, of
@@ -307,18 +361,32 @@ k = O(1/δ)   copies suffice.   (matches the sketch)
 `2^{O(kεℓ)} = 2^{O(εn/δ)}`; the side condition holds a fortiori (`G` only grew). For `< 2^{γn}` take
 `ε < γδ/C_amp`, i.e. **`ε = Θ(δ)`** — "for every `δ` there is `ε > 0`". Contradiction as before.
 
-**Why NOT bounded (constant) error — state this prominently.** With constant error `η_0 = 1/3`,
-completeness gives only `p_D(j) ≤ 1/3` (a single `W`-evaluation on the true literal errs with
-probability up to `1/3`; the other two factors are `≤ 1`), so `Q ≤ 2^n·3^{-k}`, while soundness still
-gives `Q ≥ 8^{-k}`. Separating needs `2^n·3^{-k} < 8^{-k}`, i.e. `2^n < (3/8)^k < 1` — impossible for
-any `k ≥ 1`. To force a gap one needs `(8/3)^k > 2^n`, i.e. `k = Θ(n)` copies. But then
-`G = Θ(n·εℓ√log ℓ) = Θ(εℓ²√log ℓ)` and
-`(G+2)/√log(G+2) = Θ(εℓ²)`, so the amplitude step is `2^{Θ(εℓ²)} ≫ 2^{γn}`: **the budget is
-destroyed.** Equivalently, standard majority-vote amplification of `W` from error `1/3` to `2^{-δℓ}`
-multiplies the two-qubit-gate count `s` by `Θ(ℓ)`, the identical `~ℓ` blowup. So the method
-intrinsically caps at error `2^{-δℓ}` (with the `δ` tied to `ε`) and cannot reach bounded error. The
-exact case (error `0`, `k = 1`, threshold `0`) is the strongest and cleanest endpoint, strictly
-separated from the small-error regime.
+**Why this route does NOT reach bounded (constant) error — state honestly.** The threshold verifier
+`Q < 8^{-k}` needs a per-evaluation error below `1/8` to work. Take constant error `η_0 = 1/3` and `k`
+copies of the **un-amplified** `W`. Completeness gives only `p_D(j) ≤ 1/3` per clause (the true
+literal errs w.p. up to `1/3`, the other two factors `≤ 1`), so `Q ≤ 2^u·3^{-k}`; soundness still
+gives `Q ≥ 8^{-k}`. Since `3^{-k} > 8^{-k}`, the completeness **upper** bound `2^u·3^{-k}` exceeds the
+soundness **lower** bound `8^{-k}` for every `k ≥ 1` (and `2^u ≥ 1` only makes it worse): the two
+cases are never separated by this threshold, for any number of raw copies.
+
+The only fix within this method is to **amplify `W` first**. An `m`-fold majority drives the
+per-evaluation error from `1/3` down to below `1/8` (indeed to any `η`) with `m = Θ(log(1/η))` copies,
+after which the `k = O(1/δ)` threshold machinery of this section applies. To push the error all the
+way to `2^{-δℓ}` (where the raw argument above already works, with `m` absorbed into `k`) costs
+`m = Θ(ℓ)`; then the amplified witness has `Θ(ℓ·s)` two-qubit gates, so
+`G = Θ(εℓ²√log ℓ)`, `(G+2)/√log(G+2) = Θ(εℓ²)`, and the amplitude step is `2^{Θ(εℓ²)} ≫ 2^{γn}`:
+**the budget is destroyed.** This is a failure of *this* route — threshold verifier + majority
+amplification — **not a proof that no method reaches bounded error**; drop any "provably cannot".
+
+There is a smooth trade-off rather than a hard cap at `2^{-δℓ}`: targeting error `η_0 = 2^{-ℓ/r}`
+needs `k = Θ(1)` and gate count `Θ(ε ℓ √log ℓ)` for `r = Θ(1)`, and in general yields a lower bound
+of order `Ω(ℓ√log ℓ / r)` two-qubit gates — still **superlinear** while `r = o(√log ℓ)`, degrading to
+the trivial `Ω(ℓ)` only as the error approaches a constant.
+
+Note the exact case (error `0`, `k = 1`, threshold `0`) is logically the **weakest** of the family —
+it is implied by the small-error theorem at `δ = 1`, since a zero-error circuit has error
+`≤ 2^{-ℓ}`. It is highlighted only for having the simplest verifier and a better `ε` (by the factor
+`k`), not for being stronger; "strictly separated" was an overstatement and is withdrawn.
 
 ---------------------------------------------------------------------------------------------------
 
@@ -338,9 +406,16 @@ What exists and how it differs:
   formula — a special-model technique, not the algorithmic method, not for `E^NP`, and resting on
   *Quantum ETH* (an assumption the refutations, if correct, bear against). Different object, different
   method, opposite dependence on ETH.
-- **Follow-up: Chia, Hasegawa, Le Gall, Shen, "Fine-Grained Complexity for Quantum Problems from
-  Size-Preserving Circuit-to-Hamiltonian Constructions," 2026** — local-Hamiltonian / quantum
-  partition-function fine-grained bounds, not quantum circuit-size lower bounds.
+- **Chia, Hasegawa, Le Gall, Shen, "Fine-Grained Complexity for Quantum Problems from
+  Size-Preserving Circuit-to-Hamiltonian Constructions," CCC 2026 (arXiv:2602.14379)** — a separate
+  line (not literally a "follow-up"): local-Hamiltonian / quantum partition-function fine-grained
+  bounds, not quantum circuit-size lower bounds.
+- **Closest "algorithms ⟹ lower bounds" precedent on the quantum side:
+  Arunachalam, Grilo, Gur, Oliveira, Sundaram, "Quantum learning algorithms imply circuit lower
+  bounds," FOCS 2021 (arXiv:2012.01920).** It turns quantum *learning* algorithms into lower bounds,
+  but the bounds it produces are on **classical** circuit classes, and it is a learning-to-hardness
+  connection rather than Williams' nondeterministic-guess algorithmic method; it does not bound the
+  two-qubit-gate count of quantum circuits for an `E^NP` language. Nearest in spirit, different object.
 - **"Improved Circuit Lower Bounds and Quantum-Classical Separations," arXiv:2408.16406** — proves
   `E^NP ⊄ GCC^0` (classical circuits, extends Williams JACM'14) and quantum-*classical separations*
   (`QNC^0` vs `GC^0`, `BQLOGTIME ⊄ GC^0`, a `BQP`-oracle separation). These are class containments /
@@ -357,6 +432,15 @@ What exists and how it differs:
 two-qubit-gate count of Clifford+T circuits for `E^NP`, via the exact-amplitude engine, at rate
 `ℓ√log ℓ`) appears to be new.** It is best positioned as the quantum-circuit companion of row C,
 with the explicit non-claim that it separates BQP/BQE from anything classical.
+
+**Possible extension beyond Clifford+T (UNVERIFIED — flagged by the referee, not proved here).** The
+*small-error* theorem may extend to circuits over an **arbitrary** one- and two-qubit gate set:
+replace each two-qubit gate by `3` CNOTs (up to local unitaries) and approximate each one-qubit
+unitary by a free `H`/`T` word to precision `2^{-2δℓ}` (Solovay–Kitaev, `polylog(1/precision)` gates,
+all one-qubit hence free here). If the accumulated approximation error stays within the `2^{-δℓ}`
+budget — the step to check — then the small-error case becomes the **more robust** endpoint (gate-set
+independent), consistent with §6/F7 that it, not the exact case, is the logically stronger statement.
+This has not been worked out and is not claimed.
 
 ---------------------------------------------------------------------------------------------------
 
@@ -405,3 +489,37 @@ and the amplitude theorems.
   rate exponent `C·G/√log(G+2)`).
 - `research/quantum-circuits.md` (novelty search of the two manuscripts; exact-amplitude corollary),
   `research/circuit-lower-bounds.md` §3 (why the classical route stops at `E^NP`/`n√log n`).
+
+---------------------------------------------------------------------------------------------------
+
+## 10. Referee record (2026-12-05)
+
+One independent adversarial referee pass (fable-high) tried to break the two theorems and could not.
+Verdict **SOUND-WITH-FIXES**; all fixes below are folded into the text above.
+
+- **Core chain survived attack:** one-exact-amplitude reduction, soundness for *arbitrary* guessed
+  `W` (one-sided `a(i)=[p_W(i)=1]`, no collision), the `√log` cancellation, and the Žák contradiction.
+- **Numerical confirmation (exact arithmetic in `Z[ω]/√2^k`, cross-checked vs a float simulator on
+  300 random circuits over all 12 gates):** 67 instances, 16–22 qubits, all identity/soundness/
+  completeness assertions passed — `p_D(j) = ∏_t Pr[literal t false]`, `Σ_j p_D(j) = 2^u·amplitude`,
+  `accept ⟹ a ⊨ φ`, `unsat ⟹ reject`, exact-`W ⟹ accept`, and `tc(E)=2·tc(D)+1` with the one-CS
+  dagger. A `k=2` power-sum check at 23 qubits also passed (`2^u·amplitude = Σ_j p_D(j)^2`).
+- **Fixes applied:** F1 (CS† count: two honest conventions, `9s` machine-checked ceiling vs `6s`),
+  F2 (EPR `Prep`/`Prep†` ⟹ `2u` CNOTs), F3 (side condition verified at the minimal `G ≥ 2u`, not the
+  max; monotonicity in `G`), F4 (hypothesis is the exact-amplitude `(H_A)`, not `circuit-note`'s
+  decision `(H_A)`), F5 (quantifier order `γ→L_0→ε(δ)`; `L_0` is the `circuit-note §3.1` language, not
+  the distinct Lean `CircuitLowerBound.L0`), F6 (bounded-error paragraph rewritten; "provably" dropped;
+  smooth `2^{-ℓ/r}` trade-off stated), F7 (exact case is logically *weakest*, not strongest), F8
+  (no upper bound claimed; qualifiers restored to title/line), F9 (description length defined;
+  `Z[√2]/2^k`; "no unitarity" → "no structure" assumption). Missing citation added
+  (Arunachalam–Grilo–Gur–Oliveira–Sundaram, arXiv:2012.01920).
+- **Minor, acknowledged:** the amplitude TM uses a finite lookup table for small `n` (immaterial to
+  the asymptotics). A possible gate-set-independent extension of the small-error case is noted in §7,
+  UNVERIFIED.
+- **Still open / not done:** full Lean formalisation of the semantic layer (§8; the physics identity
+  `amplitude(E)=p_D` is the one remaining `sorry`, kept out of the repo); a second human/independent
+  check before any public claim.
+
+Caveat on the pass: the referee's own `k=2` stress test was briefly mis-sized (26 qubits) and ran at
+~4.8 GB for ~10 min before being killed — over this session's 4 GB budget; the corrected run used
+~0.4 GB. Noted for process honesty; nothing in the repo was affected.

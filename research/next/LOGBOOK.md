@@ -3658,3 +3658,42 @@ Net: the circuit combinatorics underpinning the ceiling are now formally verifie
 quantum-mechanics identity is written out but not yet formal. This is independent of the
 Target-1 paper-proof referee (still running on its numerical detector check).
 Nothing here claims a BQP/classical separation.
+
+---
+## 2026-12-05 — Quantum row C: referee pass DONE (SOUND-WITH-FIXES), note repaired
+
+Independent adversarial referee (fable-high) on `research/quantum-lb/notes.md`.
+Verdict: **SOUND-WITH-FIXES** — could not break either theorem.
+
+Survived attack: one-exact-amplitude reduction; soundness for arbitrary guessed W; √log
+cancellation; Žák contradiction. Confirmed numerically in exact Z[ω]/√2^k arithmetic
+(cross-checked vs float sim on 300 random 12-gate circuits): 67 instances 16-22 qubits, all
+identity/soundness/completeness assertions pass; k=2 power-sum at 23 qubits passes.
+
+Fixes folded into notes.md (F1-F9):
+  F1 CS† count — two honest conventions: 9s (machine-checked 3G+1 ceiling, CS†=CS·CZ) vs 6s
+     (CS†=S†·X·CS·X, one two-qubit gate). Only rescales ε.
+  F2 EPR needs Prep AND Prep† ⟹ 2u CNOTs (was u). Still O(n).
+  F3 (real gap) side condition log(L+2)≤(G+2)^0.9 was checked at max G; must hold at the
+     ACTUAL G, which can be as small as 2u≈2n. Fixed: G≥2u≥2ℓ/a always, so (G+2)^0.9=Ω(ℓ^0.9)
+     ≥ log(L+2)=O(ℓ^0.8). Monotonicity in G. (Or use amplitude_TM_rate, no side condition.)
+  F4 hypothesis is the EXACT-AMPLITUDE (H_A) (quantum-note Lemma8(i)/ThmA,B), NOT circuit-note's
+     #3-SAT DECISION (H_A) — a decider doesn't give amplitudes.
+  F5 quantifier order γ→L*→E_x→a→L_0→ε(δ) so L_0 ⊥ ε,δ; L_0 is circuit-note §3.1 language,
+     distinct from Lean CircuitLowerBound.L0.
+  F6 bounded-error paragraph had a flipped inequality; rewritten. "provably cannot" dropped
+     (route failure, not impossibility). Smooth trade-off: error 2^{-ℓ/r} ⟹ Ω(ℓ√logℓ/r),
+     superlinear while r=o(√logℓ).
+  F7 exact case is logically WEAKEST (implied by small-error at δ=1); "strongest/strictly
+     separated" withdrawn.
+  F8 no matching upper bound claimed; qualifiers restored to title.
+  F9 description length defined (=|circCode|); Z[√2]/2^k not "dyadic"; "no unitarity"→"no
+     structure" assumption. Added citation Arunachalam-Grilo-Gur-Oliveira-Sundaram 2012.01920.
+
+Noted UNVERIFIED possible extension (referee): small-error case may go gate-set-independent via
+3-CNOT + Solovay-Kitaev H/T approx to 2^{-2δℓ}; would make small-error the robust endpoint.
+Process note: referee's own k=2 test briefly hit 4.8GB/~10min (over 4GB budget) before kill;
+corrected run 0.4GB. Repo unaffected.
+
+Still open: full Lean of the semantic layer (physics identity = the one sorry, out of repo);
+a second independent/human check before any public claim. NOT publicly claimed.
