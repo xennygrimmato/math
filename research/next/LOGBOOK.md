@@ -3711,3 +3711,21 @@ Classical.choice, Quot.sound]; no sorry/admit/axiom/native_decide.
 Not checked: lean/ pins v4.34.1 and the bridge cannot be built here; uses deprecated if_pos/if_neg
 (linter off). With AcceptanceStructural, the acceptance-probability ceiling is now sorry-free except
 the Turing-machine time-bound wrapper (needs the bridge build).
+
+---
+## 2026-12-05 — EPR-sum identity PROVED (sum of 2^u amplitudes = one amplitude)
+
+`lean/EthFollowup/Quantum/EPRSum.lean` (504 lines; mirrored in bridge):
+  theorem epr_sum (E : List (Gate (u + m))) (s t : Basis m) :
+      ∑ j, amplitude E (Fin.append j s) (Fin.append j t)
+        = 2^u * amplitude (eprCircuit E) (eprIn u m s) (eprIn u m t)
+  twoCount (eprCircuit E) = twoCount E + 2u ;  hcount (eprCircuit E) = hcount E + 2u
+eprCircuit E = Prep ++ lift(E) ++ Prep.reverse, Prep = H(A_i);CNOT(A_i→B_i). Layout: A = first u qubits
+of E, B = u fresh qubits at the end. General prepPairs_col works for any disjoint injective pairings.
+Independently recompiled (Lean 4.36, -DautoImplicit=false): no errors; axioms ⊆ [propext,
+Classical.choice, Quot.sound]; joint import with AcceptanceSemantic OK (no name clashes).
+Not checked: lean/ v4.34.1 toolchain; bridge build. Prep† proved = transpose (real entries), enough here.
+
+Quantum row C, Lean status (§8 list): (2) reflection identity ✓ (acceptance_eq_amplitude),
+(3) EPR-sum ✓, gate-count ceilings ✓. Remaining: (1) reversible JMV encoder, product formula for
+3 disjoint copies, (4) soundness lemma, (5) arithmetic module, (6) assembly, TM time-bound wrapper (bridge).
