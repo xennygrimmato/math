@@ -3631,3 +3631,30 @@ quadratic-question agent: construct from the F₄ mechanism, or a shape-restrict
   Distinct from Chia-Chou-Zhang-Zhang ITCS 2022 (MQCSP, Quantum ETH), arXiv:2408.16406 (separations, not
   gate-count LBs), HNS/QSETH (simulation-time LBs, opposite direction). AI writeup only; no human has checked.
 - Lean to-do list in note sec 8; not started. Companion target 2 (fine-grained BQGATE ceiling in Lean) running.
+
+---
+## 2026-12-05 — Quantum row C: Lean structural ceiling machine-checked (sorry-free)
+
+Target 2 (Lean formalization of the fine-grained BQGATE/acceptance ceiling) returned a
+split result, and I independently re-verified the part it claims proved.
+
+**Machine-checked, sorry-free, axioms = [propext, Classical.choice, Quot.sound]**
+(recompiled from scratch against pinned Lean 4.36 + the ported Mathlib, then `#print axioms`):
+`EthFollowup.Quantum` in `lean/EthFollowup/Quantum/AcceptanceStructural.lean`
+  - `twoCount_accCircuit_le : twoCount (accCircuit C f) ≤ 3 * twoCount C + 1`
+      the detector C' = liftC C ++ [CNOT_{f→r}] ++ dagC C has ≤ 3G+1 two-qubit gates.
+      `+1` worst case handled: CS† = CS·CZ is the only gate daggering to two.
+  - `hcount_accCircuit : hcount (accCircuit C f) = 2 * hcount C`  (√2-exponent doubles)
+  - `circuitOp_append`, `twoCount_dagC_le`, `twoCount_liftC`, `hcount_liftC`, `pacc_nonneg`, recursions.
+  Axiom audit file: `AcceptanceAxioms.lean`. Also mirrored in the bridge dir (glob-registered).
+
+**The one honest gap (NOT in the repo; a single explicit sorry in a scratch blueprint only):**
+`acceptance_eq_amplitude : amplitude (accCircuit C f) |x,0⟩ |x,1⟩ = p_acc(x)` — the matrix/Fin
+bookkeeping collapsing the double sum to Σ_{y f=1}|⟨y|C|x⟩|² (lemmas L1 lift_op, L2 dag_op,
+L3 cnot_readout; ~300-500 lines). TM time bound (items 2-3) stated faithfully but needs the
+bridge build (Anthropic dev + 2nd Mathlib = infeasible on disk here).
+
+Net: the circuit combinatorics underpinning the ceiling are now formally verified; the
+quantum-mechanics identity is written out but not yet formal. This is independent of the
+Target-1 paper-proof referee (still running on its numerical detector check).
+Nothing here claims a BQP/classical separation.
