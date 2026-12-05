@@ -3782,3 +3782,17 @@ Classical.choice, Quot.sound]; no sorry/admit/axiom/native_decide.
   dc_completeness_amplitude : exact satisfying witness ⟹ amplitude = 0
 Only remaining hypothesis: dc_EncSpec (|j,0,0,0^3⟩ ↦ |j, gar j, var j 0..2 (padded), sgn j 0..2⟩).
 Encoder agent's ReversibleEncoder.lean targets det_EncSpec; redirected to dc_EncSpec (with signs).
+
+---
+## 2026-12-05 — Generic reversible encoder compiler PROVED (ReversibleEncoder.lean, snapshot)
+
+`lean/EthFollowup/Quantum/ReversibleEncoder.lean` (703 lines; mirrored). Independently recompiled with
+the full stack: exit 0; 17 audited results on standard axioms (subsets); no sorry/admit/axiom/native_decide.
+  rev_BCirc : straight-line classical circuits (AND, XOR, NOT, const, copy), rev_eval all wire values
+  rev_toffoli_op : second, independent exact Toffoli (7 T, 6 CNOT, 2 H)
+  rev_compile_spec : |x,0,0⟩ ↦ |x, all wire values, outputs⟩ exactly (Bennett-style, garbage kept)
+  rev_compile_twoCount ≤ 6s + o ;  rev_compile_hcount ≤ 2s
+  rev_det_EncSpec : any classical circuit computing j ↦ var j t discharges det_EncSpec (same layout)
+Gap: this snapshot targets det_EncSpec (no sign bits); the detector headline needs dc_EncSpec (with
+the 3 sign bits) — revision in progress. Still assumed: the concrete classical circuit for the JMV
+clause map (hypothesis hpos).
