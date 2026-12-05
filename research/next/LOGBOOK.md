@@ -3611,3 +3611,23 @@ quadratic-question agent: construct from the F₄ mechanism, or a shape-restrict
   (gives P != P^#P).
 - Certified-cost transfer (barrier analogue): conditional on Theorem W, the crossing/price route to amplitudes
   certifies no better than 2^{Omega(G/sqrt log G)} — a barrier for a proof method only; remark-level.
+
+## 5 Dec 2026 — H57 (quantum row C) verified on paper [R, unrefereed]
+
+- Candidate theorem CORRECT per a second agent's full writeup `research/quantum-lb/notes.md`. Statement: for the
+  row-C classical language L_0 in E^NP, no Clifford+T circuit with <= eps*l*sqrt(log l) two-qubit gates (ancilla/
+  description budget 2^{l^0.8}) computes L_0 at length l, exactly (zero error), for infinitely many l; small-error
+  version with error <= 2^{-delta l}, eps = Theta(delta).
+- Heart: guess a quantum witness W; detector D = encoder + three DISJOINT copies of W + AND; p_D(j) =
+  <j,0,1|D^dag CNOT D|j,0,0> is ONE exact amplitude = product of three literal-false probabilities; sum over 2^u
+  clauses is one amplitude via u EPR pairs; accept iff sum = 0 (exact in Z[omega]). Soundness holds for ARBITRARY
+  guessed W. Time budget works because the sqrt(log l) in the gate count cancels the /sqrt(log G) of
+  amplitude_TM_rate' -> 2^{O(eps n)}; side condition needs ancilla exponent 0.8 < 0.9. Machine is classical
+  nondeterministic; algorithmic method (Williams + JMV + Zak) goes through verbatim.
+- HONEST non-claims: a lower bound AGAINST quantum circuits for a CLASSICAL E^NP language, NOT a BQP/classical
+  separation; NOT bounded-error (1/3 unreachable: forcing a gap needs k=Theta(n), blows gate count to l^2); i.o.;
+  existential eps; conditional on the (under-review) #3-SAT refutations; does not reach NEXP/NQP (JMV open problem).
+- Novelty: appears NEW; no algorithmic-method gate-count lower bound against general quantum circuits found.
+  Distinct from Chia-Chou-Zhang-Zhang ITCS 2022 (MQCSP, Quantum ETH), arXiv:2408.16406 (separations, not
+  gate-count LBs), HNS/QSETH (simulation-time LBs, opposite direction). AI writeup only; no human has checked.
+- Lean to-do list in note sec 8; not started. Companion target 2 (fine-grained BQGATE ceiling in Lean) running.
