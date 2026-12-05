@@ -3697,3 +3697,17 @@ corrected run 0.4GB. Repo unaffected.
 
 Still open: full Lean of the semantic layer (physics identity = the one sorry, out of repo);
 a second independent/human check before any public claim. NOT publicly claimed.
+
+---
+## 2026-12-05 — acceptance_eq_amplitude PROVED (the ceiling's physics sorry is gone)
+
+`lean/EthFollowup/Quantum/AcceptanceSemantic.lean` (308 lines; mirrored in bridge):
+  theorem acceptance_eq_amplitude (C : List (Gate n)) (f : Fin n) (x : Basis n) :
+      amplitude (accCircuit C f) (ext0 x) (ext1 x) = (pacc C f x : ℂ)
+i.e. ⟨x,1| C†·CNOT_{f→r}·C |x,0⟩ = Σ_{y: y f=1} |⟨y|C|x⟩|², exactly, for every Clifford+T circuit C.
+Lemmas: circuitOp_liftC (L1), circuitOp_dagC (L2; CS† = CS·CZ via diagonal form), cnot_readout (L3).
+Independently recompiled by me (Lean 4.36, ports Mathlib): no errors; #print axioms = [propext,
+Classical.choice, Quot.sound]; no sorry/admit/axiom/native_decide.
+Not checked: lean/ pins v4.34.1 and the bridge cannot be built here; uses deprecated if_pos/if_neg
+(linter off). With AcceptanceStructural, the acceptance-probability ceiling is now sorry-free except
+the Turing-machine time-bound wrapper (needs the bridge build).
