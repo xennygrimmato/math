@@ -1,0 +1,818 @@
+\documentclass[10pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=OliveGreen,urlcolor=MidnightBlue]{hyperref}
+\usepackage[capitalize,nameinlink]{cleveref}
+
+\setlist{leftmargin=*,itemsep=2pt,topsep=4pt}
+\emergencystretch=2.5em
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{importedtheorem}[theorem]{Imported Theorem}
+\newtheorem*{hypA}{Hypothesis $(\mathrm{H}_{\mathrm{A}})$}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{importedtheorem}{Imported Theorem}{Imported Theorems}
+\numberwithin{equation}{section}
+
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ENP}{\mathrm{E}^{\mathrm{NP}}}
+\newcommand{\NTIME}{\mathrm{NTIME}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\A}{\textup{[A]}}
+\newcommand{\Oa}{\textup{[O]}}
+\newcommand{\Tq}{\textup{[Q]}}
+\newcommand{\Tc}{\textup{[C]}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle#1|}
+\newcommand{\amp}[3]{\langle #1|#2|#3\rangle}
+\newcommand{\tc}{\operatorname{tc}}
+\newcommand{\hc}{\operatorname{hc}}
+\newcommand{\commit}{7efc7b208ddbd9a562e8405590d0c05c01e01dea}
+\newcommand{\nr}{\dag}% cited from the standard literature, not re-read for this note
+% Lean names: typewriter, with line breaks allowed after '.' and '_'.
+\DeclareUrlCommand\lean{\urlstyle{tt}\def\UrlBreaks{\do\.\do\_}\def\UrlBigBreaks{}}
+% Repository paths: typewriter, with line breaks allowed after '/' and '-'.
+\DeclareUrlCommand\repo{\urlstyle{tt}\def\UrlBreaks{\do\/\do\-\do\_}\def\UrlBigBreaks{}}
+
+\begin{document}
+
+\title[A two-qubit-gate lower bound for Clifford+T circuits after the ETH refutations]{Clifford+T circuits for a language in $\mathrm{E}^{\mathrm{NP}}$ need\\ $\varepsilon\,\ell\sqrt{\log\ell}$ two-qubit gates infinitely often,\\ at zero or exponentially small error,\\ assuming the new $\#$SAT algorithms}
+
+\author{Vaibhav Tulsyan}
+
+\date{7 December 2026}
+
+\subjclass[2020]{68Q17, 68Q12, 81P68, 68Q15, 03B35}
+\keywords{Quantum circuit lower bounds, Clifford+T, two-qubit gates, algorithmic method, $\mathrm{E}^{\mathrm{NP}}$, Exponential Time Hypothesis, exact amplitudes, strong simulation, Lean~4, formal verification}
+
+\begin{abstract}
+Williams' algorithmic method turns a satisfiability algorithm into a circuit lower bound. In October
+2026 OpenAI and Anthropic claimed deterministic subexponential $\#$SAT algorithms, refuting the
+Exponential Time Hypothesis; the claims are under review. Our earlier note (hexagon:2611.00090) used
+Anthropic's engine to compute the amplitudes of a Clifford+T circuit with $G$ two-qubit gates exactly in
+time $2^{O(G/\sqrt{\log G})}$. Here we run the algorithmic method with a \emph{guessed quantum witness
+circuit} and a verifier that reads \emph{one} exact amplitude. Conditional on the claimed refutations we
+prove, on paper: there are $\varepsilon>0$ and a classical language $L_0\in\ENP$ such that, for
+infinitely many $\ell$, no Clifford+T circuit with at most $\varepsilon\ell\sqrt{\log\ell}$ two-qubit
+gates and description length at most $2^{\ell^{0.8}}$ computes $L_0$ on $\{0,1\}^\ell$ with zero error;
+and for every $\delta>0$ the same holds, with $\varepsilon$ depending on $\delta$, for error at most
+$2^{-\delta\ell}$. This is a lower bound against quantum circuits for a classical language, not a
+separation of $\mathrm{BQP}$ from any classical class; it does not reach bounded error, $\varepsilon$
+has no numerical value, and the bound holds only infinitely often. The circuit layer is machine-checked
+in Lean~4 with the axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}: the
+acceptance probability as one amplitude, the EPR-pair sum, soundness of a three-copy detector for an
+arbitrary guessed circuit, a reversible encoder, an explicit two-qubit gate count and the time-budget
+arithmetic; its one remaining hypothesis is the imported local reduction of Jahanjou, Miles and Viola.
+The Turing-machine wrapper and the final assembly are on paper. As a companion we record a simulation
+ceiling: acceptance of such a circuit is decided exactly in $2^{O(G/\sqrt{\log G})}$ steps under the
+input-length condition of the amplitude theorem.
+\end{abstract}
+
+\maketitle
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+% =====================================================================
+
+Williams' algorithmic method~\cite{Wil13} converts an algorithm for satisfiability that beats exhaustive
+search into a circuit lower bound. In October 2026 OpenAI~\cite{OpenAI26} and Anthropic~\cite{Anthropic26}
+(below \Oa{} and \A) each claimed a deterministic algorithm that counts the satisfying assignments of a
+$k$-CNF in subexponential time, and hence a refutation of the Exponential Time Hypothesis (ETH). Both come
+with Lean~4 developments. These are \emph{claimed} results, still under review, and everything below is
+conditional on them. Logarithms are to base~$2$.
+
+For classical circuits the consequence is known: some $L\in\ENP$ has no circuit with
+$\varepsilon n\sqrt{\log n}$ fan-in-two gates for infinitely many $n$, stated by \Oa{} as its
+Corollary~1.4 and machine-checked in our note~\cite{TulC26} (below \Tc) on Anthropic's engine. In our
+published note~\cite{TulQ26} (hexagon:2611.00090, below \Tq) we showed, assuming three internal results
+of \A, that one deterministic Turing machine computes the amplitude $\amp{y}{C}{x}$ of a Clifford+T
+circuit $C$ with $G$ two-qubit gates exactly, in time $2^{O(G/\sqrt{\log G})}$, and we machine-checked
+this as the Lean theorem \lean{amplitude_TM_rate'}. That note is an \emph{upper} bound on classical
+simulation; it contains no circuit lower bound.
+
+\subsection{The question and the principle}
+We ask whether the amplitude machine of \Tq{} can play the role of the satisfiability algorithm in
+Williams' argument, with \emph{quantum} witness circuits in place of classical ones. The naive route
+fails twice. First, a quantum witness circuit $W$ does not define an assignment: it outputs $1$ with some
+probability $p_W(i)$. Second, the argument must check $2^u\approx2^n$ clauses, and iterating the
+amplitude machine over them costs $2^{(1+O(\varepsilon))n}$, which is too much. We rely on two facts
+instead. \emph{The probability that a fixed clause is violated by three independent runs of $W$ is a
+single exact amplitude} (of the reflection circuit $D^\dagger\cdot\mathrm{CNOT}\cdot D$), and
+\emph{the sum of these probabilities over all clauses is again a single amplitude}, after $u$ EPR pairs
+are prepared and unprepared. One call to the amplitude machine then decides whether the sum is $0$, and
+an exact zero forces a satisfying assignment, for \emph{every} guessed $W$. The $\sqrt{\log\ell}$ in the
+gate budget is cancelled by the $\sqrt{\log G}$ in the rate of \Tq, exactly as in \Tc.
+
+\subsection{Model}
+A \emph{Clifford+T circuit} is a sequence of gates from
+\[
+  \cG=\{H,T,T^\dagger,S,S^\dagger,X,Z\}\cup\{\mathrm{CNOT},\mathrm{CZ},\mathrm{CS},\mathrm{SWAP},\mathrm{CH}\},
+\]
+the gate set of \Tq, acting on $m$ qubits in arbitrary connectivity. We write $\tc(K)$ for the number of
+two-qubit gates of $K$ and $\hc(K)$ for the number of $H$ and $\mathrm{CH}$ gates. One-qubit gates and
+ancillas are free, up to the description bound below. The \emph{description length} $|K|$ is the length
+of the one-hot encoding of $K$ used by the amplitude machine of \Tq{} (Lean: \lean{circCode}), which is
+$\Theta(m\cdot N)$ for a circuit with $m$ qubits and $N$ gates.
+
+\begin{definition}\label{def:computes}
+Let $K$ act on $m\ge\ell$ qubits with a designated output qubit $o$, and put
+$p_K(z)=\sum_{y:\,y_o=1}|\amp{y}{K}{z,0^{m-\ell}}|^2$ for $z\in\{0,1\}^\ell$. Then $K$
+\emph{computes $L\cap\{0,1\}^\ell$ with error $\eta$} if $|p_K(z)-[z\in L]|\le\eta$ for every
+$z\in\{0,1\}^\ell$. Error $\eta=0$ means $p_K(z)=[z\in L]$ exactly.
+\end{definition}
+
+\noindent The amplitude machine is used through the hypothesis of \Tq, which names exactly what is
+imported from \A.
+
+\begin{hypA}
+The following statements of \A{} hold as stated there: Lemma~8, case~(i); Theorem~A(a),(b); and
+Theorem~B (see \Tq, \S2).
+\end{hypA}
+
+\noindent Under $(\mathrm{H}_{\mathrm{A}})$, \Tq{} gives one deterministic Turing machine and a constant
+$C$ that output integers $a_0,\dots,a_3$ with
+$\amp{y}{K}{x}=(a_0+a_1\omega+a_2\omega^2+a_3\omega^3)/\sqrt2^{\,\hc(K)}$, $\omega=e^{i\pi/4}$, within
+$\lfloor C\cdot2^{C(G+2)/\sqrt{\log(G+2)}}\rfloor$ steps for $G=\tc(K)$, provided the input length $L$
+satisfies $\log(L+2)\le(G+2)^{0.9}$. In Lean this is \lean{amplitude_TM_rate'}, proved on top of \A's
+development, so in Lean $(\mathrm{H}_{\mathrm{A}})$ is not a hypothesis (\Tq, \S1.5). It is
+\emph{not} the hypothesis of \Tc, which is a $3$-SAT \emph{decision} machine: a decision procedure does
+not give the exact amplitudes that the verifier below reads off.
+
+\subsection{What we prove}
+
+\begin{theorem}[Exact case; on paper, circuit layer machine-checked]\label{thm:exact}
+Assume $(\mathrm{H}_{\mathrm{A}})$. There are $\varepsilon>0$ and a language $L_0\in\ENP$ such that for
+every $N$ there is an $\ell\ge N$ for which no Clifford+T circuit $K$ with
+$\tc(K)\le\varepsilon\,\ell\sqrt{\log\ell}$ and $|K|\le2^{\ell^{0.8}}$ computes $L_0\cap\{0,1\}^\ell$
+with zero error.
+\end{theorem}
+
+\begin{theorem}[Small-error case; on paper]\label{thm:small}
+Assume $(\mathrm{H}_{\mathrm{A}})$, and let $L_0$ be the language of \cref{thm:exact}. For every
+$\delta\in(0,1]$ there is $\varepsilon=\varepsilon(\delta)>0$ such that for every $N$ there is an
+$\ell\ge N$ for which no Clifford+T circuit $K$ with $\tc(K)\le\varepsilon\,\ell\sqrt{\log\ell}$ and
+$|K|\le2^{\ell^{0.8}}$ computes $L_0\cap\{0,1\}^\ell$ with error at most $2^{-\delta\ell}$.
+\end{theorem}
+
+\noindent The language $L_0$ is fixed before $\delta$ and $\varepsilon$ (\cref{sec:proof}). A zero-error
+circuit has error $0\le2^{-\ell}$, so \cref{thm:exact} is the case $\delta=1$ of \cref{thm:small}: the
+exact case is the logically \emph{weaker} statement. We treat it first because its verifier is the
+simplest (one amplitude compared with~$0$) and because its circuit layer is the one we machine-check.
+
+\begin{theorem}[Simulation ceiling; integer test and gate budget machine-checked, machine statement on paper]\label{thm:ceiling}
+Assume $(\mathrm{H}_{\mathrm{A}})$. There are a deterministic Turing machine and a constant $K_0$ such
+that, for every Clifford+T circuit $C$ on $n$ qubits with $G=\tc(C)$, every qubit $f$ and every
+$x\in\{0,1\}^n$, if the acceptance circuit $C'$ of \cref{lem:acc} satisfies
+$\log(|C'|+2)\le(\tc(C')+2)^{0.9}$, the machine, given the encoding of $C'$, $\ket{x,0}$ and
+$\ket{x,1}$, outputs integers $a_0,\dots,a_3$ within
+$\lfloor K_0\cdot2^{K_0(G+2)/\sqrt{\log(G+2)}}\rfloor$ steps, and
+\[
+  p_{\mathrm{acc}}(x)=\frac{\operatorname{Re}\sum_j a_j\omega^j}{2^{\hc(C)}},\qquad
+  p_{\mathrm{acc}}(x)=0\iff a=0,\qquad p_{\mathrm{acc}}(x)=1\iff a=(2^{\hc(C)},0,0,0),
+\]
+where $p_{\mathrm{acc}}(x)=\sum_{y:\,y_f=1}|\amp{y}{C}{x}|^2$.
+\end{theorem}
+
+\begin{corollary}[$\delta$-form; a sanity check, not a new class statement]\label{cor:delta}
+For every $\delta>0$ the bound of \cref{thm:ceiling} is at most $D_\delta\cdot2^{\delta G}$ for a
+constant $D_\delta$. Hence, under the condition of \cref{thm:ceiling}, exact acceptance of Clifford+T
+circuits with $\poly(n)$ two-qubit gates is decided in time $2^{\poly(n)}$.
+\end{corollary}
+
+\noindent \Cref{cor:delta} is a conditional re-derivation of something known unconditionally: bounded-error
+quantum polynomial time is in $\mathrm{PP}\subseteq\mathrm{PSPACE}\subseteq\mathrm{EXP}$~\cite{ADH97,BV97}\nr,
+and exact path sums decide exact acceptance in polynomial space. We include it only because the inequality
+behind it is part of the Lean development.
+
+\begin{remark}[What the statements do not say]\label{rem:not}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \emph{Not a separation.} $L_0$ is a \emph{classical} language in $\ENP$; it is the language whose
+classical circuits are lower-bounded in \Tc. \Cref{thm:exact,thm:small} bound the two-qubit-gate count of
+Clifford+T circuits that compute it. They give no upper bound, and they do not separate $\mathrm{BQP}$,
+$\mathrm{BQE}$ or any quantum class from any classical class.
+\item \emph{Not bounded error.} The error is $0$ or $2^{-\delta\ell}$. Constant error is out of reach of
+this verifier (\cref{sec:small}); that is a failure of this route, not a proven impossibility.
+\item \emph{Infinitely often, existential $\varepsilon$.} The conclusion is ``$\forall N\,\exists\ell\ge N$''.
+$\varepsilon$ depends on the existential constant $C$ of the amplitude machine and on the constant $a$
+of the local reduction; no numerical value is claimed, and nothing is said at any concrete length.
+\item \emph{Description-bounded.} Circuits with description length above $2^{\ell^{0.8}}$ (that is, with
+more than $2^{\Omega(\ell^{0.8})}$ qubits or gates) are not ruled out. With $O(\varepsilon\ell\sqrt{\log\ell})$
+two-qubit gates only that many qubits can be entangled, but we do not use this.
+\item \emph{One gate set.} The statements are for the fixed gate set $\cG$. An extension to arbitrary
+gates for the small-error case by approximation is plausible but not worked out, and not claimed.
+\item \emph{The ceiling is an upper bound}, conditional through the amplitude machine, and its
+input-length condition is a real restriction (\cref{sec:ceiling}).
+\end{enumerate}
+\end{remark}
+
+\subsection{What is new relative to hexagon:2611.00090}\label{sec:new}
+\Tq{} proved the amplitude machine (machine-checked), and on paper exact marginals, exact sampling,
+depth bounds, a polynomial-space route and a converse reduction from $\#3$-SAT. It contains no lower bound
+on circuits of any kind. New here are:
+\begin{enumerate}[label=(\roman*)]
+\item \Cref{thm:exact,thm:small}, a lower bound against quantum circuits obtained by using the machine of
+\Tq{} as the verifier in Williams' argument (\cref{sec:circuit,sec:proof,sec:small});
+\item a Lean development of the circuit layer of that argument, which is not in \Tq: the reflection
+identity, the EPR sum, the three-copy detector and its soundness, an exact Toffoli, a verified compiler
+from classical straight-line circuits to reversible Clifford+T circuits, a compiler for the decision
+trees of the local reduction, an explicit gate count, and the time-budget arithmetic
+(\cref{sec:lean});
+\item \Cref{thm:ceiling}. Mathematically it is close to \Tq's Corollary~1.3 (marginals, on paper there,
+by a doubled network); what is new is the route through the acceptance circuit, whose identity and gate
+count are machine-checked here, and the statement in terms of two-qubit gates with the explicit $3G+1$
+overhead. We do not regard it as a substantial result.
+\end{enumerate}
+
+\subsection{Status of each claim}\label{sec:status}
+\Cref{tab:status} separates what is machine-checked, what is machine-checked modulo an imported
+hypothesis, and what is on paper. Every Lean theorem named there is \lean{sorry}-free and its
+\texttt{\#print axioms} output is contained in $\{$\lean{propext}, \lean{Classical.choice},
+\lean{Quot.sound}$\}$; the sources are in \repo{lean/EthFollowup/Quantum/} of our
+repository~\cite{TulsyanRepo26} at commit \texttt{7efc7b2}, mirrored byte for byte in
+\repo{lean-bridge-anthropic/bridge/EthFollowup/Quantum/}, with namespace
+\lean{EthFollowup.Quantum}. Build provenance is in \cref{sec:lean}. Every row, including the
+machine-checked ones, enters the theorems only together with the claimed refutations: the circuit layer
+is unconditional mathematics, but \cref{thm:exact,thm:small,thm:ceiling} need the amplitude machine.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Status of each ingredient. MC: machine-checked (standard axioms only). MC$^{\ast}$:
+machine-checked modulo the named imported hypothesis. Paper: proved on paper only.}\label{tab:status}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}p{8.6cm}@{}}
+\toprule
+Claim & Status & Lean theorem(s) or source\\
+\midrule
+Acceptance probability is one amplitude, $\amp{x,1}{C^\dagger\mathrm{CNOT}_{f\to r}C}{x,0}=p_{\mathrm{acc}}(x)$ (\cref{lem:acc}) & MC & \lean{acceptance_eq_amplitude}\\
+$\tc(C')\le3\tc(C)+1$, $\hc(C')=2\hc(C)$ & MC & \lean{twoCount_accCircuit_le}, \lean{hcount_accCircuit}\\
+EPR sum: $\sum_j\amp{j,t}{E}{j,s}=2^u\cdot$ one amplitude; $+2u$ two-qubit gates (\cref{lem:epr}) & MC & \lean{epr_sum}, \lean{twoCount_eprCircuit}\\
+Disjoint copies factorise; $p_D(j)$ is a product and a detector's acceptance probability & MC & \lean{det_prob_par3}, \lean{det_pD_eq_prob}, \lean{dc_detector_pacc}\\
+Detector soundness for an \emph{arbitrary} $W$; completeness for an exact $W$ (\cref{lem:det}) & MC & \lean{det_soundness}, \lean{det_pD_pos_of_violated}, \lean{det_completeness'}\\
+Exact Toffoli over $\{H,T,T^\dagger,\mathrm{CNOT}\}$; the AND step & MC & \lean{dc_toffoli_perm}, \lean{rev_toffoli_op}, \lean{dc_R_perm}\\
+$\sum_jp_D(j)=2^u\cdot$ one amplitude; zero forces satisfiability (given an encoder) & MC & \lean{dc_sum_pD_eq_amplitude}, \lean{dc_soundness_amplitude}, \lean{dc_completeness_amplitude}\\
+Classical straight-line circuits compile to reversible Clifford+T circuits & MC & \lean{rev_compile_spec}, \lean{rev_compile_twoCount}, \lean{rev_dc_EncSpec}\\
+Decision-tree family of the local reduction compiled; the sum identity and soundness from it; $\tc\le9\tc(W)+18\,o\,2^{d+2}+9(v+w)+2u+55$ (\cref{prop:layer}) & MC$^{\ast}$ (\lean{JMVData}) & \lean{rowC_fromJMV}, \lean{rowC_fromJMV_soundness}, \lean{rowC_fromJMV_twoCount}; \lean{JMVData} is the output of the imported reduction, \cref{imp:jmv}\\
+Time budget: $\sqrt{\log}$ cancellation, side condition at the minimal gate count, total bound, small-error copy count & MC & \lean{rate_exponent_le}, \lean{exists_rate_eps}, \lean{side_condition}, \lean{total_bound_le}, \lean{small_error_copies}\\
+Exact amplitude machine (\Tq) & MC & \lean{amplitude_TM_rate'} (published in \Tq; rests on \A's development)\\
+Ceiling: exact integer acceptance test and gate budget (\cref{thm:ceiling}) & MC$^{\ast}$ (\lean{sc_AmpSpec}) & \lean{sc_ceiling_core}, \lean{sc_pacc_zero_iff}, \lean{sc_pacc_one_iff}, \lean{sc_gate_budget_le}; \lean{sc_AmpSpec} is the first conjunct of \lean{amplitude_TM_rate'}\\
+$\delta$-form inequality (\cref{cor:delta}) & MC & \lean{sc_delta_exponent}, \lean{sc_delta_step_bound}\\
+Ceiling as a statement about a Turing machine & Paper & one-line corollary of \lean{amplitude_TM_rate'}, recorded in the doc-comment of \lean{sc_ceiling_core}; not compiled\\
+Gate count without the $9w$ term (\cref{rem:w}) & Paper & the per-output fact is in \lean{rev_compile_twoCount}'s proof; the aggregate is not stated in Lean\\
+\Cref{thm:exact}: $L_0\in\ENP$, the nondeterministic verifier, its running time on a Turing machine, \v{Z}\'ak's contradiction & Paper & \cref{sec:proof}; conditional on $(\mathrm{H}_{\mathrm{A}})$, \cref{imp:hier,imp:jmv}\\
+\Cref{thm:small}: the $k$-copy detector and the threshold test & Paper & \cref{sec:small}; only the arithmetic \lean{small_error_copies} is MC\\
+Why this route stops before bounded error; the $2^{-\ell/r}$ trade-off & Paper & \cref{sec:small}; a discussion, not a theorem\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Assumed.} On paper: $(\mathrm{H}_{\mathrm{A}})$, \v{Z}\'ak's hierarchy theorem and the local
+reduction of Jahanjou, Miles and Viola (\cref{sec:imported}). In Lean: the three axioms, the soundness of
+\A's development (for \lean{amplitude_TM_rate'}), and the hypotheses \lean{JMVData} and \lean{sc_AmpSpec}
+where the table says so. \emph{Checked numerically}: one adversarial review pass of the paper proof checked
+the identities $p_D(j)=\prod_t\Pr[\text{literal }t\text{ false}]$ and $\sum_jp_D(j)=2^u\cdot$amplitude,
+soundness and completeness, in exact arithmetic in $\Z[\omega]/\sqrt2^{\,k}$ on $67$ random instances with
+$16$ to $22$ qubits, and the $k=2$ power sum on one instance with $23$ qubits; those scripts are not in the
+repository and are not part of any proof.
+
+\subsection*{Outline}
+\Cref{sec:imported} states the imported results, \cref{sec:circuit} the circuit layer, \cref{sec:proof}
+the proof of \cref{thm:exact}, \cref{sec:small} the small-error case and its limits, \cref{sec:ceiling}
+the ceiling, \cref{sec:lean} the Lean development, \cref{sec:related} related work and the novelty check,
+and \cref{sec:limitations} the limitations.
+
+% =====================================================================
+\section{Imported results}\label{sec:imported}
+% =====================================================================
+
+In this section we state the two classical results that the proof on paper takes from the literature,
+exactly as in \Tc, and fix the constant $a$.
+
+\begin{importedtheorem}[Nondeterministic time hierarchy, \v{Z}\'ak~\cite{Zak83}]\label{imp:hier}
+For every $\gamma<1$ there is a language $L^\star\in\NTIME[2^n]\setminus\NTIME[2^{\gamma n}]$.
+\end{importedtheorem}
+
+\begin{importedtheorem}[Local reductions, {\cite[Theorem~1 and the remark after it]{JMV15}}]\label{imp:jmv}
+Let $L\in\NTIME[2^n]$. There are constants $d,a_1$ and a polynomial-time map sending $x\in\{0,1\}^n$ to a
+map $E_x\colon\{0,1\}^u\to\{0,1\}^{3v+3}$, with $u=n+O(\log n)$ and $v\le a_1n$, such that $E_x(j)$ lists
+the three variables (each in $\{0,1\}^v$) and three signs of the $j$-th clause of a $3$-CNF $\varphi_x$
+with $2^u$ clauses on the variable set $\{0,1\}^v$; $x\in L$ if and only if $\varphi_x$ is satisfiable;
+and every output bit of $E_x$ is a decision tree of depth at most $d$ in the bits of $j$.
+\end{importedtheorem}
+
+\noindent As in \Tc, we pad so that $v=v(n)$ depends only on $n$ and $n\mapsto\ell(n):=n+v(n)$ is
+strictly increasing, and put $a:=\max\{2,1+a_1\}$, so $\ell(n)\le an$. In Lean, \cref{imp:jmv} enters
+only through the structure \lean{JMVData}~$(u,v,o,d)$: $o$ decision trees of depth at most $d$ over the $u$
+index bits, with maps saying which tree computes bit $i$ of variable $t$ and which computes sign $t$
+(here $o=3v+3$). The deep content of \cref{imp:jmv}, that such a family exists and is computable in
+polynomial time, is not reproved.
+
+% =====================================================================
+\section{The circuit layer}\label{sec:circuit}
+% =====================================================================
+
+In this section we state the four facts that turn ``some clause is violated by the guessed circuit''
+into one exact amplitude. All of them are machine-checked; we give the short paper proofs.
+
+\begin{lemma}[Acceptance is one amplitude]\label{lem:acc}
+Let $C$ act on $n$ qubits, $f$ a qubit, $x\in\{0,1\}^n$. Add a readout qubit $r$ and let $C'$ apply $C$,
+then $\mathrm{CNOT}_{f\to r}$, then $C^\dagger$, where $\mathrm{CS}^\dagger$ is written as
+$\mathrm{CS}\cdot\mathrm{CZ}$. Then $\amp{x,1}{C'}{x,0}=p_{\mathrm{acc}}(x)$, $\tc(C')\le3\tc(C)+1$ and
+$\hc(C')=2\hc(C)$. \textup{(\lean{acceptance_eq_amplitude}, \lean{twoCount_accCircuit_le},
+\lean{hcount_accCircuit}.)}
+\end{lemma}
+
+\begin{proof}
+Write $C\ket{x}=\sum_yc_y\ket y$. The CNOT gives $\sum_yc_y\ket{y}\ket{y_f}$, and
+$\bra{x,1}(C^\dagger\otimes I)\sum_yc_y\ket{y,y_f}=\sum_{y:y_f=1}c_y\,\overline{c_y}$. Every gate of
+$\cG$ other than $\mathrm{CS}$ has a dagger that is a single gate of $\cG$ with the same two-qubit and
+Hadamard counts; $\mathrm{CS}^\dagger=\mathrm{CS}\cdot\mathrm{CZ}$ costs two.
+\end{proof}
+
+\begin{lemma}[EPR sum]\label{lem:epr}
+Let $E$ act on $u+m$ qubits, the first $u$ forming register $A$, and add a fresh register $B$ of $u$
+qubits. Let $P$ apply, for each $i$, $H$ on $A_i$ and then $\mathrm{CNOT}_{A_i\to B_i}$, and let
+$E^{\mathrm{epr}}=P^\dagger(E\otimes I_B)P$. Then for all $s,t\in\{0,1\}^m$
+\[
+  \sum_{j\in\{0,1\}^u}\amp{j,t}{E}{j,s}=2^u\,\amp{0^u,t,0^u}{E^{\mathrm{epr}}}{0^u,s,0^u},
+\]
+$\tc(E^{\mathrm{epr}})=\tc(E)+2u$ and $\hc(E^{\mathrm{epr}})=\hc(E)+2u$. \textup{(\lean{epr_sum},
+\lean{twoCount_eprCircuit}, \lean{hcount_eprCircuit}.)}
+\end{lemma}
+
+\begin{proof}
+$P\ket{0^u,s,0^u}=2^{-u/2}\sum_j\ket{j,s,j}$, and $\amp{j',t,b'}{E\otimes I}{j,s,b}=\amp{j',t}{E}{j,s}[b'=b]$.
+Because the amplitude is basis-to-basis on all qubits, both $P$ and $P^\dagger$ must be in the circuit, so
+the count is $2u$, not $u$.
+\end{proof}
+
+\noindent Now fix an abstract $3$-CNF with clauses indexed by $j\in\{0,1\}^u$, variables in
+$\{0,1\}^v$, and literal $t$ of clause $j$ given by a variable $\mathrm{var}(j,t)$ and a sign
+$\mathrm{sgn}(j,t)$ (true for a positive literal). Let $W$ be any circuit on $v+w$ qubits with output qubit
+$o$, and $p_W(i)=\Pr[o=1]$ on input $\ket{i,0^w}$. Put
+\[
+  p_D(j)=\prod_{t=1}^3\Pr\bigl[\text{the run of $W$ on }\mathrm{var}(j,t)\text{ outputs }\neg\mathrm{sgn}(j,t)\bigr],
+  \qquad a_W(i)=[\,p_W(i)=1\,].
+\]
+
+\begin{lemma}[Three-copy detector]\label{lem:det}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $p_D(j)$ is the probability that three copies of $W$ on disjoint registers, run on
+$\mathrm{var}(j,1),\mathrm{var}(j,2),\mathrm{var}(j,3)$, all output the false value of their literal.
+\textup{(\lean{det_prob_par3}, \lean{det_pD_eq_prob}.)}
+\item \emph{Soundness, for every $W$.} If $p_D(j)=0$ for all $j$, then $a_W$ satisfies every clause;
+equivalently, if $a_W$ violates clause $j$ then $p_D(j)>0$. \textup{(\lean{det_soundness},
+\lean{det_pD_pos_of_violated}.)}
+\item \emph{Completeness.} If $p_W(i)\in\{0,1\}$ for all $i$ and $a_W$ satisfies every clause, then
+$p_D(j)=0$ for all $j$. \textup{(\lean{det_completeness'}.)}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Amplitudes of circuits on disjoint registers factorise on product basis inputs. (b) If $p_D(j)=0$,
+some factor vanishes, so some literal $t$ is true with probability exactly $1$. If it is positive,
+$p_W(\mathrm{var}(j,t))=1$, so $a_W=1$ there; if negative, $p_W(\mathrm{var}(j,t))=0$, so $a_W=0$ there.
+Either way the literal is satisfied by $a_W$, and the two forcings never collide on one variable.
+(c) The true literal of each clause has probability $0$ of being false.
+\end{proof}
+
+\noindent The point of (b) is that nothing is assumed about $W$ except that it is a circuit, so that
+$p_W(i)$ is a well-defined probability; this is what lets the nondeterministic machine guess $W$.
+
+\begin{proposition}[The assembled circuit layer]\label{prop:layer}
+Let $J=(D,\mathrm{pvar},\mathrm{psgn})$ be decision-tree data as in \lean{JMVData}~$(u,v,o,d)$, defining
+$\mathrm{var}$ and $\mathrm{sgn}$. For every circuit $W$ on $v+w$ qubits with output $o$ there is an
+explicit Clifford+T circuit $B=B(J,W)$ and basis states $\mathrm{in},\mathrm{out}$ with
+\[
+  \sum_{j\in\{0,1\}^u}p_D(j)=2^u\,\amp{\mathrm{out}}{B}{\mathrm{in}},
+  \qquad \tc(B)\le9\,\tc(W)+18\,o\,2^{d+2}+9(v+w)+2u+55,
+\]
+and $\amp{\mathrm{out}}{B}{\mathrm{in}}=0$ implies that $a_W$ satisfies every clause. Moreover
+$\tc(B)\ge2u$. \textup{(\lean{rowC_fromJMV}, \lean{rowC_fromJMV_twoCount},
+\lean{rowC_fromJMV_soundness}; the lower bound from \lean{twoCount_eprCircuit}.)}
+\end{proposition}
+
+\begin{proof}[Construction]
+Each decision tree of depth $\le d$ compiles to a classical straight-line circuit of at most $2^{d+2}$
+gates (a leaf is a constant, a node a $3$-gate multiplexer), so the family has $g\le o\,2^{d+2}$ gates
+(\lean{jmv_famSize_le}). A Bennett-style compiler~\cite{Bennett73}\nr{} (\lean{rev_compile_spec}) turns
+it into a reversible circuit $\mathrm{Enc}$ that maps $\ket{j,0}$ to $\ket{j,\text{garbage},\mathrm{var}(j,\cdot),\mathrm{sgn}(j,\cdot)}$,
+with each AND realised by the exact $7$-$T$ Toffoli~\cite[\S4.3]{NC00}\nr{} ($6$ CNOTs).
+The detector $D$ is $\mathrm{Enc}$, then three copies of $W$ on disjoint registers, then three CNOTs and two
+Toffolis that write ``all three literals false'' into a flag (\lean{dc_R_perm}). By \cref{lem:acc} applied
+to $D$ with that flag, $p_D(j)$ is one amplitude, and by \cref{lem:epr} the sum over $j$ is one amplitude
+of $B$. The counts are $\tc(\mathrm{Enc})\le6g+3(v+w)+3$ (\lean{rev_dc_counts}) and
+$\tc(B)\le9\tc(W)+3\tc(\mathrm{Enc})+2u+46$ (\lean{dc_twoCount_bigCircuit}).
+\end{proof}
+
+\begin{remark}[The $9w$ term]\label{rem:w}
+The term $9(v+w)$ in the machine-checked count contains the ancilla number $w$ of $W$, which can be as large
+as the description budget. It comes from the loose bound $\tc\le6g+o'$ of the compiler, where $o'=3(v+w)+3$
+counts all output qubits of the encoder. In the compiler an output qubit that copies no wire, which is the
+case for the $3w$ ancilla positions, emits no gate (this per-output fact is proved inside
+\lean{rev_compile_twoCount}), so the true count has $3v+3$ in place of $3(v+w)+3$ and
+\[
+  \tc(B)\le9\,\tc(W)+c_0\,n\qquad\text{for a constant $c_0$ depending only on $d$ and $a_1$.}
+\]
+This sharper aggregate is proved on paper only; the time budget of \cref{sec:proof} needs it, because the
+machine-checked form is $O(n)$ only when $w=O(n)$.
+\end{remark}
+
+% =====================================================================
+\section{Proof of \texorpdfstring{\cref{thm:exact}}{Theorem 1.2}}\label{sec:proof}
+% =====================================================================
+
+In this section we follow \Tc{} and Williams~\cite[Lemma~3.2, Theorem~6.1]{Wil13}, replacing the Tseitin
+formula and the satisfiability call by the circuit $B$ and one call to the amplitude machine. Everything
+here is on paper, except the arithmetic lemmas cited from Lean.
+
+\subsection{The language and the order of constants}
+Fix $\gamma:=\tfrac12$. Let $L^\star$ be the language of \cref{imp:hier} for this $\gamma$ and let
+$E_x,\varphi_x,u,v,\ell,a$ be as in \cref{imp:jmv} for $L=L^\star$. As in \Tc, for $x$ with $\varphi_x$
+satisfiable let $w^\ast(x)$ be its lexicographically first satisfying assignment, and let $L_0$ be the
+set of strings $xi$ with $|x|=n$, $i\in\{0,1\}^{v(n)}$, $\varphi_x$ satisfiable and $w^\ast(x)_i=1$. Then
+$L_0\in\ENP$ by \cite[Lemma~3.2]{Wil13} (\Tc, Lemma~3.1): the classical membership argument is unchanged.
+The language $L_0$ depends only on $\gamma$ and the reduction, not on $\varepsilon$ or $\delta$, which are
+chosen afterwards. (It is the paper-side language of \Tc, \S3.1, not Anthropic's Lean language
+\lean{CircuitLowerBound.L0}, which is built differently.)
+
+Let $C$ be the constant of the amplitude machine (enlarged, if necessary, so that its exponent also
+absorbs the polynomial overhead of simulating that machine on the multitape model of \cref{imp:hier}),
+and choose $\varepsilon>0$ with $8\cdot C\cdot9\cdot a\cdot\varepsilon\le\gamma$, for instance
+$\varepsilon=\gamma/(8(9Ca+1))$ (\lean{rateEps}). Put $s(\ell)=\lfloor\varepsilon\ell\sqrt{\log\ell}\rfloor$.
+
+\subsection{The verifier}
+Suppose, for a contradiction, that there is $N$ such that for every $\ell\ge N$ some Clifford+T circuit $K$
+with $\tc(K)\le s(\ell)$ and $|K|\le2^{\ell^{0.8}}$ computes $L_0\cap\{0,1\}^\ell$ with zero error. Let
+$n$ be large, $\ell=\ell(n)\ge N$, and $x\in\{0,1\}^n$. The nondeterministic machine does the following.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \emph{Guess} a description of a circuit $K$ on $\ell$ input qubits and ancillas with $\tc(K)\le s(\ell)$
+and $|K|\le2^{\ell^{0.8}}$. Hardwire $x$ by $X$ gates on the first $n$ input qubits; the result $W$, with
+$W(i)=K(xi)$, acts on the $v$ index qubits and $w$ ancillas, with $\tc(W)\le s(\ell)$.
+\item \emph{Build} the decision-tree data of $E_x$ (polynomial time, \cref{imp:jmv}) and the circuit $B$ of
+\cref{prop:layer}.
+\item \emph{Compute} $\amp{\mathrm{out}}{B}{\mathrm{in}}$ exactly with the amplitude machine, and
+\emph{accept} if and only if all four output integers are $0$.
+\end{enumerate}
+
+\begin{lemma}[Correctness]\label{lem:correct}
+The machine has an accepting branch if and only if $x\in L^\star$.
+\end{lemma}
+
+\begin{proof}
+The four integers vanish if and only if the amplitude does, since $\{1,\omega,\omega^2,\omega^3\}$ is
+linearly independent over $\mathbb{Q}$ (machine-checked as \lean{sc_omega_indep}). If $x\in L^\star$, the
+branch that guesses the assumed exact circuit has $p_W(i)=w^\ast(x)_i\in\{0,1\}$, and $w^\ast(x)$ satisfies
+$\varphi_x$, so $\sum_jp_D(j)=0$ by \cref{lem:det}(c) and the branch accepts by \cref{prop:layer}. If
+$x\notin L^\star$, then $\varphi_x$ is unsatisfiable, so for every guessed $W$ the assignment $a_W$ violates
+some clause, the amplitude is non-zero by \cref{prop:layer}, and every branch rejects.
+\end{proof}
+
+\begin{lemma}[Running time]\label{lem:time}
+For all large $n$, every branch halts within $2^{\gamma n}$ steps.
+\end{lemma}
+
+\begin{proof}
+\emph{Gate count, two-sided.} By \cref{rem:w}, $G:=\tc(B)\le9s(\ell)+c_0n\le9\varepsilon\ell\sqrt{\log\ell}+c_0n$,
+and by \cref{prop:layer}, $G\ge2u\ge2n\ge2\ell/a$, whatever the guess.
+\emph{Side condition.} $B$ has at most $\poly(2^{\ell^{0.8}})$ qubits and gates, so its encoding has
+length $L$ with $\log(L+2)\le c\ell^{0.8}+c$. The dangerous guesses have few two-qubit gates and a long
+description; the condition $\log(L+2)\le(G+2)^{0.9}$ must therefore be checked at the \emph{minimal}
+$G\ge2\ell/a$, and it holds for large $\ell$ because $0.8<0.9$ (\lean{side_condition}). So the amplitude
+machine runs within $\lfloor C\cdot2^{C(G+2)/\sqrt{\log(G+2)}}\rfloor$ steps.
+\emph{The $\sqrt{\log}$ cancellation.} With $K=9$, $c_1=c_0$ and $8\cdot C\cdot9\cdot a\cdot\varepsilon\le\gamma$,
+\lean{rate_exponent_le} gives $C(G+2)/\sqrt{\log(G+2)}\le(\gamma/2)n$ for large $n$, for every real $G$
+with $0\le G\le9\varepsilon\ell\sqrt{\log\ell}+c_0n$ and $n\le\ell\le an$. Its proof splits on
+$\ell\le(G+2)^2$, where $\sqrt{\log\ell}\le2\sqrt{\log(G+2)}$, and on $(G+2)^2<\ell$, where
+$G+2=O(\sqrt n)$; no monotonicity of $x/\sqrt{\log x}$ is used.
+\emph{Total.} The guess and the build take $B'\cdot2^{c\ell^{0.8}}$ steps, and \lean{total_bound_le}
+bounds the sum by $2^{\gamma n}$ for large $n$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:exact}]
+Under the assumption, \cref{lem:correct,lem:time}, with a table for the finitely many short inputs, put
+$L^\star$ in $\NTIME[2^{\gamma n}]$, contradicting \cref{imp:hier}. So for every $N$ there is $\ell\ge N$,
+indeed of the form $\ell(n)$, at which no such circuit exists. With $L_0\in\ENP$ this is the theorem.
+\end{proof}
+
+\begin{remark}[What is classical and what is quantum here]
+The quantum circuit is never run. The nondeterministic machine guesses a classical string of length
+$2^{o(n)}$ describing it and runs a deterministic classical computation, so the class arithmetic is that of
+\Tc. For the same reason the route stops at $\ENP$: going below it needs an easy-witness lemma for
+linear-size circuits, which is open for classical circuits (\Tc, \S6) and is not supplied by the quantum
+setting.
+\end{remark}
+
+% =====================================================================
+\section{The small-error case, and why bounded error is out of reach}\label{sec:small}
+% =====================================================================
+
+In this section we prove \cref{thm:small}, on paper, and explain where the route stops. Let $\delta\in(0,1]$,
+$\eta_0=2^{-\delta\ell}$, $k=\lceil3/\delta\rceil$, and suppose $K$ computes $L_0$ with error $\le\eta_0$.
+
+\emph{The quantity.} Fan the index register out to $k$ independent three-copy detectors that share $j$,
+AND their $k$ flags, and apply \cref{lem:acc,lem:epr}. For a basis $j$ the $k$ blocks are independent, so
+the amplitude is $2^{-u}Q$ with $Q=\sum_jp_D(j)^k$, and
+$\tc\le9k\,\tc(W)+c_1n$ with $c_1$ depending on $k$. \emph{Accept iff $Q<8^{-k}$}; the comparison is
+exact on the output integers. This $k$-block circuit is not formalised; only the arithmetic is.
+
+\emph{Soundness, any $W$.} Round at $\tfrac12$: $a(i)=[p_W(i)\ge\tfrac12]$. If $\varphi_x$ is unsatisfiable,
+$a$ violates some clause $j_0$; each of its three literals is false with probability at least $\tfrac12$
+under $W$, so $p_D(j_0)\ge\tfrac18$ and $Q\ge8^{-k}$: reject.
+
+\emph{Completeness.} For the assumed circuit every clause has a literal that is false with probability
+at most $\eta_0$, so $Q\le2^u\eta_0^k$, and $2^u\eta_0^k<8^{-k}$ for large $n$ when
+$u\le n+c\log n$, $\ell\ge n$ and $k=\lceil3/\delta\rceil$ (\lean{small_error_copies}): accept.
+
+\emph{Time.} Now $G\le9k\varepsilon\ell\sqrt{\log\ell}+c_1n$, and \lean{rate_exponent_le} with $K=9k$
+applies when $72kCa\varepsilon\le\gamma$, so $\varepsilon=\Theta(\delta)$; the side condition holds a
+fortiori. The rest is as in \cref{sec:proof}, with $L_0$ unchanged.
+
+\emph{Why this verifier does not reach constant error.} With error $\tfrac13$ and $k$ raw copies,
+completeness gives only $Q\le2^u3^{-k}$ while soundness gives $Q\ge8^{-k}$, and $3^{-k}>8^{-k}$: the cases
+are never separated. Amplifying $W$ first by majority to error $2^{-\delta\ell}$ needs $\Theta(\ell)$
+copies, so $G=\Theta(\varepsilon\ell^2\sqrt{\log\ell})$, the exponent becomes $\Theta(\varepsilon\ell^2)$,
+and the budget $2^{\gamma n}$ is destroyed. This is a failure of this route (threshold verifier plus
+majority amplification), not a proof that no method reaches bounded error. In between there is a smooth
+trade-off: targeting error $2^{-\ell/r}$ gives, by the same argument, a bound of order $\ell\sqrt{\log\ell}/r$
+two-qubit gates, superlinear while $r=o(\sqrt{\log\ell})$. We record this as a remark, not as a theorem.
+
+% =====================================================================
+\section{The simulation ceiling}\label{sec:ceiling}
+% =====================================================================
+
+In this section we prove \cref{thm:ceiling,cor:delta}. Apply the amplitude machine to the acceptance
+circuit $C'$ of \cref{lem:acc} and the basis states $\ket{x,0},\ket{x,1}$. By \cref{lem:acc},
+$p_{\mathrm{acc}}(x)=\amp{x,1}{C'}{x,0}=\bigl(\sum_ja_j\omega^j\bigr)/\sqrt2^{\,2\hc(C)}$, which gives the
+real-part formula, and linear independence of $\{1,\omega,\omega^2,\omega^3\}$ over $\mathbb Q$ gives the two
+integer tests (\lean{sc_pacc_re}, \lean{sc_pacc_zero_iff}, \lean{sc_pacc_one_iff}). The machine runs within
+$\lfloor C2^{C(G'+2)/\sqrt{\log(G'+2)}}\rfloor$ steps with $G\le G'=\tc(C')\le3G+1$, which is at most
+$\lfloor K_02^{K_0(G+2)/\sqrt{\log(G+2)}}\rfloor$ with $K_0=3C$ (\lean{sc_gate_budget_le}). For
+\cref{cor:delta}, $K_0(G+2)/\sqrt{\log(G+2)}\le\delta(G+2)+D$ for a constant $D=D(K_0,\delta)$ because
+$\sqrt{\log(G+2)}\to\infty$ (\lean{sc_delta_exponent}, \lean{sc_delta_step_bound}).
+
+\emph{What exactly is machine-checked.} The Lean theorem \lean{sc_ceiling_core} takes as hypothesis
+\lean{sc_AmpSpec}: every amplitude of every Clifford+T circuit equals $(\sum_ja_j\omega^j)/\sqrt2^{\,\hc}$
+for some integers $a_j$. That is the first conjunct of the verified \lean{amplitude_TM_rate'}, restated
+because the stand-alone directory cannot import the bridge in which that theorem lives. From it,
+\lean{sc_ceiling_core} proves the integer tests and the inequality between the two step bounds. It does not
+mention a Turing machine: the statement that one machine outputs $a$ within the bound is the one-line
+corollary of \lean{amplitude_TM_rate'} at $\mathrm{Cir}=C'$, which is recorded verbatim in the doc-comment
+of \lean{sc_ceiling_core} and not compiled. So the machine statement of \cref{thm:ceiling} is on paper.
+
+\emph{The input-length condition is a real restriction.} \Cref{thm:ceiling} assumes
+$\log(|C'|+2)\le(\tc(C')+2)^{0.9}$. In the row-C setting this is \lean{side_condition}, because there
+$G\ge2\ell/a$ and $|C'|\le2^{O(\ell^{0.8})}$. For an arbitrary circuit it can fail, for instance for a
+circuit with few two-qubit gates and very many one-qubit gates; then the general form of \Tq{}
+(\lean{amplitude_TM_rate}) gives $\lfloor c2^{cG'/\sqrt{\log(G'+2)}}(|C'|+2)^{c(G'+2)^{1/15}}\rfloor$
+steps instead. The ceiling is therefore \emph{not} a bound of $2^{O(G/\sqrt{\log G})}$ for every circuit.
+
+% =====================================================================
+\section{The Lean development}\label{sec:lean}
+% =====================================================================
+
+The modules are in \repo{lean/EthFollowup/Quantum/} of~\cite{TulsyanRepo26} at commit
+\texttt{7efc7b2} (full hash in the bibliography), with axiom-audit files \repo{*Axioms.lean}:
+\repo{AcceptanceStructural} and \repo{AcceptanceSemantic} (\cref{lem:acc}); \repo{EPRSum}
+(\cref{lem:epr}); \repo{Detector} and \repo{DetectorCircuit} (\cref{lem:det}, the Toffoli, the AND step,
+the EPR glue); \repo{ReversibleEncoder} (the compiler); \repo{RowCCircuit} and \repo{JMVEncoder}
+(\cref{prop:layer}); \repo{QLBArith} (the time budget); \repo{SimCeiling} (\cref{thm:ceiling,cor:delta}).
+They are written against the circuit semantics of \Tq{} (\repo{Circuit.lean}: gate matrices over
+$\mathbb C$, the circuit matrix as an ordered product, \lean{amplitude}, \lean{twoCount}, \lean{hcount}),
+which a reader must check together with the definitions of \lean{pacc}, \lean{accCircuit},
+\lean{eprCircuit}, \lean{det_pD}, \lean{det_assign}, \lean{det_sat} and \lean{JMVData}.
+
+\emph{Imported hypotheses.} \lean{JMVData}~$(u,v,o,d)$ packages the decision trees of \cref{imp:jmv}; the
+theorems of \cref{prop:layer} take an instance as an argument, and nothing else about the reduction is
+assumed. \lean{sc_AmpSpec} is the amplitude equation of \lean{amplitude_TM_rate'}, as described in
+\cref{sec:ceiling}.
+
+\emph{What is not formalised.} The Turing-machine wrapper (the nondeterministic machine of
+\cref{sec:proof}, its encoding of $B$, the multitape simulation of the amplitude machine), the use of
+\cref{imp:hier}, the membership $L_0\in\ENP$, the $k$-block circuit of \cref{sec:small}, the sharper count
+of \cref{rem:w}, and the machine statement of \cref{thm:ceiling}. Assembling these needs the bridge project
+(\repo{lean-bridge-anthropic/}), which contains \A's development and \lean{amplitude_TM_rate'}; it could
+not be built in the environment in which these modules were written, for lack of disk.
+
+\emph{Build provenance.} The modules were compiled in this project's sessions with Lean~4.36.0 and a port of
+Mathlib, and \texttt{\#print axioms} was run on every theorem listed in the audit files; each output is
+contained in the three standard axioms, and the sources contain no \lean{sorry}, \lean{admit},
+\lean{native_decide} or \lean{axiom} declaration. They were not compiled under the toolchain pinned by
+the repository's \repo{lean/} directory (v4.34.1), and, unlike the main theorems of \Tq{} and \Tc, they have
+not been re-checked by a fresh \lean{leanchecker} replay. \lean{amplitude_TM_rate'} is cited from \Tq, where
+such a replay was done.
+
+% =====================================================================
+\section{Related work}\label{sec:related}
+% =====================================================================
+
+\paragraph{The claimed refutations and our earlier notes.} \Oa{} and \A{} claim the $\#$SAT algorithms;
+\Oa's Corollary~1.4 is the classical circuit bound that \Tc{} machine-checks on \A's engine; \Tq{} is the
+amplitude machine used here. Wu and Wang~\cite{WW26} extend the classical bound to larger gate bases.
+None of these treats quantum circuits as the \emph{object} of a lower bound.
+
+\paragraph{Classical simulation after the refutations.} Meichanetzidis, Laakkonen, Yeung, Benedetti and
+Buhrman~\cite{MLYBB26} (arXiv:2611.41566, 30~November 2026; we read the abstract and the HTML text) reduce
+amplitudes of Clifford+T and other fixed-gate-set circuits to $\#3$-SAT and conclude that amplitudes are
+computable in time subexponential in $n$ when $G=o(n\sqrt{\log n})$, the regime of \Tq; they argue that
+well-known quantum algorithms lie outside it, and they do not cite \Tq. Their work, like \Tq{} and
+\cref{thm:ceiling}, is an upper bound on simulation; it contains no lower bound against quantum circuits
+and no use of Williams' method. \Cref{thm:ceiling} is a strong-simulation statement for acceptance, of the
+same kind and at the same rate. Gheorghiu and Gupte~\cite{GG26} (hexagon:2611.01287) give classical
+sampling algorithms for further circuit families from the same engines, computing each prefix probability
+as a single amplitude. Ben Daniel~\cite{BD26} (arXiv:2611.01884; abstract read) simulates bounded-error
+time-$t$ machines in deterministic space $O(t/\sqrt{\log t})$ with the tensor-network contraction behind
+the refutations (we have not checked whether his results depend on the claims under review), and computes acceptance probabilities of $S$-gate quantum circuits exactly in space
+$O(S/\sqrt{\log S})$ plus the logarithm of the description length; as far as the abstract states it, this
+gives a time bound of the form of \cref{thm:ceiling} in the total gate count $S$, in small space. \Cref{thm:ceiling} counts only two-qubit
+gates, but needs the input-length condition and uses exponential space.
+
+\paragraph{Lower bounds against quantum computation at the same rate.} Ben Daniel~\cite{BD26} also derives,
+from his space simulation, that for every constant $K$ some language in deterministic linear space differs,
+at every large input length, from every bounded-error quantum \emph{machine} running in time
+$o(n\sqrt{\log n})$ with $Kn$ bits of advice. That is the closest statement we found. It is stronger than
+ours in three respects (bounded error, almost everywhere, a language in linear space and hence in $\mathrm{E}$) and concerns a different
+model: uniform machines with linear advice. Our
+model is non-uniform circuits counted by two-qubit gates, with up to $2^{\ell^{0.8}}$ bits of description,
+far more than linear advice. We do not see how to derive either statement from the other.
+
+\paragraph{Quantum circuit lower bounds and algorithms-to-lower-bounds.} Chia, Chou, J.~Zhang and
+R.~Zhang~\cite{CCZZ22} study the minimum quantum circuit size problem and carry classical results on
+circuit lower bounds and fine-grained complexity over to the quantum setting; according to our notes, the quantum
+circuit lower bound they use is for a specific function in a restricted setting and is not obtained from a $\#$SAT
+algorithm. Arunachalam, Grilo, Gur, Oliveira and Sundaram~\cite{AGGOS21} turn quantum learning algorithms
+into lower bounds for $\mathrm{BQE}$ against \emph{classical} circuit classes. Grewal and Kumar~\cite{GK24}
+use the algorithmic method to show that $\ENP$ requires exponential-size $\mathrm{GCC}^0$ circuits, which
+are classical, and prove quantum-classical separations such as $\mathrm{QNC}^0$ versus $\mathrm{GC}^0$;
+none of these bounds the gate count of quantum circuits for an explicit language. Parham~\cite{Par25} proves unconditional
+lower bounds for state preparation in a hierarchy alternating Clifford circuits and $\mathrm{QNC}^0$. Huang,
+Newman and Szegedy~\cite{HNS18} and Chen, Chen, Kumar, Patro and Speelman~\cite{CCKPS23} lower-bound the
+\emph{time of classical strong simulation} under SETH or QSETH, the opposite direction; Chia, Hasegawa,
+Le Gall and Shen~\cite{CHLS26} treat fine-grained complexity of Hamiltonian problems.
+
+\paragraph{Novelty check.} On 7~December 2026 we searched the Hexagon catalogue through its public
+arXiv-compatible query interface (queries \texttt{quantum}, \texttt{quantum AND circuit},
+\texttt{Clifford}, \texttt{Williams}, \texttt{"circuit lower bound"}, \texttt{"algorithmic method"},
+\texttt{"lower bound"}, and the full listings of \texttt{cs.CC} and \texttt{quant-ph}), the arXiv API
+(\texttt{"algorithmic method" AND quantum}; \texttt{"quantum circuit" AND "lower bound" AND SAT};
+\texttt{"exponential time hypothesis" AND quantum}; \texttt{E\^{}NP AND quantum}), and the web. We found no
+lower bound against the gate count of quantum circuits obtained by the algorithmic method after
+October 2026, and the search recorded in our research notes on 5~December 2026 found none before; the
+related items are those above. This is a search, not a proof of priority.
+
+% =====================================================================
+\section{Limitations}\label{sec:limitations}
+% =====================================================================
+
+\begin{itemize}
+\item \emph{Conditional.} Everything stands or falls with the claimed refutations: on paper through
+$(\mathrm{H}_{\mathrm{A}})$, in Lean through the soundness of \A's development for
+\lean{amplitude_TM_rate'}. Expert review of the manuscripts is pending.
+\item \emph{The theorems are on paper.} \Cref{thm:exact,thm:small} are not machine-checked. Their circuit
+layer is, modulo \lean{JMVData}; the Turing-machine wrapper, the use of \cref{imp:hier,imp:jmv}, the sharper
+count of \cref{rem:w}, and the small-error circuit are not.
+\item \emph{Build provenance.} The modules were compiled outside the repository's pinned toolchain and have
+had no fresh \lean{leanchecker} replay (\cref{sec:lean}).
+\item \emph{What is bounded.} A classical $\ENP$ language, against Clifford+T circuits, at zero or
+$2^{-\delta\ell}$ error, with description at most $2^{\ell^{0.8}}$, infinitely often. No separation of
+classes, no bounded error, no gate-set independence, no almost-everywhere statement, no upper bound.
+\item \emph{$\varepsilon$ is not explicit} and the constants are galactic, as in \Tc{} and \Tq.
+\item \emph{The ceiling} needs the input-length condition (\cref{sec:ceiling}); \cref{cor:delta} restates
+a known fact conditionally.
+\item \emph{Review.} One adversarial review pass of the paper proof was carried out with AI assistance
+and its corrections are folded in. No human expert has checked the work.
+\item \emph{Literature.} The related work was checked on 7~December 2026 from abstracts and, for
+\cite{MLYBB26}, its HTML text; items marked~\nr{} are standard results not re-read for this note.
+\end{itemize}
+
+\section*{Acknowledgements}
+This work was done with AI assistance (Claude Code, Anthropic): the proofs, the Lean modules, the review
+pass, the literature search and this text were produced in sessions directed by the author. The Lean
+theorems named in \cref{tab:status} are checked by the Lean kernel; everything else awaits human expert
+review, and responsibility for any errors rests with the author. This note continues~\cite{TulQ26,TulC26}.
+
+\begin{thebibliography}{99}
+
+\bibitem{ADH97}
+L.~M.~Adleman, J.~DeMarrais and M.-D.~A.~Huang, \emph{Quantum computability}, SIAM J. Comput. \textbf{26}
+(1997), no.~5, 1524--1540.\nr
+
+\bibitem{Anthropic26}
+Claude (Anthropic), \emph{A $2^{o(n)}$ time algorithm for {3-SAT}}, preprint dated 26~October 2026.
+Paper and Lean formalisation in the repository \url{https://github.com/anthropics/formal-math}, folder
+\texttt{eth}; we use the commit pinned in~\cite{TulQ26}.
+
+\bibitem{AGGOS21}
+S.~Arunachalam, A.~B.~Grilo, T.~Gur, I.~C.~Oliveira and A.~Sundaram, \emph{Quantum learning algorithms
+imply circuit lower bounds}, Proc. 62nd Annual IEEE Symposium on Foundations of Computer Science (FOCS
+2021); arXiv:2012.01920.
+
+\bibitem{BD26}
+S.~Ben~Daniel, \emph{Randomized, quantum and postselected multitape time in deterministic space
+$t/\sqrt{\log t}$}, arXiv:2611.01884v2, November 2026.
+
+\bibitem{Bennett73}
+C.~H.~Bennett, \emph{Logical reversibility of computation}, IBM J. Res. Develop. \textbf{17} (1973), no.~6,
+525--532.\nr
+
+\bibitem{BV97}
+E.~Bernstein and U.~Vazirani, \emph{Quantum complexity theory}, SIAM J. Comput. \textbf{26} (1997), no.~5,
+1411--1473.\nr
+
+\bibitem{CCKPS23}
+Y.~Chen, Y.~Chen, R.~Kumar, S.~Patro and F.~Speelman, \emph{{QSETH} strikes again: finer quantum lower
+bounds for lattice problem, strong simulation, hitting set problem, and more}, arXiv:2309.16431, 2023.
+
+\bibitem{CCZZ22}
+N.-H.~Chia, C.-N.~Chou, J.~Zhang and R.~Zhang, \emph{Quantum meets the minimum circuit size problem},
+Proc. 13th Innovations in Theoretical Computer Science Conference (ITCS 2022); arXiv:2108.03171.
+
+\bibitem{CHLS26}
+N.-H.~Chia, A.~Hasegawa, F.~Le~Gall and Y.-C.~Shen, \emph{Fine-grained complexity for quantum problems
+from size-preserving circuit-to-{H}amiltonian constructions}, 41st Computational Complexity Conference
+(CCC 2026); arXiv:2602.14379.
+
+\bibitem{GG26}
+A.~Gheorghiu and A.~Gupte, \emph{Subexponential-time classical sampling of quantum circuits from not
+{ETH}}, Hexagon preprint hexagon:2611.01287v1, November 2026,
+\url{https://hexagonmath.org/abs/2611.01287}.
+
+\bibitem{GK24}
+S.~Grewal and V.~M.~Kumar, \emph{Improved circuit lower bounds and quantum-classical separations},
+arXiv:2408.16406, 2024.
+
+\bibitem{HNS18}
+C.~Huang, M.~Newman and M.~Szegedy, \emph{Explicit lower bounds on strong quantum simulation},
+arXiv:1804.10368, 2018; IEEE Trans. Inform. Theory \textbf{66} (2020), no.~9, 5585--5600.
+
+\bibitem{JMV15}
+H.~Jahanjou, E.~Miles and E.~Viola, \emph{Local reductions}, Automata, Languages, and Programming
+(ICALP 2015), Part~I, Lecture Notes in Comput. Sci., vol.~9134, Springer, 2015, pp.~749--760.
+Numbering as in arXiv:1311.3171.
+
+\bibitem{MLYBB26}
+K.~Meichanetzidis, T.~Laakkonen, R.~Yeung, M.~Benedetti and H.~Buhrman, \emph{Implications of
+sub-exponential counting for quantum advantage}, arXiv:2611.41566v1, 30~November 2026.
+
+\bibitem{NC00}
+M.~A.~Nielsen and I.~L.~Chuang, \emph{Quantum Computation and Quantum Information}, Cambridge University
+Press, 2000.\nr
+
+\bibitem{OpenAI26}
+OpenAI, \emph{The {E}xponential {T}ime {H}ypothesis is false}, preprint dated 17~October 2026, revised
+25~October 2026. Paper and Lean formalisation in the repository \url{https://github.com/openai/math}.
+
+\bibitem{Par25}
+N.~Parham, \emph{Quantum circuit lower bounds in the magic hierarchy}, arXiv:2504.19966, 2025.
+
+\bibitem{TulC26}
+V.~Tulsyan, \emph{A machine-checked proof of superlinear circuit lower bounds for $\mathrm{E}^{\mathrm{NP}}$,
+assuming the new $\#${SAT} algorithms}, preprint, November 2026; source in the directory
+\texttt{circuit-note/} of~\cite{TulsyanRepo26}.
+
+\bibitem{TulQ26}
+V.~Tulsyan, \emph{Exact amplitudes of sparse quantum circuits in subexponential time, assuming the new
+$\#${SAT} algorithms}, Hexagon preprint hexagon:2611.00090v1, 4~November 2026,
+\url{https://hexagonmath.org/abs/2611.00090}.
+
+\bibitem{TulsyanRepo26}
+V.~Tulsyan, \emph{eth-hamiltonicity: {L}ean 4 formalisation and research notes}, public repository
+\url{https://github.com/xennygrimmato/eth-hamiltonicity}, 2026; Lean sources of this note in
+\repo{lean/EthFollowup/Quantum/}, research notes in \repo{research/quantum-lb/}, as of commit
+\texttt{\commit}.
+
+\bibitem{Wil13}
+R.~Williams, \emph{Improving exhaustive search implies superpolynomial lower bounds}, SIAM J. Comput.
+\textbf{42} (2013), no.~3, 1218--1244. Theorem numbers as in the author's version.
+
+\bibitem{WW26}
+M.~Wu and M.~Wang, \emph{Circuit lower bounds for extended gate bases from subexponential counting},
+arXiv:2611.02560v1, 2~November 2026.
+
+\bibitem{Zak83}
+S.~\v{Z}\'ak, \emph{A {T}uring machine time hierarchy}, Theoret. Comput. Sci. \textbf{26} (1983), no.~3,
+327--333.
+
+\end{thebibliography}
+
+\end{document}

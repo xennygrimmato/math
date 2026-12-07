@@ -1,0 +1,30 @@
+This work was produced by Vaibhav Tulsyan in sessions with Claude Code (Anthropic). The on-paper proof, the
+Lean 4 modules, one adversarial review pass, the literature search and the text were drafted by Claude under
+my direction. I chose the problem, directed the research, and reviewed the statements of the two theorems
+together with the paper's own account (its status table) of what is machine-checked, what is machine-checked
+modulo an imported hypothesis, what is proved on paper and what is assumed. The main results, the exact and
+small-error lower bounds against the two-qubit-gate count of Clifford+T circuits for a classical language in
+E^NP, are proved on paper only: the Turing-machine wrapper, the use of Zak's hierarchy theorem and the final
+Williams-style assembly are not formalised. The circuit layer is machine-checked in Lean (namespace
+EthFollowup.Quantum; sorry-free; #print axioms shows only propext, Classical.choice and Quot.sound): the
+acceptance probability as one amplitude (acceptance_eq_amplitude), the EPR sum (epr_sum), the three-copy
+detector and its soundness for an arbitrary guessed circuit (det_soundness, dc_soundness_amplitude), a
+verified reversible compiler (rev_compile_spec), the explicit two-qubit gate count and the sum identity built
+from the decision trees of the local reduction (rowC_fromJMV, rowC_fromJMV_soundness, rowC_fromJMV_twoCount),
+and the time-budget arithmetic (rate_exponent_le, side_condition, total_bound_le, small_error_copies). The
+last group of circuit theorems takes as hypothesis the structure JMVData, which packages the imported local
+reduction of Jahanjou, Miles and Viola; that reduction is not reproved. The simulation-ceiling theorems
+(sc_ceiling_core and relatives) take as hypothesis sc_AmpSpec, the amplitude equation of the already
+verified theorem amplitude_TM_rate' of our earlier note hexagon:2611.00090; the Turing-machine form of the
+ceiling is on paper. These modules were compiled with Lean 4.36.0 and a port of Mathlib in the project's
+sessions, not under the toolchain pinned in the repository, and have not been re-checked by a fresh
+leanchecker replay; the bridge project that contains Anthropic's development could not be built in that
+environment. The paper's machine-checked gate count contains a term in the ancilla number of the guessed
+circuit; the sharper count that the time budget needs is proved on paper and the paper says so. The
+numerical checks of the review pass (exact arithmetic on small random instances) are not part of any proof
+and their scripts are not in the repository. No human expert has yet reviewed the work. Everything is
+conditional on the 2026 refutations of the Exponential Time Hypothesis, which are under review; the
+result is not a separation of BQP from any classical class, does not reach bounded error, and holds only
+infinitely often with a non-explicit constant. The Lean sources and the research notes are public at
+https://github.com/xennygrimmato/eth-hamiltonicity, committed at
+7efc7b208ddbd9a562e8405590d0c05c01e01dea.
