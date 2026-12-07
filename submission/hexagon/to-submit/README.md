@@ -1,5 +1,8 @@
 # Hexagon submission queue (as of 4 Nov 2026)
 
+> **CORRECTION (2026-12-07):** this file (4 Nov) is stale. `03-parity` is ALREADY PUBLISHED (hexagon:2611.00116) and `09-barrier` is ALREADY PUBLISHED (hexagon:2611.00149) — do NOT resubmit them. Still-to-submit order: 01-classnumber-v2, 10-repnum, 02-circuit, 04-survey (add new citations first), 05-factoring, 06-crossover; 07-hc-revision is a Revise on 2610.00672. Confirm live status on your ORCID dashboard before each deposit. See `../SUBMISSION-GUIDE.md` and the master `../hexagon-submit-all.zip` → SUBMIT-ALL.md.
+
+
 Each folder holds everything for one upload: the ZIP, `abstract.txt`, `provenance.txt`, a `preview.pdf` and
 `INSTRUCTIONS.md` with every form field. Every ZIP was rebuilt from the current source and compiled from a fresh unzip
 with `pdflatex -halt-on-error` (0 errors, no undefined references, no long tables, repository and commit cited, no
