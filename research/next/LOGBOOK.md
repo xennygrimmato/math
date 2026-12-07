@@ -3925,3 +3925,12 @@ adb1eef / 0151e22. The Lean results and axiom audits are unaffected; the prose w
 - Sim ceiling: holds only under the input-length side condition, which QLBArith.side_condition discharges
   only in the row-C regime (G ≥ 2ℓ/a), not for every circuit. The δ-form "BQP ⊆ EXP" is known unconditionally
   (BQP ⊆ PSPACE) and is only a sanity check. sim-ceiling.md now carries a correction box.
+
+## 2026-12-07 — Gate-count gap CLOSED in Lean (JMVTight.lean)
+Closes the open item in the correction above. rowC_fromJMV_twoCount' proves
+twoCount(bigCircuit) ≤ 9·twoCount W + 18·(o·2^(d+2)) + (9v + 2u + 55), with no w. Route: a sharper
+compiler count jt_compile_twoCount (≤ 6s + #non-empty output slots), and jt_nOut_dcOuts (exactly 3v+3
+copying slots, for every w). The detector, acceptance and EPR layers never depended on w. So the linear
+overhead 9·twoCount W + O(n) (d = O(1), o,v,u = O(n)) is now machine-checked modulo JMVData. w still
+appears in the register width, not in the gate count. 10 lemmas, sorry-free; independently recompiled
+through the full chain and axiom-audited here (all ⊆ {propext, Classical.choice, Quot.sound}).
