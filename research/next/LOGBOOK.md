@@ -3934,3 +3934,17 @@ copying slots, for every w). The detector, acceptance and EPR layers never depen
 overhead 9·twoCount W + O(n) (d = O(1), o,v,u = O(n)) is now machine-checked modulo JMVData. w still
 appears in the register width, not in the gate count. 10 lemmas, sorry-free; independently recompiled
 through the full chain and axiom-audited here (all ⊆ {propext, Classical.choice, Quot.sound}).
+
+## 2026-12-07 — Bounded-error row C: NOT reached; best trade-off + matching obstruction (bounded-error.md)
+Outcome (b)+(c). Theorem B (on paper, conditional on (H_A)): for error 2^{-λ}, no Clifford+T circuit with
+≤ ε·min(λ,ℓ)·√log ℓ − ℓ two-qubit gates (ε absolute) — superlinear iff λ = ω(ℓ/√log ℓ); NOTHING for
+2^{-ℓ^c}, 1/poly or constant error. Theorem C (proved, only within "single-sum" verifiers, which include
+all of ours): error η forces per-literal degree d > log(K−1)/log(4/η), so Theorem B is optimal in that
+class; K = 2^{u−O(1)} for the JMV formulas is a conjecture. Theorem P: bounded error at the full rate
+would follow from constant-query succinct PCPs with an o(n√log n) clause encoder — open as far as found.
+Also Prop. G (Clifford+T outcome probabilities are 0 or ≥ 4^{-h}, via Galois conjugation) and Prop. R
+(a bounded-error quantum bound for L₀ gives a randomized classical one; none known at ω(ℓ) for E^NP).
+Corrected the last sentence of notes.md §6 accordingly (the D7 paper never made that claim).
+Verified here: BoundedError.lean (Mathlib-only, 11 lemmas, arithmetic cores only) recompiled, 0 warnings,
+axioms ⊆ {propext, Classical.choice, Quot.sound}; all six cited arXiv IDs resolve to the named papers.
+Theorems B/C/P are unreviewed by a second reader.

@@ -380,8 +380,10 @@ amplification — **not a proof that no method reaches bounded error**; drop any
 
 There is a smooth trade-off rather than a hard cap at `2^{-δℓ}`: targeting error `η_0 = 2^{-ℓ/r}`
 needs `k = Θ(1)` and gate count `Θ(ε ℓ √log ℓ)` for `r = Θ(1)`, and in general yields a lower bound
-of order `Ω(ℓ√log ℓ / r)` two-qubit gates — still **superlinear** while `r = o(√log ℓ)`, degrading to
-the trivial `Ω(ℓ)` only as the error approaches a constant.
+of order `Ω(ℓ√log ℓ / r)` two-qubit gates — still **superlinear** while `r = o(√log ℓ)`.
+**Corrected 7 Dec 2026** (see `bounded-error.md`, Theorem B): it does *not* degrade to `Ω(ℓ)` only as the
+error approaches a constant. It is about linear already at error `2^{-Θ(ℓ/√log ℓ)}` and the method gives
+nothing at all below that (error `2^{-ℓ^c}` with `c < 1`, `1/poly`, constant).
 
 Note the exact case (error `0`, `k = 1`, threshold `0`) is logically the **weakest** of the family —
 it is implied by the small-error theorem at `δ = 1`, since a zero-error circuit has error
