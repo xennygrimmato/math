@@ -1,0 +1,621 @@
+\documentclass[10pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage{enumitem}
+\usepackage{alltt}
+\usepackage{booktabs}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=OliveGreen,urlcolor=MidnightBlue]{hyperref}
+\usepackage[capitalize,nameinlink]{cleveref}
+
+\setlist{leftmargin=*,itemsep=2pt,topsep=4pt}
+\emergencystretch=2.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{importedtheorem}[theorem]{Imported Theorem}
+\newtheorem{citedtheorem}[theorem]{Cited Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{importedtheorem}{Imported Theorem}{Imported Theorems}
+\crefname{citedtheorem}{Cited Theorem}{Cited Theorems}
+\numberwithin{equation}{section}
+
+\newcommand{\A}{\textup{[A]}}
+\newcommand{\Oa}{\textup{[O]}}
+\newcommand{\Ni}{\textup{[N]}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\rate}{2^{O(b/\sqrt{\log b})}}
+\newcommand{\onep}{\mathbf{1}_{P}}
+\newcommand{\nr}{\dag}% cited from the standard literature, not re-read for this note
+\newcommand{\commit}{d1ed31abf9186002d2adb9dbf0e2461259bf053c}
+% Lean names: typewriter, with line breaks allowed after '.' and '_'.
+\DeclareUrlCommand\lean{\urlstyle{tt}\def\UrlBreaks{\do\.\do\_}\def\UrlBigBreaks{}}
+% Repository names: typewriter, with line breaks allowed after '/' and '-'.
+\DeclareUrlCommand\repo{\urlstyle{tt}\def\UrlBreaks{\do\/\do\-}\def\UrlBigBreaks{}}
+
+\begin{document}
+
+\title[Exact counting of prime constellations in time $2^{O(b/\sqrt{\log b})}$]{Exact counting of prime constellations\\ in time $2^{O(b/\sqrt{\log b})}$,\\ with a machine-checked twin-prime instance}
+
+\author{Vaibhav Tulsyan}
+
+\date{7 December 2026}
+
+\subjclass[2020]{11N05, 11A41, 11Y11, 68Q25, 03B35}
+\keywords{Twin primes, prime constellations, admissible tuples, Goldbach's problem, prime-counting function, exact counting, Ramanujan sums, Exponential Time Hypothesis, Lean~4, formal verification}
+
+\begin{abstract}
+J.~Ni's deterministic algorithm counts the primes up to $N$ exactly in time $N^{o(1)}$, by writing the
+prime indicator as a short sum of Ramanujan phases and certified analytic weights and feeding the result
+to a subexponential counting engine. We observe that the same reduction counts \emph{correlations} of the
+prime indicator, and we carry the twin-prime instance through a published Lean~4 development. Our headline
+is machine-checked: a finite-alphabet Mathlib Turing machine outputs the exact number of twin primes
+$p\le N$ (that is, $p$ and $p+2$ both prime) within $\lfloor C\cdot 2^{Cb/\sqrt{\log_2(b+2)}}\rfloor$ steps,
+where $b$ is the bit length of $N$. The Lean theorem is
+\lean{TwinIndependent.twinPrimeCounting_time}, with axioms \lean{propext}, \lean{Classical.choice},
+\lean{Quot.sound} only; it is built on Ni's prime-counting development (release \texttt{v0.1-verified}) by a
+fibre product of his four-kernel descriptor with a shifted copy, linked by $x_{72}=x_0+2$. On paper, and
+not formalised, the same construction gives the exact count of any fixed prime constellation
+$\{n+h_1,\dots,n+h_k\}$ up to $N$, and the Goldbach count $r(N)=\#\{(p,q)\text{ prime}:p+q=N\}$, in time
+$2^{O(b/\sqrt{\log b})}$; these are corollaries of Ni's method, conditional on his theorem and on
+Anthropic's claimed \#SAT algorithm, and we present them as such. We claim no asymptotic: this is exact
+counting up to a given $N$, not a Hardy--Littlewood density or any statement about the infinitude of twin
+primes or the truth of Goldbach's conjecture. The constants are astronomical, the machines use exponential
+space, the twin case is the only formalised instance, and everything rests on the 2026 refutations of the
+Exponential Time Hypothesis, which are under review.
+\end{abstract}
+
+\maketitle
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+% =====================================================================
+
+How fast can one count twin primes? Write
+\[
+  \pi_2(N)=\#\{p\le N:\ p\text{ and }p+2\text{ are prime}\}.
+\]
+For the ordinary prime-counting function $\pi(N)$ the combinatorial method of Meissel, Lehmer, Lagarias,
+Miller and Odlyzko and the analytic method of Lagarias and Odlyzko reach $N^{1/2+o(1)}$. For $\pi_2$ no such
+method is known: Oliveira e Silva, who tabulated $\pi_2$, records that ``the only known way to count the
+number of twin prime pairs with $p\le x$\dots is to generate them all''~\cite{OeS}, which costs
+$N^{1-o(1)}$. The same holds for the Goldbach count $r(N)=\#\{(p,q)\text{ prime}:p+q=N\}$: the practical
+search for one small summand has no proven worst-case bound (a bound would prove Goldbach), and computing
+$r(N)$ exactly means testing the $\approx N/\log N$ candidates or convolving.
+
+In October~2026 OpenAI~\cite{OpenAI26} and Anthropic~\cite{Anthropic26} (below \Oa{} and \A) each claimed a
+deterministic algorithm that counts the satisfying assignments of a $k$-CNF in subexponential time,
+refuting the Exponential Time Hypothesis; both claims come with Lean~4 developments and are under review. In
+November and December~2026 J.~Ni~\cite{Ni26} (below \Ni) built on \A's engine a deterministic algorithm that
+counts the primes up to $N$ \emph{exactly} in time $N^{o(1)}$, and finds a prime in $(N,2N]$. His route does
+not factor and does not use an iterated product: the prime indicator is
+$\onep(n)=-\mu(n)\Lambda(n)/\log n$, both M\"obius values come from Ramanujan sums
+$\mu(d)=\sum_{x\in\mathrm{Units}(d)}e(x/d)$, and the phases and logarithms are replaced by certified
+rational-kernel quadratures with $O(b)$ nodes, so that the exact count is read off by one rounding at the
+end. The cost depends only on the shared bits of a single $72$-variable system, which are $O(b)$.
+
+\subsection{What this note is}
+This is a corollary line of \Ni, not a new method. The observation is that Ni's identity counts not only
+primes but \emph{correlations} of the prime indicator: a product $\onep(n+h_1)\cdots\onep(n+h_k)$ of a fixed
+number of shifted indicators is a product of $k$ independent triple sums, so the count of a fixed prime
+constellation up to $N$ is a \emph{fibre product} of $k$ copies of Ni's prime kernel over a shared base
+variable, linked by the shifts. The parsimony identity and the shared-bit bound of the counting library
+carry over to the linked system for every fixed $k$, so the counting engine answers the query in time
+$2^{O(b/\sqrt{\log b})}$. The twin case $k=2$, $h=(0,2)$ is the one we formalise.
+
+\begin{theorem}[\cref{sec:twin,sec:statement}; machine-checked]\label{thm:twin}
+Let $b=|\mathtt{Nat.bits}\ N|$ be the bit length of $N$. There are a Turing machine $M$ in Mathlib's
+\lean{TM2} model, with finite alphabets on all stacks, and a constant $C\in\N$, such that for every $N\in\N$
+the machine halts on $\mathtt{Nat.bits}\ N$ within
+$\bigl\lfloor C\cdot 2^{\,Cb/\sqrt{\log_2(b+2)}}\bigr\rfloor$ steps with the binary word of
+\[
+  \mathtt{twinPrimeCount}(N)=\#\{p\le N:\ p\text{ and }p+2\text{ are prime}\}.
+\]
+This is the Lean theorem \lean{TwinIndependent.twinPrimeCounting_time}, with axioms \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound} only.
+\end{theorem}
+
+\noindent Since $b=\lfloor\log_2 N\rfloor+1$ for $N\ge1$, the bound is $N^{O(1/\sqrt{\log\log N})}=N^{o(1)}$,
+against the $N^{1-o(1)}$ of sieving. The convention is $p\le N$, and the partner $p+2$ may be larger than
+$N$. On paper we extend this to every fixed constellation and to Goldbach.
+
+\begin{theorem}[\cref{sec:method,sec:goldbach}; on paper, not formalised]\label{thm:paper}
+Fix $k\ge1$ and integers $h_1<\dots<h_k$. Conditional on Ni's counting theorem and on \A's engine, there are
+a Turing machine and a constant $C$ (depending on $k$ and the $h_i$) that, on input $N$, output within
+$\lfloor C\cdot 2^{Cb/\sqrt{\log_2(b+2)}}\rfloor$ steps the exact value of
+\[
+  \pi_{H}(N)=\#\{n:\ \max(0,-h_1)\le n,\ n+h_k\le N,\ n+h_i\text{ prime for all }i\},\qquad H=(h_1,\dots,h_k).
+\]
+Likewise, conditional on the same, a machine outputs the Goldbach count
+$r(N)=\#\{(p,q)\text{ prime}:p+q=N\}$ within the same bound, where now $b=|N|$.
+\end{theorem}
+
+\subsection{What this note is not}
+We prove no asymptotic. \Cref{thm:twin,thm:paper} are \emph{exact counts up to a given $N$}; they say nothing
+about the Hardy--Littlewood conjectured density $\pi_2(N)\sim 2\Pi_2\int_2^N dt/\log^2t$~\cite{HL23}, about
+the infinitude of twin primes, or about the truth of Goldbach's conjecture for all even $N$. The admissibility
+of the tuple $H$ (that it occupies not all residues modulo any prime) is a hypothesis of the Hardy--Littlewood
+\emph{conjecture}; it is irrelevant to \cref{thm:paper}, whose count is exact for every fixed integer tuple,
+admissible or not. We also do not accelerate the verification of Goldbach's conjecture over a whole range
+$[4,X]$: that is a different problem, and the method fails on it (\cref{sec:limits}). The constants are
+astronomical and the machines are of no practical use.
+
+\subsection{Credit and contributions}
+The method is Ni's. Twin primes, Goldbach and constellations do not appear in his paper (his Corollary~10.5
+lists only $\sum f(p)$, primes in a progression and Mertens' sum); they are unstated corollaries of his
+general theorem. Relative to \Ni{} our contributions are only:
+\begin{enumerate}[label=(\roman*)]
+\item a machine-checked proof of the exact twin-prime count on his development (\cref{thm:twin}); and
+\item the on-paper observation that the fibre product gives every fixed constellation and the Goldbach count
+(\cref{thm:paper}), with the precision and parameter bookkeeping checked (\cref{sec:method,sec:goldbach}).
+\end{enumerate}
+We claim no further novelty. We became aware while preparing this note that the fibre-product reduction and
+its numerical validation were already recorded in this project's working notes and that the twin Lean
+development had already been assembled; the present note states and documents these corollaries, with the
+twin instance carried to a machine-checked theorem, and is honest about what that instance does and does not
+establish.
+
+\subsection{Status of each claim}\label{sec:status}
+We separate four kinds of claim.
+\emph{Machine-checked in Lean}: \cref{thm:twin}, the theorem \lean{TwinIndependent.twinPrimeCounting_time},
+with the axioms \lean{propext}, \lean{Classical.choice}, \lean{Quot.sound} only, and the twin-specific lemmas
+whose Lean names we give in \cref{sec:twin}. \emph{Proved on paper only, not formalised}: everything in
+\cref{sec:method,sec:goldbach,sec:limits}, that is the general constellation count, the Goldbach count, the
+parameter and precision estimates for $k\ge1$, and the comparisons with earlier methods.
+\emph{Assumed}: for \cref{thm:twin}, nothing beyond the three axioms and the soundness of the pinned
+developments, since \A's and \Ni's results enter as Lean theorems that the kernel checks with ours; for
+\cref{thm:paper}, in addition, Ni's general counting theorem (whose public release does not contain its Lean
+proof, \cref{sec:limits}) or, equivalently, his per-query theorems together with the fibre-product
+bookkeeping of \cref{sec:method}. \emph{Checked numerically}, by short exact computations that are not part
+of any proof (Python, and Ni's own kernel parameters $M=35\beta+185$, $p=7\beta+32$, $t=7\beta+25$): the
+running examples below; $\pi_2(N')$ for all $2\le N'\le500$ (so $\pi_2(500)=24$, with no rounding failure);
+$r(N')$ for all $4\le N'\le500$; the gap counts at distance $2,4,6,8$; and $\#\{n\le40:n^2+1\text{ prime}\}=12$.
+
+\paragraph{How we read the literature.} We rely on the accounts in this project's notes for the state of the
+art on $\pi_2$ and on a single Goldbach instance~\cite{OeS}, and we mark with~\nr{} the classical results we
+cite without re-reading the source for this note. \Ni{} is cited from its TeX source and its public
+development; \A{} and \Oa{} as in our earlier notes~\cite{TulFac26,TulPar26}.
+
+\subsection*{Outline}
+\Cref{sec:engine} recalls \A's counting theorem, the network library and Ni's prime kernel. \Cref{sec:twin}
+states the machine-checked twin result and names its Lean modules. \Cref{sec:method} gives the fibre-product
+construction for a general constellation, on paper, and \cref{sec:goldbach} does Goldbach. \Cref{sec:statement}
+lists what a reader must trust for \cref{thm:twin}. \Cref{sec:limits} says what the result does not give and
+lists the limitations, and \cref{sec:related,sec:conclusion} cover related work and conclusions.
+
+% =====================================================================
+\section{The engine, the library and Ni's prime kernel}\label{sec:engine}
+% =====================================================================
+
+In this section we recall, without proof, the three ingredients we compose with: \A's counting theorem, the
+network library of our earlier notes, and Ni's reduction of the prime indicator. We use \A's Lean development
+at the commit pinned by our factoring note~\cite{TulFac26} (\texttt{anthropics/formal-math}, folder
+\texttt{eth}, Lean v4.33.1, Mathlib \texttt{0df444a}), and Ni's development at release
+\texttt{v0.1-verified}~\cite{Ni26}.
+
+\paragraph{The engine.} A \emph{network on $[g]$ with parameters $P,B,\tau$} has, for every node $a$, settings
+of at most $P$ bits and a weight $W_a$, and for every pair of nodes an interaction through $c_{a,b}$ shared
+bits with $\sum_bc_{a,b}\le P$; its value is $Z=\sum_z\prod_aW_a(z_a)\prod_{\{a,b\}}\Psi_{a,b}$ and its total
+is $U=\sum_{a\ne b}c_{a,b}$. For $0/1$ tables the value is the number of accepted labellings.
+
+\begin{importedtheorem}[\A, Lemma~8(i) and Theorem~A(b); see~{\cite[Imported Thm.~2.2]{TulFac26}}]\label{imp:engine}
+A network family of size $s$ with total $U=O(s)$ and $gP=O(s)$ is evaluated in $2^{O(s/\sqrt{\log s})}$ steps,
+at the level $K^{40}\lesssim s$ of~\cite[\S5]{TulFac26}.
+\end{importedtheorem}
+
+\paragraph{The counting package and descriptions.} A \emph{counting package} (the structure
+\lean{CntPackage} of~\cite{TulFac26}) provides, for an input word $w$ of length $n$ and a query word $\pi$,
+and for every $g\ge2$, a network whose value is a natural number $Q(w,\pi)$, with $U\le c_0(n+2)$,
+$P\le c_0((n+2)/g+d(n))$, $d(n)=O(n^{3/4})$, and polynomial-time readers. Packages come from
+\emph{arithmetic descriptions}: natural-number variables ranging over a box $[0,2^{n_B})$, products $x_u\cdot w$
+of a variable by a variable or a constant, linear chains $\sum c_t\,\mathrm{val}_t=\sum c'_t\,\mathrm{val}'_t$
+with coefficient mass at most $32$ per side, and comparisons. The parsimony theorem says that the network
+value equals the number of assignments satisfying every constraint, and the parameter bound gives
+$U\le2^{11}c_A(D)(n+2)$ with the shape constant $c_A(D)=64(\mathrm{nV}+\mathrm{nP}+\mathrm{nQ}+1)(\mathrm{nC}+1)$;
+a description that is \emph{spread with constant $c_S$} gives a package with $c_0=2^{22}c_S$. The one-query
+machine turns a package with a polynomial-time specification into a finite-alphabet Turing machine with the
+rate of \cref{imp:engine}. All of this is machine-checked in~\cite{TulFac26,TulPar26} and is reused unchanged.
+
+\paragraph{Ni's prime kernel.} For $n\ge2$~\cite[\S3]{Ni26},
+\begin{equation}\label{eq:niindic}
+  \onep(n)=-\frac{\mu(n)\Lambda(n)}{\log n}
+          =-\sum_{x\in\mathrm{Units}(n)}\ \sum_{d\mid n}\ \sum_{y\in\mathrm{Units}(d)}A(n,d,x,y),\qquad
+  A(n,d,x,y)=\frac{\log(n/d)}{\log n}\,e\!\Big(\frac{x}{n}\Big)\,e\!\Big(\frac{y}{d}\Big),
+\end{equation}
+where $\mathrm{Units}(d)=\{0\le x<d:\gcd(x,d)=1\}$ and $e(t)=\exp(2\pi i t)$. Each of the four analytic factors
+is a fixed function at a rational point of $[1,2)$, and is replaced~\cite[\S5]{Ni26} by a certified evaluator
+with error $\le\delta_\beta=2^{-6\beta-6}$, built from $M=35\beta+185$ quadrature nodes with
+$p=7\beta+32$, $t=7\beta+25$ bits; each truncated kernel value is a pair of signed integer quotients.
+Expanding the product of four evaluators and splitting by sign bits turns the numerator of $\onep$ into an
+integer combination of counts of solutions of one description with $72$ variables, $33$ equations and $132$
+product slots, with $O(\beta)$ shared bits. Ni's precision $\beta=b(N)+1$ and his tables make the rounded sum
+over $n\le N$ equal to $\pi(N)$ exactly~\cite[\S\S3,5--8]{Ni26}.
+
+% =====================================================================
+\section{The machine-checked twin-prime count}\label{sec:twin}
+% =====================================================================
+
+In this section we describe the one instance that is carried to a Lean theorem: the twin case $h=(0,2)$,
+$k=2$. The development is built directly on Ni's release \texttt{v0.1-verified}, by a fibre product of his
+four-kernel descriptor with a shifted copy, and does not use his later general theorem.
+
+\paragraph{The doubled descriptor.} The module \lean{TwinKernelDesc} holds Ni's kernel descriptor
+\lean{CountKernel.descriptor} on variables $0,\dots,71$, a shifted copy of it on variables $72,\dots,143$, and
+the single link equation $x_{72}=x_0+2$, giving $144$ variables and $67$ equations ($268$ slots). It also
+carries the satisfaction lemma \lean{twin_sat}, well-formedness, \lean{Spread 268}, and the communication
+bound $U\le2^{19}\cdot268\cdot(n+2)$ from \lean{arithSys_U_le}. Because the two copies share only the base
+variable $x_0$ (and the determined link variable $x_{72}$), the count of the doubled descriptor over the
+shared base is the fibre product
+\[
+  \mathtt{twinValue}=\sum_{v_1,v_2\ \text{linked}}\ \prod q(v_1)\cdot\prod q(v_2),
+\]
+and the count bijection \lean{twin\_descriptor\_count} (module \lean{TwinKernelCount}) proves exactly this,
+with \lean{twinNetwork\_spec\_at} giving the value together with its $U$ bound.
+
+\paragraph{Query, enumeration, machine.} The module \lean{TwinKernelQuery} encodes the $48$-entry query, a
+polynomial-time reader, the \lean{ArithLSpec} with $c_S=268$, and \lean{twin\_package\_exact\_exists}: one
+counting package with constant $2^{22}\cdot268$ answers every twin query exactly. On the algorithm side,
+\lean{TwinAlgorithm.TwinFormula} proves the identity
+$\pi_2(N)=\sum_{2\le n\le N}\onep(n)\,\onep(n+2)$ with Ni's per-$n$ phase expansion and his certified error
+table $N\cdot3(N+2)^2(12+10b)2^{-6b-6}<\tfrac12$, so that the rounded value is the exact integer count;
+\lean{TwinQueryExpansion} and \lean{TwinQueryFinal} write the twin numerator as a sum over pairs of Ni's
+query indices of a Gaussian coefficient times \lean{twinValue}; \lean{TwinEnumeration} gives the explicit
+polynomial-time list of $(\text{query},\text{weight})$ items; and \lean{TwinMachine} applies the generic
+linear-input machine builder to obtain \lean{twinCount\_TM\_all\_inputs}. The key point, verified in the
+development, is that the error budget is bounded per $n$ (by $n^2\varepsilon$), not per pair of index tuples,
+so Ni's precision $\beta=b(N)+1$ already suffices for every $N$: there are $(b+1)^4\cdot4\cdot(2M)^8\cdot2^8$
+queries, polynomial in $b$.
+
+\paragraph{The theorem.} Assembling these modules gives \cref{thm:twin}: the Lean theorem is
+\lean{TwinIndependent.twinPrimeCounting_time} (module \lean{TwinIndependent.Solution}), and its statement
+\lean{ExactTwinPrimeCounting} lives in \lean{TwinIndependent.MainResults} (\cref{sec:statement}). There is no
+\lean{sorry} and no \lean{axiom} in the twin sources, and \lean{\#print axioms} reports:
+\begin{alltt}\footnotesize
+'TwinIndependent.twinPrimeCounting_time' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+\end{alltt}
+As a sanity check, the development evaluates \lean{twinPrimeCount} at $5$, $100$ and $1000$ and obtains
+$2$, $8$ and $35$, which we reproduced.
+
+% =====================================================================
+\section{The method: constellations as a fibre product (on paper)}\label{sec:method}
+% =====================================================================
+
+In this section we give the general construction, of which the twin case is the formalised instance.
+Everything here is on paper and not formalised. Fix $k\ge1$ and integers $h_1<\dots<h_k$, write
+$H=(h_1,\dots,h_k)$, and let
+\[
+  \pi_H(N)=\#\{n\in V_N:\ n+h_i\text{ prime for all }i\},\qquad
+  V_N=\{n\in\Z:\ n+h_i\ge2\ (\forall i),\ n+h_k\le N\}.
+\]
+
+\paragraph{The identity.} Since a product of indicators is the indicator of the conjunction, and each
+$\onep(n+h_i)$ expands by~\eqref{eq:niindic},
+\begin{equation}\label{eq:patterncount}
+  \pi_H(N)=\sum_{n\in V_N}\ \prod_{i=1}^{k}\onep(n+h_i)
+         =(-1)^k\sum_{n\in V_N}\ \prod_{i=1}^{k}\ \sum_{x_i,d_i,y_i}A(n+h_i,d_i,x_i,y_i),
+\end{equation}
+a sum over $V_N$ and $k$ \emph{independent} index triples $(d_i,x_i,y_i)$ of a product of $4k$ analytic
+amplitudes. The arguments $n\in\{0,1\}$ contribute $0$ because $\Lambda$ vanishes there, so the restriction
+$n+h_i\ge2$ loses nothing; this is the pure-mathematics Lemma~0 of the project notes, formalised there in the
+abstract (\lean{constellation\_card}, \lean{twin\_card}, together with \lean{ramanujan\_sum}).
+
+\paragraph{The linked description (fibre product).} Build an arithmetic description $D_H(N)$ as follows. A
+base block holds the variable $n$, the constraints $n+h_i\ge\max(2,2-h_i)$ and $n+h_k\le N$, and the $k$
+link chains $\nu_i=n+h_i$ (constant shifts). For each $i$ adjoin a copy of Ni's one-query kernel description
+whose head variable $x_0$ is $\nu_i$. The copies are variable-disjoint except for the base variable they read.
+
+\begin{lemma}[fibre product; on paper]\label{lem:fibre}
+Let $D$ be a level-$0$ description whose variables split into blocks $X_0,X_1,\dots,X_k$ and whose constraints
+split into $C_0,\dots,C_k$, where $C_0$ mentions only $X_0$ and, for $i\ge1$, $C_i$ mentions only $X_i$ and
+one designated variable $\nu_i$ of $X_0$. Then
+\[
+  \#\mathrm{sol}(D)=\sum_{t\in\mathrm{sol}(C_0)}\ \prod_{i=1}^{k}c_i(\nu_i(t)),\qquad
+  c_i(m)=\#\{\text{assignments of }X_i\text{ satisfying }C_i\text{ with }\nu_i=m\}.
+\]
+\end{lemma}
+\begin{proof}
+For a fixed assignment $t$ of $X_0$ satisfying $C_0$, the remaining constraints are a conjunction over the
+pairwise-disjoint blocks $X_i$, so the solution set factors as a product. Summing over $t$ gives the claim.
+\end{proof}
+
+Applied to $D_H(N)$, with $C_0$ the base block and $C_i$ the $i$-th kernel copy, \cref{lem:fibre} gives
+$\#\mathrm{sol}(D_H(N))=\sum_{n\in V_N}\prod_i \#_{q}(n+h_i)$ once a query $q$ is fixed per copy, where
+$\#_q(m)$ is Ni's per-$m$ count. Multiplying Ni's per-$n$ expansion over the $k$ copies and summing over $n$
+recovers the numerator of~\eqref{eq:patterncount} as an integer combination, over tuples of query indices, of
+the fibre-product counts $\#\mathrm{sol}(D_H(N))$. This is the per-query version of the twin identity that
+\lean{TwinKernelCount} and \lean{TwinQueryExpansion} formalise for $k=2$.
+
+\paragraph{The parameter and precision bounds.} The description $D_H(N)$ has $72k+O(1)$ variables, $33k+O(1)$
+equations, and spread constant $c_S=4(33k+O(1))=\Theta(k)$, hence a package constant $c_0=2^{22}c_S$. Every
+variable stays below $2^{5B+2}$ with $B=8\beta+45$, exactly as in a single copy, because the precision does
+not grow with $k$:
+
+\begin{proposition}[precision; on paper]\label{prop:prec}
+Let $\widetilde P_\beta$ be Ni's approximate indicator at precision $\beta$, so that
+$|\widetilde P_\beta(m)-\onep(m)|\le\eta_\beta:=22\cdot2^{-3\beta-6}$ for all $2\le m\le2^\beta$. If
+$k\cdot|V_N|\le2^{3\beta-1}$ and all arguments are $\le2^\beta$, then
+\[
+  \Bigl|\ \sum_{n\in V_N}\prod_{i}\widetilde P_\beta(n+h_i)\ -\ \pi_H(N)\ \Bigr|
+  \le |V_N|\bigl((1+\eta_\beta)^k-1\bigr)<\tfrac12,
+\]
+so the nearest integer to the real part of the left sum is $\pi_H(N)$.
+\end{proposition}
+\begin{proof}
+Each true factor $\onep(m)\in\{0,1\}$ has modulus $\le1$, so by the product-stability bound
+$|\prod b_i-\prod a_i|\le(1+\eta)^k-1$ (with $|a_i|\le1$, $|b_i-a_i|\le\eta$) each term has error at most
+$(1+\eta_\beta)^k-1\le e^{k\eta_\beta}-1$. From $k|V_N|\le2^{3\beta-1}$ one gets $k\eta_\beta\le22\cdot2^{-7}<1$,
+and $e^x-1<2x$ on $[0,1]$, so the total error is below $2k|V_N|\eta_\beta=44\,k|V_N|\,2^{-3\beta-6}\le44\cdot2^{-7}<\tfrac12$.
+\end{proof}
+
+\noindent The point, recorded in the project notes, is that the telescoping is over \emph{indicators}, whose
+true values are $0$ or $1$, not over the four amplitude factors (whose sizes grow with $\beta$); this is why
+the precision need not grow with the number of indicators, and Ni's single choice $\beta=b(N)+1$ with his own
+tables suffices for every fixed $H$ (take $\beta=\lceil\log_2(N+h_k)\rceil+1$). For twins this is the budget
+the Lean development uses; for $k\ge1$ it is on paper only.
+
+\paragraph{The rate.} For fixed $k$, $c_S=\Theta(k)=O(1)$ and the padded input has length $O(b)$, so the
+linked package has $U=O(b)$ and $gP=O(b)$, and \cref{imp:engine} evaluates the query in
+$2^{O(b/\sqrt{\log b})}$. The number of query tuples is $O_k(\beta^{6k})$, polynomial in $b$, and the batch is
+non-adaptive, so the generic machine builder gives a Turing machine with the rate of \cref{thm:twin}. This is
+the first half of \cref{thm:paper}. We emphasise that the proven shared-bit bound for $k$ copies is
+$U=O(k^2\beta)$; the true total is $\Theta(k\beta)$, but no theorem in the library states that, so the
+construction is subexponential in $b$ only for \emph{fixed} $k$, and we claim nothing uniform in $k$.
+
+\begin{remark}[admissibility is not used]\label{rem:adm}
+\Cref{prop:prec} and the rate hold for every fixed integer tuple $H$. Inadmissible tuples such as $(0,1)$ or
+$(0,2,4)$ need no special treatment: the count $\pi_H(N)$ is still computed exactly (it is simply small or
+zero). Admissibility is a hypothesis of the Hardy--Littlewood asymptotic, which we do not prove.
+\end{remark}
+
+\begin{example}[constellations]\label{ex:const}
+For $H=(0,2)$, $\pi_H(N)=\pi_2(N)$ is \cref{thm:twin}. For $H=(0,2,6)$ (an admissible triple), $k=3$ and the
+description uses three kernel copies linked to the base by $x=n,\,n+2,\,n+6$. For the prime quadruplet
+$H=(0,2,6,8)$, $k=4$. We verified the counts for these tuples numerically against direct enumeration for
+$N\le500$; they are not formalised.
+\end{example}
+
+% =====================================================================
+\section{Goldbach's count, on paper}\label{sec:goldbach}
+% =====================================================================
+
+In this section we treat $r(N)=\#\{(p,q)\text{ prime}:p+q=N\}$. Everything here is on paper.
+
+The Goldbach count is the same fibre product with a different base block: two prime slots $n_1,n_2\ge2$ linked
+by the single equation $n_1+n_2=N$, where $N$ is a constant of the description read from the input exactly as
+Ni reads his bound $N$. The base solutions are the pairs $(a,N-a)$ with $2\le a\le N-2$, and
+\[
+  r(N)=\sum_{\substack{a+c=N\\ a,c\ge2}}\onep(a)\,\onep(c)
+      =(-1)^2\sum_{a+c=N}\ \Bigl(\sum_{x,d,y}A(a,d,x,y)\Bigr)\Bigl(\sum_{x',d',y'}A(c,d',x',y')\Bigr).
+\]
+This is $k=2$, base-block size $O(1)$, and \cref{lem:fibre,prop:prec} apply with $\beta=b(N)$ (all arguments
+are $\le N$ and $k|V_N|=2|V_N|\le2N\le2^{\beta+1}\le2^{3\beta-1}$ for $\beta\ge1$). Adding the comparison
+$n_1\le n_2$ counts unordered partitions instead. Odd $N$ are allowed, where $r(N)=2\cdot\onep(N-2)$, and
+$N<4$ gives an empty base and $r=0$. The rate is $2^{O(b/\sqrt{\log b})}$ as before, giving the second half of
+\cref{thm:paper}.
+
+\begin{corollary}[on paper; conditional]\label{cor:gold}
+For a single even $N$, a deterministic machine decides in time $N^{o(1)}$ whether $N$ is a sum of two primes,
+by testing $r(N)>0$. With the input a pair $(N,P)$ (packed by a polynomial-time pairing into one number of bit
+length $O(b)$), a machine outputs $R(N;P)=\#\{p\le P:\ p,\ N-p\text{ prime}\}$ in time $N^{o(1)}$, and bisection
+on $P$ finds the smallest prime summand of $N$ in $b\cdot N^{o(1)}$.
+\end{corollary}
+
+\noindent Previously, the worst-case deterministic cost of deciding ``$N$ is a sum of two primes'' was about
+$N/\log N$ primality tests (no bound below this is known without assuming Goldbach). The bisection corollary
+needs the count machine to be a stepped program with polynomial-time steps, or the threshold to be carried in
+the query word; on paper this is routine, and it is not formalised. We stress again what this is not: it is a
+statement about \emph{one} $N$. It does not decide Goldbach's conjecture, and it does not verify Goldbach over
+a range $[4,X]$ faster than sieving (\cref{sec:limits}).
+
+% =====================================================================
+\section{What a reader must trust (for the machine-checked result)}\label{sec:statement}
+% =====================================================================
+
+A reader who wants to trust \cref{thm:twin} must check the following definitions and nothing else of ours.
+They are in the module \lean{TwinIndependent.MainResults}, which imports Mathlib only, and are copied verbatim
+from Ni's \lean{PrimeIndependent.MainResults}, so the machine model and the bound have the same shape as his
+\lean{primeCounting\_time}. We render Unicode as mathematics.
+\begin{alltt}\footnotesize
+def twinPrimeCount (N : \(\mathbb{N}\)) : \(\mathbb{N}\) :=
+  ((Finset.range (N + 1)).filter fun p => Nat.Prime p \(\wedge\) Nat.Prime (p + 2)).card
+def ExactTwinPrimeCounting : Prop :=
+  \(\exists\) (M : Turing.TM2ComputableAux Bool Bool) (C : \(\mathbb{N}\)),
+    (\(\forall\) i, Finite (M.tm.\(\Gamma\) i)) \(\wedge\)
+    \(\forall\) N : \(\mathbb{N}\), Outputs M (Nat.bits N) (Nat.bits (twinPrimeCount N)) (timeBound C N)
+\end{alltt}
+Here \lean{timeBound C N}${}=\lfloor C\cdot2^{\,C\cdot b/\sqrt{\log_2(b+2)}}\rfloor_+$ with
+$b=(\mathtt{Nat.bits}\ N).\mathtt{length}$, and \lean{Outputs} is Mathlib's \lean{TM2OutputsInTime} wrapped by
+\A's one-line statement definition, which we also trust:
+\begin{alltt}\footnotesize
+def Outputs (M : TM2ComputableAux Bool Bool) (x y : List Bool) (T : \(\mathbb{N}\)) : Prop :=
+  Nonempty (TM2OutputsInTime M.tm (x.map M.inputAlphabet.invFun)
+    (some (y.map M.outputAlphabet.invFun)) T)
+\end{alltt}
+The headline theorem, verbatim, is
+\begin{alltt}\footnotesize
+theorem TwinIndependent.twinPrimeCounting_time : TwinIndependent.ExactTwinPrimeCounting
+\end{alltt}
+Behind these are Mathlib's \lean{Nat.Prime}, \lean{Finset.range}, \lean{Finset.filter}, \lean{Nat.bits},
+\lean{TM2OutputsInTime}, \lean{Real.logb} and \lean{Real.sqrt}, from Mathlib \texttt{0df444a}. Note that the
+convention is $p\le N$ and that the partner $p+2$ may exceed $N$; the twin-prime conjecture, densities and
+the singular series do not occur in the statement. The constant $C$ is not tracked.
+
+What must be trusted is the Lean kernel, the Mathlib definitions just named, our \lean{twinPrimeCount} and
+\lean{ExactTwinPrimeCounting}, and \A's definition of \lean{Outputs}. \A's engine development, Ni's
+prime-counting development and our other twin modules are checked by the kernel; they are part of the checked
+closure, not of the trusted base.
+
+% =====================================================================
+\section{What the result does not give, and limitations}\label{sec:limits}
+% =====================================================================
+
+We state plainly what does not follow.
+
+\begin{itemize}
+\item \emph{No asymptotics, no infinitude.} \Cref{thm:twin,thm:paper} are exact counts up to a given $N$.
+They give no information about the Hardy--Littlewood density $\pi_2(N)\sim2\Pi_2 N/\log^2N$~\cite{HL23}, about
+whether $\pi_2(N)\to\infty$, or about Goldbach's conjecture for all $N$. A machine that outputs the exact
+count up to each $N$ says nothing about the limit.
+\item \emph{Goldbach on a range fails.} Verifying ``every even $N\le X$ is a sum of two primes'' is not a
+prime-pattern count: the indicator $\mathbf 1[r(N)=0]=\prod_{p\le N/2}(1-\onep(p)\onep(N-p))$ has an unbounded
+number of factors, and no bounded-degree polynomial in the indicator values equals it. So the method decides
+only one $N$ at a time, and verifying the range costs $\Theta(X)$ calls, no better than sieving. Likewise the
+count of exceptional even $N\le X$, and the maximal prime gap below $N$, are out of reach.
+\item \emph{Fixed $k$ only.} The proven shared-bit bound for $k$ copies is $U=O(k^2\beta)$ and nothing is
+proved uniformly in $k$; the exponent degrades at least linearly in $k$, so constellations with $k\to\infty$,
+and prime gaps of size $\asymp\log N$, are not covered.
+\item \emph{The general case rests on an unpublished proof.} \Cref{thm:paper} is an instance of Ni's general
+counting theorem, whose paper proof is a one-page sketch and whose Lean proof (\lean{admissible\_sums\_TM} in
+his ``development checkout'') is not present in his public release \texttt{v0.1-verified}; alternatively it
+follows from his per-query Theorems~2.6, 2.8 and Corollary~2.9 together with the fibre-product bookkeeping of
+\cref{sec:method}, which is itself on paper. Only the twin case is machine-checked.
+\item \emph{The twin result stands or falls with the pinned developments.} \Cref{thm:twin} rests on \A's Lean
+development of its claimed ETH refutation, which is under review, and on Ni's prime-counting development,
+which is unrefereed and asks for independent reproduction. Lean checks both as part of the twin proof, and the
+statement uses only Mathlib, our quoted definitions and \A's \lean{Outputs}.
+\item \emph{Build provenance.} The twin development is \lean{sorry}-free and reports only the three standard
+axioms; we cite this recorded verification and did \emph{not} rebuild it for this note (it was assembled on
+top of Ni's release from prebuilt Mathlib and upstream oleans, and, unlike the main theorems of this project,
+has not been independently re-checked here by a fresh \lean{leanchecker} replay). The disk budget of this
+session did not allow rebuilding Ni's or \A's developments.
+\item \emph{The algorithms are galactic.} The level needs $K^{40}\lesssim b$, the package constant is
+$2^{22}\cdot268$ for twins and larger for $k>2$, and $C$ is astronomical; the machines beat sieving only for
+astronomically large $N$ and use exponential space.
+\item \emph{No human has checked the work.} The Lean twin development, the on-paper extensions and this text
+were produced with AI assistance. No human expert has verified that \cref{sec:statement} lists everything a
+reader must trust, or that the on-paper arguments are correct.
+\end{itemize}
+
+% =====================================================================
+\section{Related work}\label{sec:related}
+% =====================================================================
+
+\paragraph{Counting primes and twin primes.} The prime-counting function is computed in $N^{2/3+o(1)}$ steps
+combinatorially and $N^{1/2+o(1)}$ analytically; both give the parity of $\pi$ as a by-product, and our
+parity note~\cite{TulPar26} computes $\pi(N)\bmod2$ in $N^{o(1)}$. For $\pi_2$, by contrast, enumeration
+($N^{1-o(1)}$) was the only known method~\cite{OeS}. \Ni~\cite{Ni26} computes $\pi(N)$ \emph{exactly} in
+$N^{o(1)}$ on \A's engine; his paper does not mention twin primes, Goldbach or constellations, and the
+present note is a corollary line of his method.
+
+\paragraph{The engines and formal proofs.} OpenAI~\cite{OpenAI26} and \A~\cite{Anthropic26} claim deterministic
+subexponential \#SAT algorithms with Lean developments, under review. Our earlier notes proved, in Lean on
+\A's engine, bounds of the form $2^{O(n/\sqrt{\log n})}$ for factoring~\cite{TulFac26} and for the parity of
+$\pi$~\cite{TulPar26}, building the network library that \Ni{} and this note reuse. As of the date of this
+note we found no other work deriving exact twin-prime or Goldbach counts from the engines; the twin-prime and
+Goldbach hits in a search of the Hexagon catalogue are analytic number theory, and the only prime-counting
+corollaries we found are Ni's own and this project's working notes.
+
+\paragraph{Conjectural context.} The Hardy--Littlewood $k$-tuple conjecture~\cite{HL23} predicts the density
+of admissible constellations; Zhang, Maynard and Tao (and the Polymath8 project) proved bounded gaps between
+primes. None of this is used or reproved here: our statements are about exact counts up to a finite $N$, not
+about asymptotics or infinitude.
+
+% =====================================================================
+\section{Conclusion}\label{sec:conclusion}
+% =====================================================================
+
+Ni's reduction of the prime indicator to a short sum of Ramanujan phases and certified analytic weights
+counts correlations as readily as primes: the count of a fixed prime constellation up to $N$ is a fibre
+product of copies of his kernel over a shared base variable, and the counting engine evaluates it in
+$2^{O(b/\sqrt{\log b})}$ for every fixed $k$. We carried the twin case to a machine-checked theorem,
+\lean{TwinIndependent.twinPrimeCounting\_time}, with the standard axioms only, on Ni's development; the general
+constellation and Goldbach counts are corollaries of the same method, on paper. The honest summary is that
+these are exact counts up to a given $N$, conditional on unrefereed developments, with astronomical constants
+and only the twin instance formalised; they say nothing about the infinitude of twin primes or the truth of
+Goldbach's conjecture. The source and the twin Lean development are in the public
+repository~\cite{TulsyanRepo26} at commit \texttt{\commit}.
+
+\section*{Acknowledgements}
+This work was done with AI assistance (Claude Code, Anthropic): the Lean twin development was assembled, and
+this text and the on-paper arguments were drafted, in sessions directed by the author. The twin theorem is
+checked by the Lean kernel on top of Ni's and Anthropic's developments; everything else awaits human expert
+review, and responsibility for any errors rests with the author. This note continues the project
+of~\cite{TulFac26,TulPar26} and depends entirely on the method of~\cite{Ni26}.
+
+\begin{thebibliography}{99}
+
+\bibitem{Anthropic26}
+Claude (Anthropic), \emph{A $2^{o(n)}$ time algorithm for {3-SAT}}, preprint dated 26~October 2026. Paper and
+Lean formalisation in the repository \url{https://github.com/anthropics/formal-math}, folder \texttt{eth};
+counting engine recorded as Hexagon \texttt{2610.00577}. We use the commit pinned in~\cite{TulFac26}.
+
+\bibitem{HL23}
+G.~H.~Hardy and J.~E.~Littlewood, \emph{Some problems of `Partitio numerorum'; {III}: On the expression of a
+number as a sum of primes}, Acta Math. \textbf{44} (1923), 1--70.\nr
+
+\bibitem{Lean4}
+L.~de Moura and S.~Ullrich, \emph{The {L}ean 4 theorem prover and programming language}, Automated
+Deduction -- CADE 28, Lecture Notes in Comput. Sci., vol. 12699, Springer, 2021, pp.~625--635.
+
+\bibitem{Mathlib20}
+The mathlib Community, \emph{The {L}ean mathematical library}, Proc. 9th ACM SIGPLAN International Conference
+on Certified Programs and Proofs (CPP 2020), 2020, pp.~367--381.
+
+\bibitem{Ni26}
+J.~Ni, \emph{Exact prime counting and deterministic prime finding in time $N^{o(1)}$}, Hexagon preprint
+\texttt{2612.00123v1}, 1~December 2026; announcement 15~November 2026. Lean development at
+\url{https://github.com/6teamFurina/prime-algorithm}, release \texttt{v0.1-verified}. Unrefereed.
+
+\bibitem{OeS}
+T.~Oliveira e Silva, \emph{Tables of values of $\pi(x)$ and of $\pi_2(x)$},
+\url{https://sweet.ua.pt/tos/primes.html} (``the only known way to count the number of twin prime pairs with
+$p\le x$\dots is to generate them all''), accessed for the project notes.\nr
+
+\bibitem{OpenAI26}
+OpenAI, \emph{The {E}xponential {T}ime {H}ypothesis is false}, preprint dated 17~October 2026, revised
+25~October 2026. Paper and Lean formalisation in the repository \url{https://github.com/openai/math}.
+
+\bibitem{TulFac26}
+V.~Tulsyan, \emph{An independent machine-checked proof of deterministic factoring in time
+$2^{O(n/\sqrt{\log n})}$, via the new $\#${SAT} algorithms}, preprint, November 2026; source in the directory
+\texttt{factoring-note/} of~\cite{TulsyanRepo26}.
+
+\bibitem{TulPar26}
+V.~Tulsyan, \emph{The parity of the prime-counting function in time $x^{o(1)}$, assuming the new $\#${SAT}
+algorithms}, preprint, November 2026; source in the directory \texttt{parity-note/} of~\cite{TulsyanRepo26}.
+
+\bibitem{TulsyanRepo26}
+V.~Tulsyan, \emph{eth-hamiltonicity: {L}ean 4 formalisation and research notes}, public repository
+\url{https://github.com/xennygrimmato/eth-hamiltonicity}, 2026; sources as of commit \texttt{\commit}.
+
+\end{thebibliography}
+
+% =====================================================================
+% CITATION / FACT CHECK (7 December 2026). Verified from this repository's own vetted notes and sources:
+%  Ni26        research/primes-rh/NI-2611.md and research/primes-constellations/notes.md: Hexagon
+%              2612.00123v1 (1 Dec 2026); announcement 15 Nov 2026 (alphaXiv
+%              "2611.sublinear-prime-counting-deterministic-finding"); repo github.com/6teamFurina/
+%              prime-algorithm, tag v0.1-verified = febd5a5; HEAD ddc47c2 (24 Nov). Builds on Anthropic's
+%              3-SAT formalisation and this project's library. AdmissibleTheorem.lean / admissible_sums_TM
+%              NOT in the public release (notes.md Section 7, 9).
+%  Twin Lean   research/next/lean-twins/README.md: TwinIndependent.twinPrimeCounting_time (module
+%              TwinIndependent.Solution); statement ExactTwinPrimeCounting in TwinIndependent.MainResults
+%              (Mathlib-only); timeBound C N = floor(C*2^(C*b/sqrt(log2(b+2))))_+, b = (Nat.bits N).length;
+%              axioms [propext, Classical.choice, Quot.sound]; sorry-free; modules TwinKernelDesc/Count/
+%              Query, TwinAlgorithm.TwinFormula/TwinQueryExpansion/TwinQueryFinal/TwinEnumeration/
+%              TwinMachine; Sanity: twinPrimeCount 5,100,1000 = 2,8,35 (reproduced here).
+%  Numerics    research/primes-constellations/notes.md Section 8 and check.out, and an independent recompute
+%              in this session (sympy): twinPrimeCount(5,100,1000)=2,8,35; pi2(500)=24; pi2(300)=19;
+%              r(300)=42; #{n<=40: n^2+1 prime}=12. All matched.
+%  Engine/library, TulFac26, TulPar26, OpenAI26, Anthropic26: as audited in the factoring and parity notes
+%              (those notes' own citation checks). HL23: standard; cited with dagger (not re-read here).
+%  OeS: quoted via research/primes-constellations/notes.md Section 7 (not re-fetched); cited with dagger.
+%  Repo commit: git rev-parse HEAD = d1ed31abf9186002d2adb9dbf0e2461259bf053c (7 Dec 2026).
+% =====================================================================
+
+\end{document}

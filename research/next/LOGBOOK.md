@@ -3815,3 +3815,39 @@ Machine-checked now (all sorry-free, standard axioms, Lean 4.36 + ports Mathlib)
 NOT machine-checked: concrete classical circuit for the JMV map (+ its size O(n)); wiring QLBArith into
 amplitude_TM_rate' and the Žák/NTIME diagonalisation (needs the bridge build — infeasible here);
 nothing compiled under lean/'s own v4.34.1 toolchain.
+
+---
+## 2026-12-07 — Prime-constellation note written up + Hexagon package (constellation-note/, submission 11)
+
+Wrote the short paper `constellation-note/main.tex` (+ built `main.pdf`, `docs/constellation-note.pdf`;
+pdflatex 3 passes, 0 errors, no undefined refs, 8 pages). It is a corollary line of Ni's exact π(N) method
+(Hexagon 2612.00123), not a new method. House style reused from `parity-note/` / `repnum-note/`.
+
+- Headline [L, cited not re-run]: exact twin-prime count π₂(N) on one TM in 2^{O(b/√log b)} —
+  `TwinIndependent.twinPrimeCounting_time` (`research/next/lean-twins/`, built on Ni's release
+  v0.1-verified by the fibre product of his four-kernel descriptor with a shifted copy, link x₇₂ = x₀+2),
+  axioms [propext, Classical.choice, Quot.sound], sorry-free. This is Finding 1 of the 24 Nov entry; I did
+  NOT rebuild lean-twins (disk; Ni's and Anthropic's developments not rebuilt) — the recorded 24 Nov
+  verification is cited. Unlike the project's main theorems, no fresh `leanchecker` replay was done here.
+  Flagged plainly in the paper's Limitations, in provenance.txt, and in README row P2.
+- Method [R]: the count of a fixed constellation {n+h₁,…,n+h_k} up to N is a fibre product of k copies of
+  Ni's prime kernel over a shared base, linked by the shifts (Lemma: fibre product). Precision does not grow
+  with k (Prop.: telescoping over indicators, true values 0/1, not over the 4 amplitude factors), so Ni's
+  β = b(N)+1 and his tables suffice for every fixed k. For fixed k, U = O(b), engine gives 2^{O(b/√log b)}.
+  Goldbach r(N) is the same with base block n₁+n₂=N, k=2. All ON PAPER, not formalised; conditional on Ni's
+  Thm 10.4 (its Lean proof not in his public release) or his per-query thms + the bookkeeping, and the engine.
+  Source for the math: `research/primes-constellations/notes.md` (H56 referee note), `NI-2611.md`.
+- NOT claimed (said so explicitly in the paper): any Hardy–Littlewood density, the infinitude of twin primes,
+  or Goldbach for all N. Exact counts up to a given N only. Admissibility of H is irrelevant to exactness
+  (it's a hypothesis of the asymptotic). Growing k not covered (proven bound U = O(k²β)); Goldbach over a
+  whole range [4,X] fails (unbounded product) — not accelerated.
+- Numerics reproduced this session (sympy, independent of check.py): twinPrimeCount(5,100,1000) = 2,8,35;
+  π₂(500) = 24; π₂(300) = 19; r(300) = 42; #{n ≤ 40 : n²+1 prime} = 12. Match notes §8 / check.out. Not part
+  of any proof.
+- Hexagon submission 11: `submission/hexagon/to-submit/11-constellation/` — zip (main.tex only), abstract.txt
+  (1730 chars), provenance.txt, INSTRUCTIONS.md (title; math.NT; cross cs.CC/cs.DS; MSC 11N05/11A41/11Y11/
+  68Q25/03B35; 11 tags; tools; formalizations empty), main.pdf preview. Fresh-unzip compile verified.
+- README row P2 appended; honest about twin (machine-checked, caveat: not re-replayed here) vs constellations
+  /Goldbach (on paper). No generative-model version names in any committed artifact.
+- Credit: method is Ni's; contributions are only (i) the machine-checked twin instance on his development and
+  (ii) the on-paper constellation/Goldbach write-up. No novelty overclaimed.

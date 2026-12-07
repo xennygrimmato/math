@@ -1,0 +1,22 @@
+This work was produced by Vaibhav Tulsyan in sessions with Claude Code (Anthropic). The Lean 4 twin-prime
+development, the on-paper arguments and the text were drafted by Claude under my direction. I chose the
+problem, directed the research, and reviewed the statement of the machine-checked theorem together with the
+paper's own account of what is machine-checked, what is proved on paper, what is assumed and what is checked
+numerically. The one result the paper labels machine-checked is the Lean theorem
+TwinIndependent.twinPrimeCounting_time (module TwinIndependent.Solution; statement ExactTwinPrimeCounting in
+TwinIndependent.MainResults): a finite-alphabet Mathlib Turing machine outputs the exact number of twin
+primes p <= N within the stated step bound. #print axioms shows only propext, Classical.choice and
+Quot.sound, and the twin sources contain no sorry and no axiom. The development is built on top of J. Ni's
+prime-counting development (release v0.1-verified), by a fibre product of his four-kernel descriptor with a
+shifted copy linked by x_72 = x_0 + 2. I did not rebuild Ni's or Anthropic's developments for this note, and
+I cite the recorded verification of the twin development rather than re-running it; unlike the main theorems
+of the wider project, the twin instance has not been independently re-checked here by a fresh leanchecker
+replay. The general prime-constellation count and the Goldbach count r(N) are proved on paper only, as
+corollaries of Ni's method, and are labelled as such; they are conditional on Ni's counting theorem (whose
+Lean proof is not in his public release) and on Anthropic's claimed #SAT algorithm. The numerical checks
+(Python, and Ni's own kernel parameters) are not part of any proof. No asymptotic, density or infinitude
+statement is claimed: the results are exact counts up to a given N. One AI review pass was carried out; no
+human expert has yet reviewed the work. All results are conditional on the 2026 refutations of the
+Exponential Time Hypothesis, which are under review. The Lean sources and this note are public at
+https://github.com/xennygrimmato/eth-hamiltonicity, committed at
+d1ed31abf9186002d2adb9dbf0e2461259bf053c.
