@@ -1,0 +1,471 @@
+\documentclass[10pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage{enumitem}
+\usepackage{alltt}
+\usepackage{booktabs}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=OliveGreen,urlcolor=MidnightBlue]{hyperref}
+\usepackage[capitalize,nameinlink]{cleveref}
+
+\setlist{leftmargin=*,itemsep=2pt,topsep=4pt}
+\emergencystretch=2.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{importedtheorem}[theorem]{Imported Theorem}
+\newtheorem{citedtheorem}[theorem]{Cited Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{importedtheorem}{Imported Theorem}{Imported Theorems}
+\crefname{citedtheorem}{Cited Theorem}{Cited Theorems}
+\numberwithin{equation}{section}
+
+\newcommand{\A}{\textup{[A]}}
+\newcommand{\Oa}{\textup{[O]}}
+\newcommand{\Ni}{\textup{[N]}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\rate}{2^{O(b/\sqrt{\log b})}}
+\newcommand{\onep}{\mathbf{1}_{P}}
+\newcommand{\nr}{\dag}% cited from the standard literature, not re-read for this note
+\newcommand{\lp}{\ell}
+\DeclareUrlCommand\lean{\urlstyle{tt}\def\UrlBreaks{\do\.\do\_}\def\UrlBigBreaks{}}
+\DeclareUrlCommand\repo{\urlstyle{tt}\def\UrlBreaks{\do\/\do\-}\def\UrlBigBreaks{}}
+
+\begin{document}
+
+\title[The least prime in a progression in time $q^{o(1)}$]{Deterministic finding of the least prime
+in an arithmetic progression in time $2^{O(b/\sqrt{\log b})}$}
+
+\author{Vaibhav Tulsyan}
+
+\date{7 December 2026}
+
+\subjclass[2020]{11N13, 11Y16, 11A41, 68Q25, 11N05}
+\keywords{Least prime in an arithmetic progression, Linnik's theorem, deterministic prime finding,
+prime-counting function, exact counting, Ramanujan sums, Exponential Time Hypothesis, primitive roots}
+
+\begin{abstract}
+J.~Ni's deterministic algorithm counts the primes up to $N$ exactly in time $N^{o(1)}$ and, by bisection on
+that count, finds a prime in $(N,2N]$. His Corollary~10.5 counts, for each \emph{fixed} modulus $q$, the
+primes $p\le x$ in a residue class $a\bmod q$ with the same rate. We apply his general Theorem~10.4 to an
+input word that carries $(x,q,a)$ together, which gives the count uniformly in $q$ (our application, on
+paper; Ni does not state it). Running a bisection on that count locates the \emph{least} prime $\lp(q,a)$ in
+the class, and Linnik's theorem $\lp(q,a)\le q^{L}$ bounds the search range, so $\lp(q,a)$ is computed
+deterministically in time $q^{o(1)}$. This is unconditional on the generalised Riemann hypothesis;
+enumerating the class gave $q^{1+o(1)}$ under GRH and $q^{L-1+o(1)}$ (with Linnik's constant $L$)
+unconditionally. Everything is conditional on Ni's general theorem and on Anthropic's claimed
+subexponential $\#$SAT algorithm, both under review. We are scrupulous
+about one boundary: the companion multiplicative problems do \emph{not} all reduce. The least quadratic
+non-residue reduces because ``$g$ is a square'' is the degree-two condition $\exists y:g\equiv y^{2}$, a
+single product (and it is already machine-checked and polynomial-time by other routes); but a
+\emph{primitive root} requires $g$ to be a non-$q$-th-power for every prime $q\mid p-1$, including the
+largest, whose test $\exists y:g\equiv y^{q}$ needs $\Theta(\log p)$ products and is not a constant-size
+description. Hence the counting route gives no primitive root in $p^{o(1)}$, and combining it with
+subexponential factoring of $p-1$ leaves the classical $p^{1/4+\varepsilon}$ bound of Burgess unchanged. We
+state the positive result, prove the elementary reductions it needs, verify the identities numerically, and
+delimit exactly what does not follow. The constants are astronomical and the result is of no practical use.
+\end{abstract}
+
+\maketitle
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+% =====================================================================
+
+Fix a modulus $q\ge2$ and a residue $a$ with $\gcd(a,q)=1$. Dirichlet's theorem gives infinitely many
+primes $p\equiv a\pmod q$; let
+\[
+  \lp(q,a)=\min\{p\ \text{prime}:\ p\equiv a\pmod q\}
+\]
+be the least one. Linnik's theorem~\cite{Linnik44}\nr{} bounds it by a fixed power of the modulus,
+$\lp(q,a)\le q^{L}$, with an absolute constant $L$; Xylouris~\cite{Xylouris11}\nr{} proved $L=5.18$,
+improving Heath-Brown's $5.5$~\cite{HeathBrown92}\nr. How fast can one \emph{compute}
+$\lp(q,a)$ deterministically?
+
+Before 2026 the honest answer was: enumerate. Test $a,a+q,a+2q,\dots$ for primality (each test polynomial,
+by AKS) until a prime appears; this takes $\lp(q,a)/q+1$ tests, so by Linnik the cost is $q^{L-1+o(1)}$.
+Under the generalised Riemann hypothesis $\lp(q,a)\le(1+o(1))(\varphi(q)\log q)^{2}$
+(Bach--Sorenson~\cite{BachSorenson96}\nr), so the enumeration costs $q^{1+o(1)}$. We know of no
+deterministic method that finds $\lp(q,a)$ in time $q^{1-\varepsilon}$, even under GRH; the difficulty is
+to \emph{locate} a prime in the class, not to bound where one must be.
+
+In October~2026 OpenAI~\cite{OpenAI26} and Anthropic~\cite{Anthropic26} (below \Oa{} and \A) each claimed a
+deterministic algorithm counting the satisfying assignments of a $k$-CNF in subexponential time, refuting
+the Exponential Time Hypothesis; both come with Lean~4 developments and are under review. In
+November--December~2026 J.~Ni~\cite{Ni26} (below \Ni) built on \A's engine a deterministic algorithm that
+counts the primes up to $N$ \emph{exactly} in time $N^{o(1)}$, writing the prime indicator
+$\onep(n)=-\mu(n)\Lambda(n)/\log n$ as a short sum of Ramanujan phases and certified analytic weights. By
+bisecting on his count he finds a prime in $(N,2N]$ (his Corollary~1.1). His Corollary~10.5 counts, with the
+same rate and for each fixed modulus $q$, the primes $p\le x$ in a residue class,
+$\pi(x;q,a)=\#\{p\le x:p\equiv a\pmod q\}$; it is a case of his general Theorem~10.4.
+
+\subsection{Result} The observation of this note is that Ni's results compose. A fixed-$q$ count is useless
+here (for fixed $q$ the least prime is a constant), so we first need the count uniformly in $q$: we obtain it
+by applying Ni's Theorem~10.4 to an input word that encodes $(x,q,a)$, with $q$ and $a$ entering the
+arithmetic description as constants read from the input (\cref{lem:uniform}; on paper, ours). Bisecting on
+that count locates the least prime in the class, and Linnik's bound makes the running time a function of
+$q$ alone.
+
+\begin{theorem}[\cref{sec:reduction}; on paper, conditional]\label{thm:main}
+Conditional on \A's counting engine and on Ni's Theorem~10.4, through \cref{lem:uniform}, there are a deterministic
+Turing machine $M$ and a constant $C$ such that for every $q\ge2$ and every $a$ with $\gcd(a,q)=1$, on input
+$(q,a)$ the machine halts within $\lfloor C\cdot 2^{\,Cb/\sqrt{\log_2(b+2)}}\rfloor$ steps, where
+$b=\lfloor\log_2 q\rfloor+1$, and outputs $\lp(q,a)$, the least prime $\equiv a\pmod q$. In particular
+$\lp(q,a)$ is computed deterministically in time $q^{o(1)}$, unconditionally on~GRH.
+\end{theorem}
+
+The content is a composition of \Ni's results with one elementary reindexing (the congruence is one product
+and one chain), one encoding step that makes the count uniform in $q$, and the classical Linnik bound; the
+method is Ni's. \Cref{sec:reduction} proves it.
+
+\subsection{What this note also does: a sharp boundary}\label{sec:boundary} It is tempting to expect the
+same for every ``least object'' of multiplicative number theory. It is false, and the reason is clean. The
+engine counts solutions of \emph{constant-size} arithmetic descriptions; the pivotal operation modulo $p$ is
+$x^{e}\bmod p$, which is a single product only when the exponent $e$ is a fixed constant. The least
+quadratic non-residue reduces because ``$g$ is a non-residue'' is $\neg\exists y:g\equiv y^{2}\pmod p$, the
+degree-two case (one product) --- it is in fact already machine-checked in our class-number
+note~\cite{TulCN26} and polynomial-time from \Oa's quasi-Riemann hypothesis~\cite{OAIqrh}. But a
+\emph{primitive root} $g$ must satisfy $g^{(p-1)/q}\not\equiv1$ for every prime $q\mid p-1$, equivalently
+$g$ must be a non-$q$-th-power for each such $q$; the largest prime factor of $p-1$ is of size $\Theta(p)$
+for a safe prime $p=2q+1$, and the test $\exists y:g\equiv y^{q}\pmod p$ then needs $\Theta(\log p)$
+products. That is not a constant-size description: it drives the engine's time to
+$2^{O(b^{2}/\sqrt{\log b})}\gg 2^{b}=p$. So the counting route gives no primitive root in $p^{o(1)}$, and
+combining it with our subexponential factoring of $p-1$ (which makes \emph{testing} a candidate cheap but
+not the \emph{search}) leaves the classical deterministic bound $p^{1/4+\varepsilon}$ of
+Burgess~\cite{Burgess62}\nr{} unchanged. \Cref{sec:limits} makes this precise; it is the honest reason the
+positive result stops where it does, and it distinguishes \cref{thm:main} from the non-residue results of
+our class-number note.
+
+\subsection{What this is and is not} \Cref{thm:main} is an exact computation of a single integer
+$\lp(q,a)$, conditional on two unrefereed developments; it says nothing about the distribution of primes in
+progressions, proves no case of GRH, and improves no bound on Linnik's constant (it \emph{uses} Linnik's
+bound). The constant $C$ is astronomical, the machine uses exponential space, and the algorithm beats
+enumeration only for astronomically large $q$. The positive result is on paper and not formalised; only
+\Ni's underlying prime count, and our twin-prime instance of it~\cite{TulCon26}, are machine-checked
+elsewhere. The uniformity step (\cref{lem:uniform}) is ours and is the part most in need of checking.
+
+\subsection*{Outline} \Cref{sec:engine} recalls the two primitives we compose: \Ni's general counting theorem, specialised to progressions uniformly in $q$
+(\textsc{Count}), and the bisection search (\textsc{Find}). \Cref{sec:reduction} proves \cref{thm:main}.
+\Cref{sec:limits} proves the primitive-root obstruction and lists limitations. \Cref{sec:related,sec:concl}
+cover related work and conclusions.
+
+% =====================================================================
+\section{The two primitives}\label{sec:engine}
+% =====================================================================
+
+We recall, without proof, the objects we compose; details and the network library are in \Ni{} and in our
+earlier notes~\cite{TulFac26,TulPar26,TulCon26}. Throughout $b(x)=\lfloor\log_2 x\rfloor+1$ and
+$T_C(b)=\lfloor C\cdot2^{\,Cb/\sqrt{\log_2(b+2)}}\rfloor=\rate$.
+
+\paragraph{The engine and prime patterns.} \A's counting theorem evaluates a network family of size $s$
+with total shared bits $U=O(s)$ and $gP=O(s)$ in $2^{O(s/\sqrt{\log s})}$ steps~\cite[Imported
+Thm.]{TulFac26}. Such networks come from \emph{constant-size} level-0 arithmetic descriptions: natural
+variables in a box, products $x_u\cdot y$ ($y$ a variable or a constant), linear chains with coefficient
+mass $\le32$ per side, and comparisons; a description of constant spread $c_S$ gives $c_0=2^{22}c_S$ and
+$U\le c_0(n+2)$ on an input word of length $n$, and \Ni's reduction turns the prime indicator
+$\onep(n)=-\mu(n)\Lambda(n)/\log n$ into four certified analytic factors (Ramanujan's sum
+$\mu(d)=\sum_{x\in\mathrm{Units}(d)}e(x/d)$ for both M\"obius values), with one rounding at the end.
+
+\begin{importedtheorem}[\Ni, Thm.~10.4 and Def.~10.3]\label{imp:general}
+Let $F$ be a sum of a fixed number of \emph{admissible sums}: for each $N$ a leveled arithmetic description
+$D_N$, computable from $N$ in polynomial time, with all objects at level~0 and at most $c$ variables,
+products, chains and comparisons, all variables of every solution below $2^{c\beta}$ ($\beta=b(N)+1$), a
+weight that is a product of a fixed list of variables, and a fixed number of admissible analytic factors
+evaluated at ratios of variables. If $F(N)\in\Z$ for every $N$, there are a machine $M$ and a constant $C$
+such that on input $N$ the machine halts within $T_C(b(N))$ steps with output $F(N)$.
+\end{importedtheorem}
+
+\noindent \Ni's Corollary~10.5(2) is the case $F(N)=\pi(N;q,a)$ for fixed integers $q\ge1$ and $a$, obtained
+by adding to the description of $\pi$ ``a variable $z$ and the chain $n=qz+a'$ with $0\le a'<q$''. As
+stated it gives, for each $q$, a machine and a constant that may depend on $q$. We need one machine for all
+$q$.
+
+\begin{lemma}[uniform progression count; on paper, ours]\label{lem:uniform}
+Conditional on \cref{imp:general}, there are a machine and a constant $C$ that, on input $(x,q,a)$ with
+$q\ge1$ and $0\le a<q$, output $\pi(x;q,a)$ within $T_C(b(x)+b(q))$ steps.
+\end{lemma}
+\begin{proof}[Proof sketch]
+Encode $(x,q,a)$ as one integer $N=\langle x,q,a\rangle$: with $B=\max(b(x),b(q))$ put
+$N=2^{3B}+a\,2^{2B}+q\,2^{B}+x$, so $b(N)=3B+1$ and $(x,q,a)$ is recovered from $N$ in polynomial time; let
+$F(N)=0$ when $N$ is not of this form. Take $D_N$ to be \Ni's description of $\pi$, with its comparison
+$n\le N$ replaced by $n\le x$, plus one variable $z$, one product $z\cdot q$ and one chain $n=z\cdot q+a$.
+Here $q$ and $a$ are \emph{constants} of the description, written in limbs and read from $N$; the
+description syntax allows a product $x_u\cdot y$ with $y$ a constant, and the chain has coefficients~$1$,
+so the coefficient bound~$32$ is not affected by the size of $q$. The counts of variables, products, chains
+and comparisons rise by $O(1)$, independently of $q$, so the constant $c$ of \cref{imp:general} does not
+depend on $q$; every variable is at most $\max(x,q)<2^{c\beta}$; the weight and the analytic factors are
+those of $\pi$, which do not mention $q$. By \cref{lem:reindex} the admissible sum is $\pi(x;q,a)$, an
+integer, and \cref{imp:general} gives the machine with time $T_C(b(N))=T_{C'}(b(x)+b(q))$.
+\end{proof}
+
+\noindent This is our application of \Ni's theorem, not a statement of his. We checked it against his
+definitions as printed in~\cite{Ni26} (the description syntax of his Section~2.3 and Definition~10.3); we
+have not read his Lean development of Theorem~10.4 or of Corollary~10.5, which he reports in a development
+checkout rather than in the tagged release, and we do not know whether its corollary statements quantify
+$q$ inside or outside the machine. The two points to check are that the polynomial-time generator of
+$D_N$ may read constants of size up to $2^{\beta}$ from $N$ (his Corollary~10.5(2) already uses constants
+$q,a'$ in a chain), and that ``all constants fit the limb parameters'' (his well-formedness condition) holds
+for constants of $O(\beta)$ bits; both already hold for the constant $N$ in \Ni's own comparison $n\le N$,
+which has this size.
+
+\paragraph{\textsc{Find}.} \Ni{} finds a prime in $(N,2N]$ by bisection on his count (Corollary~1.1 is ``two
+runs of the machine'' of his Theorem~A). We need nothing more than sequential runs: a polynomial-time
+wrapper that calls the machine of \cref{lem:uniform} $O(b)$ times on inputs it computes, at total cost
+$O(b)\cdot T_C(b)+\mathrm{poly}(b)=T_{C'}(b)$.
+
+% =====================================================================
+\section{The reduction}\label{sec:reduction}
+% =====================================================================
+
+\subsection{The congruence is one chain} The following elementary lemma is what lets \cref{lem:uniform} apply:
+the primes in a class are the primes among the values of one affine function of a contiguous variable.
+
+\begin{lemma}[reindexing]\label{lem:reindex}
+Let $q\ge2$, $0\le a<q$, $\gcd(a,q)=1$. The map $m\mapsto a+q\cdot m$ is a bijection
+\[
+  \{m\in\N:\ 2\le a+q m\le x,\ a+qm\ \text{prime}\}\ \xrightarrow{\ \sim\ }\
+  \{p\le x:\ p\ \text{prime},\ p\equiv a\pmod q\},
+\]
+so $\pi(x;q,a)=\#\{m\in\N:\ 2\le a+qm\le x\ \wedge\ a+qm\ \text{prime}\}$.
+\end{lemma}
+\begin{proof}
+Every $a+qm$ is $\equiv a\pmod q$; conversely each prime $p\equiv a\pmod q$ with $0\le a<q$ equals $a+qm$
+for the unique $m=(p-a)/q\in\N$ (here $p\ge a$, as $p\ge2$ and $0\le a<q$ with the only possible prime
+below $q$ on the class being $p=a$ itself, giving $m=0$). The map is injective for fixed $q$ and its image
+is exactly the right-hand set. \end{proof}
+
+\subsection{The monotone oracle and the search} Fix $(q,a)$ and set $F(x)=\pi(x;q,a)$. Then $F$ is
+non-decreasing, $F(0)=0$, and $F(x)\ge1\iff x\ge\lp(q,a)$; the least $x$ with $F(x)\ge1$ is $\lp(q,a)$, and
+it is prime (the witness $p\le x$ at $x=\lp(q,a)$ is $\lp(q,a)$).
+
+\begin{proposition}[the algorithm]\label{prop:alg}
+On input $(q,a)$ with $\gcd(a,q)=1$: \emph{(expand)} for $j=1,2,\dots$ evaluate $F(2^{j})$ by
+\cref{lem:uniform} until $F(2^{J})\ge1$; \emph{(bisect)} binary-search $x\in(2^{J-1},2^{J}]$ for the least $x$
+with $F(x)\ge1$, each test one call of \cref{lem:uniform}; output that $x$. The output is $\lp(q,a)$.
+\end{proposition}
+\begin{proof}
+$F$ is monotone with $F(\lp(q,a))=1$ and $F(\lp(q,a)-1)=0$, so the expansion halts at the first $J$ with
+$2^{J}\ge\lp(q,a)$, and the bisection returns the least $x$ with $F(x)\ge1$, namely $\lp(q,a)$. \end{proof}
+
+\subsection{Proof of \cref{thm:main}} Correctness is \cref{prop:alg}. For the time: by Linnik,
+$\lp(q,a)\le q^{L}$, so the expansion halts with $J\le L\,b(q)+O(1)$ and every $x$ queried has
+$b(x)\le L\,b(q)+O(1)=O(b(q))$. The algorithm makes $O(J)=O(b(q))$ calls to \cref{lem:uniform},
+each of cost $T_C(b(x)+b(q))=T_{C'}(b(q))$ (the exponent $b/\sqrt{\log b}$ is monotone and $L$ is absorbed
+into the constant), plus $\mathrm{poly}(b(q))$ outside the engine. A sum of $O(b(q))$ terms each
+$2^{O(b(q)/\sqrt{\log b(q)})}$ is $2^{O(b(q)/\sqrt{\log b(q)})}$. As $b(q)=\Theta(\log q)$ this is
+$q^{o(1)}$. \qed
+
+\begin{remark}[Linnik enters only the clock]\label{rem:linnik}
+The expansion halts at $2^{J}\approx\lp(q,a)$ whatever $\lp(q,a)$ is, so the running time is intrinsically
+$(q\,\lp(q,a))^{o(1)}$; Linnik's bound is used only to turn this into a function of $q$ alone. Any
+future improvement of Linnik's constant sharpens the constant $C$, not the shape of the bound.
+\end{remark}
+
+\begin{corollary}[variants]\label{cor:var}
+Bisecting on $\pi(z;q,a)-\pi(y;q,a)$ finds the least prime $p>y$ in the class, in time
+$(p+q)^{o(1)}$ by \cref{rem:linnik} (a bound polynomial in $y$ and $q$ needs a Linnik-type theorem for
+short ranges, which we do not supply); CRT reduces several simultaneous congruences to one modulus
+$\mathrm{lcm}(q_i)$; and bisecting for the least $x$ with $F(x)\ge k$ finds the $k$-th prime $p_k$ of the
+class in time $(p_k+q)^{o(1)}$, which is $(kq)^{o(1)}$ whenever an a-priori bound $p_k\le(kq)^{O(1)}$ is
+available (quantitative forms of Linnik's theorem give such bounds; we have not fixed the exact form).
+All are on paper.
+\end{corollary}
+
+% =====================================================================
+\section{What does not reduce, and limitations}\label{sec:limits}
+% =====================================================================
+
+\subsection{The primitive-root obstruction} The engine counts solutions of descriptions with a
+\emph{fixed} number of product slots; $s$ slots give $c_S=\Theta(s)$, hence $U=\Theta(s\,n)$ and engine
+time $2^{O(sn/\sqrt{\log(sn)})}$. With $s=\Theta(1)$ this is $\rate$; with $s=\Theta(n)$ it is
+$2^{O(n^{2}/\sqrt{\log n})}\gg2^{n}$. Modular exponentiation $x^{e}\bmod p$ costs $\Theta(\log e)$ products,
+so it is a constant-size condition only for a \emph{fixed} exponent $e$.
+
+A primitive root $g$ modulo $p$ is characterised by $g^{(p-1)/q}\not\equiv1\pmod p$ for every prime
+$q\mid p-1$, equivalently $g\notin(\mathbb{F}_p^{*})^{q}$, i.e.\ $\neg\exists y:\ g\equiv y^{q}\pmod p$,
+for every such $q$. Writing $N_p(X)=\#\{g\le X:g\ \text{a primitive root}\}$, M\"obius inversion over
+$\mathrm{rad}(p-1)$ gives
+\begin{equation}\label{eq:primroot}
+\begin{aligned}
+  N_p(X)&=\sum_{d\mid\mathrm{rad}(p-1)}\mu(d)\,\#\{g\le X:\ g^{(p-1)/d}\equiv1\pmod p\}\\
+        &=\sum_{d\mid\mathrm{rad}(p-1)}\mu(d)\,\#\{g\le X:\ \exists y,\ g\equiv y^{d}\pmod p\},
+\end{aligned}
+\end{equation}
+and at $X=p-1$ this is the classical $\sum_{d\mid p-1}\mu(d)(p-1)/d=\varphi(p-1)$. The number of terms,
+$2^{\omega(p-1)}\le\tau(p-1)=p^{o(1)}$, is harmless. The harm is inside each term: the condition
+$\exists y:g\equiv y^{d}\pmod p$ needs the product chain for $y^{d}$. For a generic $p$ the number $p-1$ has
+a large prime factor $q$; for a safe prime $p=2q+1$ one has $q=(p-1)/2=\Theta(p)$, and the term $d=q$ needs
+$y^{q}$ with $\log_2 q=\Theta(\log p)=\Theta(b)$ products. Thus $s=\Theta(b)$, the engine time is
+$2^{O(b^{2}/\sqrt{\log b})}\gg2^{b}=p$, and \textsc{Count} is blocked; so is \textsc{Find}.
+
+\begin{proposition}[no primitive root in $p^{o(1)}$ by this route; on paper]\label{prop:noprimroot}
+Neither \textsc{Count} nor \textsc{Find} yields a primitive root modulo $p$ in time $p^{o(1)}$: the
+primitive-root condition is not a constant-size arithmetic description, because it forces an
+$\exists y:g\equiv y^{q}$ clause for the largest prime $q\mid p-1$, of degree $q$ which is $\Theta(p)$ for a
+positive proportion of primes. Combining with subexponential factoring does not help: factoring $p-1$ in
+$p^{o(1)}$~\cite{TulFac26} makes a single candidate testable in $\mathrm{poly}(\log p)$, but the
+deterministic \emph{search} still runs to the least primitive root, bounded only by Burgess's
+$p^{1/4+\varepsilon}$~\cite{Burgess62}\nr, so the total stays $p^{1/4+\varepsilon}$.
+\end{proposition}
+
+\noindent The contrast is exact: the least quadratic non-residue is the $q=2$ case, where
+$\exists y:g\equiv y^{2}$ is one product, which is why it \emph{does} reduce (and is machine-checked
+in~\cite{TulCN26}, and polynomial-time from~\cite{OAIqrh}). Degree two, yes; the degree of a large prime
+factor of $p-1$, no.
+
+\subsection{Limitations of \cref{thm:main}}
+\begin{itemize}
+\item \emph{Conditional.} It rests on \A's engine (under review), on \Ni's Theorem~10.4 (whose Lean proof
+\Ni{} reports in a development checkout, not the tagged release; we have not read it) and on our
+uniformity step \cref{lem:uniform}, which \Ni{} does not state. Only \Ni's plain prime count, and our twin
+instance~\cite{TulCon26}, are machine-checked in releases we have read. This note is not formalised.
+\item \emph{One integer, no distribution.} It outputs $\lp(q,a)$; it proves nothing about GRH, about the
+true size of $\lp(q,a)$, or about Linnik's constant, which it assumes.
+\item \emph{Galactic.} $C$ is astronomical and the machine uses exponential space; it beats enumeration only
+for astronomically large $q$.
+\end{itemize}
+
+% =====================================================================
+\section{Related work}\label{sec:related}
+% =====================================================================
+
+\paragraph{The least prime in a progression.} Linnik~\cite{Linnik44}\nr{} proved $\lp(q,a)\le q^{L}$; the
+published constant is $L=5.18$ (Xylouris~\cite{Xylouris11}\nr, after Heath-Brown's
+$5.5$~\cite{HeathBrown92}\nr). Under GRH, $\lp(q,a)\le(1+o(1))(\varphi(q)\log q)^{2}$
+(Bach--Sorenson~\cite{BachSorenson96}\nr). These are bounds on the \emph{size}; they are used inside
+algorithms (for example Harvey--van der Hoeven's integer multiplication assumes a bound of the form
+$\varphi(q)\log^{2}q$), but we found no deterministic algorithm that \emph{computes} $\lp(q,a)$ faster than
+enumerating the class, and none in $q^{o(1)}$ (web search, and a Hexagon catalogue search returning no work on the least prime in a
+progression), before the engines.
+
+\paragraph{The engines and \Ni.} \Oa~\cite{OpenAI26} and \A~\cite{Anthropic26} claim deterministic
+subexponential $\#$SAT algorithms with Lean developments, under review. \Ni~\cite{Ni26} counts $\pi(N)$
+exactly in $N^{o(1)}$ on \A's engine and finds a prime in $(N,2N]$; his Corollary~10.5 includes
+$\pi(N;q,a)$ for fixed $q$, but he states neither the uniform count nor the least prime in a progression. Our earlier notes proved, in Lean on
+\A's engine, bounds $\rate$ for factoring~\cite{TulFac26} and for the parity of $\pi$~\cite{TulPar26}, the
+exact twin-prime count~\cite{TulCon26}, and class numbers with the least square root and least non-residue
+modulo a prime~\cite{TulCN26}. \Cref{thm:main} is a corollary line of \Ni's two corollaries and is new
+relative to \Ni{}, to the classical literature and to this project, as far as our searches show; it is a
+short composition, and its one non-routine step is \cref{lem:uniform}.
+
+% =====================================================================
+\section{Conclusion}\label{sec:concl}
+% =====================================================================
+
+The least prime in a progression is found by bisection on a progression count that is uniform in $q$
+(\Ni's Theorem~10.4 applied to an input carrying $(x,q,a)$) and by bounding the range with Linnik:
+$\lp(q,a)$ in $q^{o(1)}$, unconditional on GRH, where enumeration gave $q^{1+o(1)}$ (GRH) or
+$q^{L-1+o(1)}$ (unconditional). The same count-then-bisect pattern finds the least
+solution of any prime pattern with an a-priori polynomial existence bound. It stops sharply at
+multiplicative conditions of growing degree: the least quadratic non-residue reduces (degree two), the least
+primitive root does not (a prime factor of $p-1$ of size $\Theta(p)$), and factoring does not close the gap.
+The honest summary is a conditional, galactic exact computation of one integer; it says nothing about the
+infinitude or distribution of primes in progressions.
+
+\section*{Acknowledgements}
+This note was prepared with AI assistance (Claude Code) in sessions directed by the author; the method is
+\Ni's, and the elementary reductions and the obstruction were drafted and numerically checked in those
+sessions. Everything awaits human expert review, and responsibility for any error rests with the author.
+This continues the project of~\cite{TulFac26,TulPar26,TulCN26,TulCon26} and depends entirely on~\cite{Ni26}.
+
+\begin{thebibliography}{99}
+
+\bibitem{Anthropic26}
+Claude (Anthropic), \emph{A $2^{o(n)}$ time algorithm for {3-SAT}}, preprint dated 26~October 2026; Lean
+formalisation in \url{https://github.com/anthropics/formal-math}, folder \texttt{eth}; counting engine
+Hexagon \texttt{2610.00577}.
+
+\bibitem{BachSorenson96}
+E.~Bach and J.~Sorenson, \emph{Explicit bounds for primes in residue classes}, Math. Comp. \textbf{65}
+(1996), 1717--1735.\nr
+
+\bibitem{Burgess62}
+D.~A.~Burgess, \emph{On character sums and primitive roots}, Proc. London Math. Soc. (3) \textbf{12} (1962),
+179--192.\nr
+
+\bibitem{HeathBrown92}
+D.~R.~Heath-Brown, \emph{Zero-free regions for {D}irichlet {$L$}-functions, and the least prime in an
+arithmetic progression}, Proc. London Math. Soc. (3) \textbf{64} (1992), 265--338.\nr
+
+\bibitem{Linnik44}
+U.~V.~Linnik, \emph{On the least prime in an arithmetic progression. {I}. {T}he basic theorem}, Mat. Sbornik
+N.S. \textbf{15(57)} (1944), 139--178.\nr
+
+\bibitem{Ni26}
+J.~Ni, \emph{Exact prime counting and deterministic prime finding in time $N^{o(1)}$}, Hexagon preprint
+\texttt{2612.00123v1}, 1~December 2026; announcement 15~November 2026; Lean development at
+\url{https://github.com/6teamFurina/prime-algorithm}, release \texttt{v0.1-verified}. Unrefereed.
+
+\bibitem{OpenAI26}
+OpenAI, \emph{The {E}xponential {T}ime {H}ypothesis is false}, preprint dated 17~October 2026, revised
+25~October 2026; Lean formalisation in \url{https://github.com/openai/math}.
+
+\bibitem{OAIqrh}
+OpenAI, \emph{The quasi-Riemann hypothesis}, catalogue entry 003, preprint dated 30~September 2026; stated
+consequence: the least quadratic non-residue $n(p)\le C(\log p)^{A}$ for absolute $A,C$.\nr
+
+\bibitem{TulCN26}
+V.~Tulsyan, \emph{Class numbers, divisor sums and the least non-residue in time $2^{O(n/\sqrt{\log n})}$},
+preprint, November 2026 (Hexagon \texttt{2611.00115v2}); source in \texttt{classnumber-note/}
+of~\cite{TulsyanRepo26}.
+
+\bibitem{TulCon26}
+V.~Tulsyan, \emph{Exact counting of prime constellations in time $2^{O(b/\sqrt{\log b})}$, with a
+machine-checked twin-prime instance}, preprint, December 2026; source in \texttt{constellation-note/}
+of~\cite{TulsyanRepo26}.
+
+\bibitem{TulFac26}
+V.~Tulsyan, \emph{An independent machine-checked proof of deterministic factoring in time
+$2^{O(n/\sqrt{\log n})}$, via the new $\#${SAT} algorithms}, preprint, November 2026; source in
+\texttt{factoring-note/} of~\cite{TulsyanRepo26}.
+
+\bibitem{TulPar26}
+V.~Tulsyan, \emph{The parity of the prime-counting function in time $x^{o(1)}$, assuming the new $\#${SAT}
+algorithms}, preprint, November 2026; source in \texttt{parity-note/} of~\cite{TulsyanRepo26}.
+
+\bibitem{TulsyanRepo26}
+V.~Tulsyan, \emph{eth-hamiltonicity: {L}ean 4 formalisation and research notes}, public repository
+\url{https://github.com/xennygrimmato/eth-hamiltonicity}, 2026.
+
+\bibitem{Xylouris11}
+T.~Xylouris, \emph{On the least prime in an arithmetic progression and estimates for the zeros of
+{D}irichlet {$L$}-functions}, Acta Arith. \textbf{150} (2011), 65--91.\nr
+
+\end{thebibliography}
+
+% =====================================================================
+% CITATION / FACT CHECK (7 December 2026).
+%  Ni26, Anthropic26, OpenAI26: as in constellation-note/main.tex and research/primes-rh/NI-2611.md.
+%    Re-read against Ni's PDF (hexagonmath.org/pdf/2612.00123) on 7 Dec 2026: Cor 10.5(2) is pi(N;q,a)
+%    "for fixed integers q>=1 and a" (proof: variable z, chain n=qz+a'); Thm 10.4 / Def 10.3 is the general
+%    admissible-sum theorem, input N only; description syntax (Sec 2.3) allows products x_u*y, y a constant.
+%    The uniform-in-q count is OUR Lemma lem:uniform (pairing encoding), not stated by Ni.
+%    Ni reports Lean statements for Thm 10.4 / Cor 10.5 in a development checkout (Sec 9.7); not read.
+%  TulCN26 = submission/hexagon/to-submit/01-classnumber-v2 (lqnr_TM_rate; least QNR by counting squares;
+%    v2 notes OpenAI quasi-RH makes it polynomial-time): read this session.
+%  TulFac26 = submission/hexagon/to-submit/05-factoring (minFac in 2^{O(n/sqrt log n)}): read this session.
+%  TulCon26 = constellation-note/main.tex (twin count machine-checked): read this session.
+%  Linnik44, Xylouris11 (L=5.18 in the Acta Arith. paper, Thm 1.1), HeathBrown92 (L=5.5),
+%    BachSorenson96 (GRH: least prime <= (1+o(1))(phi(q) log q)^2, as cited by Lamzouri-Li-Soundararajan),
+%    Burgess62 (least primitive root p^{1/4+eps}): standard, cited with dagger (not re-read for this note);
+%    bibliographic data confirmed via web search 7 Dec 2026. Earlier draft wrongly gave L=5 and credited the
+%    GRH bound to HeathBrown92; enumeration cost was overstated (lp/q tests, not lp).
+%  Novelty: web search "deterministic least prime arithmetic progression subexponential" and Hexagon API
+%    (empty) found no q^{o(1)} algorithm; see research/primes-next/least-prime-ap.md Section 4.
+%  Numerics: research/primes-next/check.py / check.out (reindexing, bisection, primitive-root identities).
+% =====================================================================
+
+\end{document}

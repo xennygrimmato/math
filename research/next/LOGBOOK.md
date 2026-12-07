@@ -3948,3 +3948,23 @@ Corrected the last sentence of notes.md §6 accordingly (the D7 paper never made
 Verified here: BoundedError.lean (Mathlib-only, 11 lemmas, arithmetic cores only) recompiled, 0 warnings,
 axioms ⊆ {propext, Classical.choice, Quot.sound}; all six cited arXiv IDs resolve to the named papers.
 Theorems B/C/P are unreviewed by a second reader.
+
+## 7 Dec 2026 (night) — primes-next: least prime in a progression, after review
+
+Agent output: `research/primes-next/` (survey, least-prime-ap.md, primitive-roots.md, check.py, LeastPrimeAP.lean)
+and `primes-next-note/` (6 pp). Claim: the least prime ≡ a (mod q) is computed deterministically in q^{o(1)},
+conditional on the engine and on Ni, unconditional on GRH.
+Review against Ni's PDF (hexagonmath.org/pdf/2612.00123) found overclaims, now fixed:
+- Ni's Cor 10.5(2) is π(N;q,a) for FIXED q only. For fixed q the least prime is a constant, so the result
+  needs a uniform count. The note now derives it as OUR Lemma lem:uniform: Ni's Thm 10.4 / Def 10.3 applied to
+  an input N=⟨x,q,a⟩, with q,a constants of the description and the congruence one product z·q plus one chain
+  (a chain with coefficient q would break the bound of 32). On paper, ours, unreviewed; Ni's Lean for
+  Thm 10.4 / Cor 10.5 is reported only in a development checkout, not read.
+- Prior art was overstated: enumeration costs ℓ/q tests, so q^{L−1+o(1)} unconditionally, q^{1+o(1)} under
+  GRH (bound from Bach–Sorenson 1996, not Heath-Brown 1992); published Xylouris constant is 5.18, not 5.
+- FIND is just sequential machine runs; the k-th-prime variant had a wrong justification (Brun–Titchmarsh).
+- "Attacks Linnik's constant" removed: the result uses Linnik's theorem.
+Correction boxes are at the top of survey.md and least-prime-ap.md. Verified: check.py reruns, ALL CHECKS
+PASSED; LeastPrimeAP.lean (Mathlib-only, 3 elementary lemmas: count monotone, count>0 ⇔ least solution ≤ x)
+compiles, axioms ⊆ {propext, Classical.choice, Quot.sound}; paper fresh-compiles, 0 errors, no overfull, 6 pp.
+Honest size: a short composition of Ni's theorem with one encoding step and Linnik. Not packaged for Hexagon.
