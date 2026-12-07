@@ -1,5 +1,15 @@
 # The fine-grained quantum simulation ceiling (strong-simulation upper bound)
 
+> **Correction (7 Dec 2026, after review).** Two statements below are stronger than what is proved:
+> 1. The theorem holds only when the input-length side condition `log₂(|code|+2) ≤ (twoCount C' + 2)^{9/10}`
+>    holds. `QLBArith.side_condition` discharges it only in the row-C regime (G ≥ 2ℓ/a), not for every
+>    circuit: a circuit with few two-qubit gates and very many one-qubit gates violates it. "Every Clifford+T
+>    circuit" in §1 must be read with that condition; outside it only the trivial bound applies.
+> 2. The δ-form (§2) adds nothing as a class statement: poly-size acceptance is in EXP unconditionally
+>    (BQP ⊆ PP ⊆ PSPACE). It is a sanity check on the step bound, not a result.
+> Also: `sc_ceiling_core` mentions no Turing machine; the machine-level statement is on paper (§4 already says
+> the `Outputs`-level theorem is not compiled). The Lean lemmas and their axiom audit are unaffected.
+
 Companion note to `notes.md`. Logarithms are base 2. `G = twoCount C` is the number of
 two-qubit gates of a Clifford+T circuit `C`.
 

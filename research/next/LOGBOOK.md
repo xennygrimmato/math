@@ -3912,3 +3912,16 @@ reproved). Explicit gate count: twoCount(bigCircuit) ≤ 9·twoCount W + 18·(o�
 (constant c₀ = 18·2^(d+2)). 9 lemmas, sorry-free, axioms ⊆ {propext, Classical.choice,
 Quot.sound} (four depend only on {propext, Quot.sound}) — independently recompiled through
 the full AcceptanceSemantic→…→RowCCircuit→JMVEncoder chain and axiom-audited here.
+
+## 2026-12-07 — CORRECTION to the two entries above (sim ceiling; JMV encoder)
+A review pass (while writing the row-C paper) found two overclaims in my entries and commit messages
+adb1eef / 0151e22. The Lean results and axiom audits are unaffected; the prose was too strong.
+- JMV gate count: rowC_fromJMV_twoCount is ≤ 9·twoCount W + 18·(o·2^(d+2)) + (9(v+w)+2u+55). The 9w term
+  is NOT O(n): w is the ancilla count of the guessed circuit W, bounded only by its description size. The cause
+  is rev_compile_twoCount (≤ 6s+o), which charges all 3(v+w)+3 encoder outputs. So the Lean count alone does
+  not give the linear overhead 9s + O(n) the time budget needs; that sharper count is on paper only (drop
+  untouched qubits / charge only the 3v+3 outputs that copy anything). Open: a small Lean lemma tightening
+  the encoder bound to 3v+3 outputs would close this.
+- Sim ceiling: holds only under the input-length side condition, which QLBArith.side_condition discharges
+  only in the row-C regime (G ≥ 2ℓ/a), not for every circuit. The δ-form "BQP ⊆ EXP" is known unconditionally
+  (BQP ⊆ PSPACE) and is only a sanity check. sim-ceiling.md now carries a correction box.
