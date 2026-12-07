@@ -3886,3 +3886,29 @@ package (`hexagon-survey-note.zip` = main.tex only, fresh-unzip compile verified
 INSTRUCTIONS.md page count 16 → 17). abstract.txt/provenance.txt unchanged (abstract still accurate).
 The master `submission/hexagon/hexagon-submit-all.zip` was NOT rebuilt — it should be regenerated to
 pick up the refreshed 04-survey package.
+
+## 2026-12-07 — Quantum sim ceiling machine-checked (SimCeiling.lean, commit adb1eef)
+Added the strong-simulation UPPER-bound companion to row C: a deterministic classical
+machine decides acceptance of any G-two-qubit-gate Clifford+T circuit in 2^{O(G/√log G)}
+steps (exact, zero-error), with a δ-form giving poly-size acceptance ∈ EXP (BQP⊆EXP at
+two-qubit-gate granularity). Rests on the already-verified amplitude_TM_rate' (hypothesis
+sc_AmpSpec, a byte-for-byte subset of its bridge signature), so it inherits conditionality
+on the 2026 ETH refutations; it is NOT a new separation. 13 lemmas, sorry-free, axioms
+⊆ {propext, Classical.choice, Quot.sound} — independently recompiled from source and
+axiom-audited here (not just trusting the subagent). The Outputs-level theorem is a
+one-line bridge corollary, doc-commented (bridge unbuildable in-container). Note:
+research/quantum-lb/sim-ceiling.md.
+
+## 2026-12-07 — JMV encoder: row-C circuit layer reduced to the single imported hypothesis JMVData (JMVEncoder.lean)
+Compiled the imported JMV depth-O(1) decision-tree local-reduction family (imp:jmv) into the
+reversible classical encoder and composed with the committed rowC_*/dc_*/rev_dc_* pieces.
+Decision-tree model + verified single-tree compiler (jmv_build/_out/_pres), family compiler
+(jmv_famWire_spec, jmv_famSize_le: size ≤ o·2^(d+2)), and capstone theorems rowC_fromJMV,
+rowC_fromJMV_soundness, rowC_fromJMV_twoCount with ALL hypotheses explicit. This discharges
+hpos/hspos; the ONLY remaining open hypothesis of the row-C circuit layer is now JMVData
+itself (the existence of the succinct decision-tree reduction — legitimately imported, not
+reproved). Explicit gate count: twoCount(bigCircuit) ≤ 9·twoCount W + 18·(o·2^(d+2)) +
+(9(v+w)+2u+55) = 9·twoCount W + O(n) with d=O(1), matching the paper's linear overhead
+(constant c₀ = 18·2^(d+2)). 9 lemmas, sorry-free, axioms ⊆ {propext, Classical.choice,
+Quot.sound} (four depend only on {propext, Quot.sound}) — independently recompiled through
+the full AcceptanceSemantic→…→RowCCircuit→JMVEncoder chain and axiom-audited here.
