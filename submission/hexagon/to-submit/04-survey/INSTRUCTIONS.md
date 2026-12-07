@@ -1,13 +1,13 @@
 # Hexagon submission 4: survey note
 
-Files in this folder: `hexagon-survey-note.zip` (upload this), `abstract.txt` (paste), `provenance.txt` (paste if you choose "some"), `preview.pdf` (what the compiled paper should look like, 16 pages).
+Files in this folder: `hexagon-survey-note.zip` (upload this), `abstract.txt` (paste), `provenance.txt` (paste if you choose "some"), `preview.pdf` (what the compiled paper should look like, 17 pages).
 
 ## Steps
 
 1. Go to https://hexagonmath.org and sign in with your ORCID iD.
 2. Click **Submit a work**. New accounts may deposit once per UTC day; check the queue in `../README.md`.
 3. **Upload** `hexagon-survey-note.zip`. When asked for the main file, choose `main.tex`.
-4. **Preview**: wait for the compile preview. It should show **16 pages**. If it reports an error, send Claude a screenshot.
+4. **Preview**: wait for the compile preview. It should show **17 pages**. If it reports an error, send Claude a screenshot.
 5. Fill in the form fields below, in order.
 6. **Contributors**: yourself only. AI systems are listed under tools, not as contributors.
 7. **Declarations** (your decisions; see the section below).

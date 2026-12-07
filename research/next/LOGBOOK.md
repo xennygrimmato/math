@@ -3851,3 +3851,38 @@ pdflatex 3 passes, 0 errors, no undefined refs, 8 pages). It is a corollary line
   /Goldbach (on paper). No generative-model version names in any committed artifact.
 - Credit: method is Ni's; contributions are only (i) the machine-checked twin instance on his development and
   (ii) the on-paper constellation/Goldbach write-up. No novelty overclaimed.
+
+---
+## 2026-12-07 — Survey note: engaged three new Hexagon entrants (survey-note/, submission 04)
+
+Updated `survey-note/main.tex` ("What survives the ETH refutations?") to engage three recent Hexagon
+entrants. Each abstract was fetched and confirmed before citing (title/authors/claim verified on
+hexagonmath.org/abs/<ID>); no row status changed, no new A/B rows — the three are placed as follow-up
+items in the discussion/related-work, keeping the existing map and counts intact.
+
+- `hexagon:2612.00702v1` (7 Dec 2026) — T. C. van der Zanden, "Computing the treewidth of planar
+  graphs in time 2^{O(√n log log n)}". AI-generated, NOT Lean-verified; cites the refutation
+  ecosystem (Anthropic 3-SAT, OpenAI, MIT "ETH is dead, long live SH") but is an independent
+  graph-theoretic improvement over 2^{O(√n log n)}, not a consequence of the refutations. Added to
+  the "New algorithms" paragraph (sec:related) + bibitem `vdZanden26`.
+- `hexagon:2612.00123v1` (1 Dec 2026) — J. Ni, "Exact prime counting and deterministic prime finding
+  in time N^{o(1)}". Cites our parity note (2611.00116 / TulsyanP26) and uses the counting engine;
+  reported Lean-verified (not reviewed here). Added to the parity-of-π(x) item in sec:new as the
+  "what newly becomes possible" follow-up (it gives both the value of π(N) and prime finding, which
+  our parity note did not) + bibitem `Ni26`. [This is the same Ni work noted in the 24 Nov entry;
+  now cited at its Hexagon deposit.]
+- `hexagon:2612.00692v1` (7 Dec 2026) — Q. Peng and P. Wu, "Exact Counting Constraint Satisfaction
+  Problems in Prime-Field Rank Logic". A descriptive-complexity (logical) lower bound for counting
+  CSP with NO complexity-class assumption. Added to the "Counting and quantum" subsection (sec:areas)
+  as an example of a lower bound untouched by the refutations because it never rested on a SAT
+  hypothesis + bibitem `PengWu26`.
+
+The "ETH is dead, long live SH" slogan is already the verbatim title of the MIT Hardness Group paper
+cited as `MIT26` (arXiv:2611.02650); no fake citation added.
+
+Build: pdflatex ×2, 0 errors, no undefined references/citations; all three new keys resolve. Paper
+grew 16 → 17 pages. Refreshed `survey-note/main.pdf`, `docs/survey-note.pdf`, and the 04-survey
+package (`hexagon-survey-note.zip` = main.tex only, fresh-unzip compile verified; `preview.pdf`;
+INSTRUCTIONS.md page count 16 → 17). abstract.txt/provenance.txt unchanged (abstract still accurate).
+The master `submission/hexagon/hexagon-submit-all.zip` was NOT rebuilt — it should be regenerated to
+pick up the refreshed 04-survey package.

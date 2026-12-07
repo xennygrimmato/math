@@ -543,7 +543,10 @@ and the Chinese remainder theorem. Vega~\cite{Vega26} shows, unconditionally, th
 computable in $\mathrm{FP}^{\Sigma_2^{\mathrm P}}$, a statement of a different kind.
 \item \emph{The parity of $\pi(x)$}~\cite{TulsyanP26}: $\pi(x)\bmod2$, and the parity of the number
 of primes in any interval $[A,B]$, in time $2^{O(n/\sqrt{\log n})}=x^{o(1)}$. Machine-checked. It
-gives neither prime finding nor the value of $\pi(x)$.
+gives neither prime finding nor the value of $\pi(x)$; Ni~\cite{Ni26}, which cites this note,
+subsequently obtains both, computing the exact value of $\pi(N)$ and deterministically finding a
+prime in $(N,2N]$ in time $N^{o(1)}$ through the counting engine (reported Lean-verified; not
+reviewed here).
 \item \emph{Further sparse problems, conjectured and not claimed}~\cite{TulsyanRepo26}: Steiner
 Tree, FVS, Connected VC and DS, Max-Leaf; the line $T(x,1)$ of the Tutte plane (forests counted by
 size) on sparse graphs, which is the line Brand, Dell and Roth~\cite{BrandDellRoth19} show
@@ -660,8 +663,13 @@ density, and local encodings handle sparse permanents, perfect matchings and the
 of the Tutte plane. The non-local cases need internal results: Hamiltonian cycles are machine-checked under \HA{}
 (B16), while forests, the line $T(x,1)$, are conjectured under \HA{} and claimed by Wu and Wang
 under Theorem~D.1 of \Oa{} (B17). Dense permanents,
-and the Tutte plane on dense graphs, are untouched. For the quantum statements (B18) the same split
-appears: sparse Clifford+T circuits fall under \HA, while dense or average-case conjectures
+and the Tutte plane on dense graphs, are untouched. A different kind of counting lower bound is
+untouched for a different reason: Peng and Wu~\cite{PengWu26} characterise, in prime-field rank
+logic, exactly which sets of characteristics let fixed-point logic with counting define every bit
+of the homomorphism count $\lvert\mathrm{Hom}(\cdot,B)\rvert$, and obtain a logical lower bound for
+the undefinable cases with no complexity-class assumption. Such descriptive-complexity separations
+never rested on a hypothesis about SAT, so the refutations leave them intact. For the quantum
+statements (B18) the same split appears: sparse Clifford+T circuits fall under \HA, while dense or average-case conjectures
 survive~\cite[\S6]{TulsyanQ26}.
 
 % =====================================================================
@@ -708,7 +716,11 @@ and B24 use their results.
 weighted sums, Nguyen~\cite{Nguyen26} decides binary CSP with a sublinear treewidth exponent on one
 class of graphs, Rudich and Rousseau~\cite{RR26} and Shunia~\cite{Shu26} factor, Wu and Wang count
 feedback vertex sets~\cite{WW26f} and extend the circuit lower bound to larger gate
-bases~\cite{WW26c}, and Li~\cite{Li26} speeds up learning of local hypothesis classes. Our own notes
+bases~\cite{WW26c}, and Li~\cite{Li26} speeds up learning of local hypothesis classes. van der
+Zanden~\cite{vdZanden26} computes the treewidth of a planar graph in $2^{O(\sqrt n\log\log n)}$,
+improving the earlier $2^{O(\sqrt n\log n)}$ by graph-theoretic means (noose simplification and
+boundaried-graph signatures); the note cites the refutation ecosystem but is not a consequence of
+it, and is AI-generated and not machine-checked. Our own notes
 count Hamiltonian cycles~\cite{Tulsyan26}, Eulerian circuits~\cite{TulsyanE26} and quantum
 amplitudes~\cite{TulsyanQ26}, compute class numbers and lattice-point counts~\cite{TulsyanCN26} and
 the parity of $\pi(x)$~\cite{TulsyanP26}, factor~\cite{TulsyanF26}, and machine-check OpenAI's
@@ -792,8 +804,9 @@ this note (\cref{sec:sources}), and no row is now secondary. Rows marked \Fol{} 
 primary statement. Rows marked \Inf{} are our inferences and are argued only in the reason column.
 B8 omits later diameter tradeoffs. \A{} reports more than $800$ papers with results proved only
 under ETH or a hypothesis implying it. A novelty search of arXiv and Hexagon on 5~November 2026 added
-row A34, the notes in A23--A25 and the follow-up works of \cref{sec:related}; the literature is
-moving fast, and we may have missed others.
+row A34, the notes in A23--A25 and the follow-up works of \cref{sec:related}; a further search on
+7~December 2026 added the follow-up algorithms of van der Zanden and Ni and the logical lower bound
+of Peng and Wu. The literature is moving fast, and we may have missed others.
 \item \emph{Our written arguments are not machine-checked.} \Cref{prop:frontier} and the
 observations (iv)--(v) of \cref{sec:new} are short written arguments, produced with AI assistance
 and not machine-checked or reviewed by a human expert. Only the results so labelled in
@@ -1117,6 +1130,10 @@ T.~Morimae and S.~Tamaki, \emph{Fine-grained quantum computational supremacy}, a
 T.~T.~Nguyen, \emph{A sublinear treewidth exponent for binary constraint satisfaction}, Hexagon
 preprint hexagon:2611.00004v1, 2~November 2026, \url{https://hexagonmath.org/abs/2611.00004}.
 
+\bibitem{Ni26}
+J.~Ni, \emph{Exact prime counting and deterministic prime finding in time $N^{o(1)}$}, Hexagon
+preprint hexagon:2612.00123v1, 1~December 2026, \url{https://hexagonmath.org/abs/2612.00123}.
+
 \bibitem{ODo26}
 R.~O'Donnell, \emph{Some exposition of ``{T}he {E}xponential {T}ime {H}ypothesis is false''}, Hexagon
 preprint hexagon:2610.00572v1, 27~October 2026, \url{https://hexagonmath.org/abs/2610.00572}.
@@ -1135,6 +1152,10 @@ OpenAI, \emph{Deterministic {P}olynomial {F}actorization over {P}rime {F}ields},
 OpenAI, \emph{The {E}xponential {T}ime {H}ypothesis is false}, preprint dated 17~October 2026,
 revised 25~October 2026. Paper and Lean formalisation in the repository
 \url{https://github.com/openai/math}.
+
+\bibitem{PengWu26}
+Q.~Peng and P.~Wu, \emph{Exact counting constraint satisfaction problems in prime-field rank logic},
+Hexagon preprint hexagon:2612.00692v1, 7~December 2026, \url{https://hexagonmath.org/abs/2612.00692}.
 
 \bibitem{PW10}
 M.~P{\v{a}}tra{\c{s}}cu and R.~Williams, \emph{On the possibility of faster {SAT} algorithms}, Proc.
@@ -1216,6 +1237,11 @@ pp.~2:1--2:17; arXiv:1601.04743.
 \bibitem{Wil05}
 R.~Williams, \emph{A new algorithm for optimal 2-constraint satisfaction and its implications},
 Theoret. Comput. Sci. \textbf{348} (2005), no.~2--3, 357--365.
+
+\bibitem{vdZanden26}
+T.~C.~van der Zanden, \emph{Computing the treewidth of planar graphs in time
+$2^{O(\sqrt n\log\log n)}$}, Hexagon preprint hexagon:2612.00702v1, 7~December 2026,
+\url{https://hexagonmath.org/abs/2612.00702}.
 
 \bibitem{Vega26}
 F.~Vega, \emph{Class numbers of imaginary quadratic orders in the polynomial hierarchy}, Hexagon
