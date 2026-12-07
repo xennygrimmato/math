@@ -46,7 +46,7 @@
 \newcommand{\amp}[3]{\langle #1|#2|#3\rangle}
 \newcommand{\tc}{\operatorname{tc}}
 \newcommand{\hc}{\operatorname{hc}}
-\newcommand{\commit}{7efc7b208ddbd9a562e8405590d0c05c01e01dea}
+\newcommand{\commit}{cf78cf22e89f189cd6a97ddfe3aa662da0c2c05c}
 \newcommand{\nr}{\dag}% cited from the standard literature, not re-read for this note
 % Lean names: typewriter, with line breaks allowed after '.' and '_'.
 \DeclareUrlCommand\lean{\urlstyle{tt}\def\UrlBreaks{\do\.\do\_}\def\UrlBigBreaks{}}
@@ -248,7 +248,7 @@ overhead. We do not regard it as a substantial result.
 hypothesis, and what is on paper. Every Lean theorem named there is \lean{sorry}-free and its
 \texttt{\#print axioms} output is contained in $\{$\lean{propext}, \lean{Classical.choice},
 \lean{Quot.sound}$\}$; the sources are in \repo{lean/EthFollowup/Quantum/} of our
-repository~\cite{TulsyanRepo26} at commit \texttt{7efc7b2}, mirrored byte for byte in
+repository~\cite{TulsyanRepo26} at commit \texttt{cf78cf2}, mirrored byte for byte in
 \repo{lean-bridge-anthropic/bridge/EthFollowup/Quantum/}, with namespace
 \lean{EthFollowup.Quantum}. Build provenance is in \cref{sec:lean}. Every row, including the
 machine-checked ones, enters the theorems only together with the claimed refutations: the circuit layer
@@ -271,13 +271,13 @@ Detector soundness for an \emph{arbitrary} $W$; completeness for an exact $W$ (\
 Exact Toffoli over $\{H,T,T^\dagger,\mathrm{CNOT}\}$; the AND step & MC & \lean{dc_toffoli_perm}, \lean{rev_toffoli_op}, \lean{dc_R_perm}\\
 $\sum_jp_D(j)=2^u\cdot$ one amplitude; zero forces satisfiability (given an encoder) & MC & \lean{dc_sum_pD_eq_amplitude}, \lean{dc_soundness_amplitude}, \lean{dc_completeness_amplitude}\\
 Classical straight-line circuits compile to reversible Clifford+T circuits & MC & \lean{rev_compile_spec}, \lean{rev_compile_twoCount}, \lean{rev_dc_EncSpec}\\
-Decision-tree family of the local reduction compiled; the sum identity and soundness from it; $\tc\le9\tc(W)+18\,o\,2^{d+2}+9(v+w)+2u+55$ (\cref{prop:layer}) & MC$^{\ast}$ (\lean{JMVData}) & \lean{rowC_fromJMV}, \lean{rowC_fromJMV_soundness}, \lean{rowC_fromJMV_twoCount}; \lean{JMVData} is the output of the imported reduction, \cref{imp:jmv}\\
+Decision-tree family of the local reduction compiled; the sum identity and soundness from it; $\tc\le9\tc(W)+18\,o\,2^{d+2}+9v+2u+55$ (\cref{prop:layer}) & MC$^{\ast}$ (\lean{JMVData}) & \lean{rowC_fromJMV}, \lean{rowC_fromJMV_soundness}, \lean{rowC_fromJMV_twoCount'}; \lean{JMVData} is the output of the imported reduction, \cref{imp:jmv}\\
 Time budget: $\sqrt{\log}$ cancellation, side condition at the minimal gate count, total bound, small-error copy count & MC & \lean{rate_exponent_le}, \lean{exists_rate_eps}, \lean{side_condition}, \lean{total_bound_le}, \lean{small_error_copies}\\
 Exact amplitude machine (\Tq) & MC & \lean{amplitude_TM_rate'} (published in \Tq; rests on \A's development)\\
 Ceiling: exact integer acceptance test and gate budget (\cref{thm:ceiling}) & MC$^{\ast}$ (\lean{sc_AmpSpec}) & \lean{sc_ceiling_core}, \lean{sc_pacc_zero_iff}, \lean{sc_pacc_one_iff}, \lean{sc_gate_budget_le}; \lean{sc_AmpSpec} is the first conjunct of \lean{amplitude_TM_rate'}\\
 $\delta$-form inequality (\cref{cor:delta}) & MC & \lean{sc_delta_exponent}, \lean{sc_delta_step_bound}\\
 Ceiling as a statement about a Turing machine & Paper & one-line corollary of \lean{amplitude_TM_rate'}, recorded in the doc-comment of \lean{sc_ceiling_core}; not compiled\\
-Gate count without the $9w$ term (\cref{rem:w}) & Paper & the per-output fact is in \lean{rev_compile_twoCount}'s proof; the aggregate is not stated in Lean\\
+No term in the ancilla number $w$ (\cref{rem:w}) & MC & \lean{jt_compile_twoCount}, \lean{jt_nOut_dcOuts}, \lean{jt_dc_twoCount}\\
 \Cref{thm:exact}: $L_0\in\ENP$, the nondeterministic verifier, its running time on a Turing machine, \v{Z}\'ak's contradiction & Paper & \cref{sec:proof}; conditional on $(\mathrm{H}_{\mathrm{A}})$, \cref{imp:hier,imp:jmv}\\
 \Cref{thm:small}: the $k$-copy detector and the threshold test & Paper & \cref{sec:small}; only the arithmetic \lean{small_error_copies} is MC\\
 Why this route stops before bounded error; the $2^{-\ell/r}$ trade-off & Paper & \cref{sec:small}; a discussion, not a theorem\\
@@ -405,10 +405,10 @@ $\mathrm{var}$ and $\mathrm{sgn}$. For every circuit $W$ on $v+w$ qubits with ou
 explicit Clifford+T circuit $B=B(J,W)$ and basis states $\mathrm{in},\mathrm{out}$ with
 \[
   \sum_{j\in\{0,1\}^u}p_D(j)=2^u\,\amp{\mathrm{out}}{B}{\mathrm{in}},
-  \qquad \tc(B)\le9\,\tc(W)+18\,o\,2^{d+2}+9(v+w)+2u+55,
+  \qquad \tc(B)\le9\,\tc(W)+18\,o\,2^{d+2}+9v+2u+55,
 \]
 and $\amp{\mathrm{out}}{B}{\mathrm{in}}=0$ implies that $a_W$ satisfies every clause. Moreover
-$\tc(B)\ge2u$. \textup{(\lean{rowC_fromJMV}, \lean{rowC_fromJMV_twoCount},
+$\tc(B)\ge2u$. \textup{(\lean{rowC_fromJMV}, \lean{rowC_fromJMV_twoCount'},
 \lean{rowC_fromJMV_soundness}; the lower bound from \lean{twoCount_eprCircuit}.)}
 \end{proposition}
 
@@ -421,21 +421,23 @@ with each AND realised by the exact $7$-$T$ Toffoli~\cite[\S4.3]{NC00}\nr{} ($6$
 The detector $D$ is $\mathrm{Enc}$, then three copies of $W$ on disjoint registers, then three CNOTs and two
 Toffolis that write ``all three literals false'' into a flag (\lean{dc_R_perm}). By \cref{lem:acc} applied
 to $D$ with that flag, $p_D(j)$ is one amplitude, and by \cref{lem:epr} the sum over $j$ is one amplitude
-of $B$. The counts are $\tc(\mathrm{Enc})\le6g+3(v+w)+3$ (\lean{rev_dc_counts}) and
+of $B$. The counts are $\tc(\mathrm{Enc})\le6g+3v+3$ (\lean{jt_dc_twoCount}; see \cref{rem:w}) and
 $\tc(B)\le9\tc(W)+3\tc(\mathrm{Enc})+2u+46$ (\lean{dc_twoCount_bigCircuit}).
 \end{proof}
 
-\begin{remark}[The $9w$ term]\label{rem:w}
-The term $9(v+w)$ in the machine-checked count contains the ancilla number $w$ of $W$, which can be as large
-as the description budget. It comes from the loose bound $\tc\le6g+o'$ of the compiler, where $o'=3(v+w)+3$
-counts all output qubits of the encoder. In the compiler an output qubit that copies no wire, which is the
-case for the $3w$ ancilla positions, emits no gate (this per-output fact is proved inside
-\lean{rev_compile_twoCount}), so the true count has $3v+3$ in place of $3(v+w)+3$ and
+\begin{remark}[No dependence on the ancilla number]\label{rem:w}
+The guessed circuit $W$ may use $w$ ancillas, up to the description budget, so a gate count with a term in
+$w$ would not be $O(n)$. The bound of \cref{prop:layer} has none. The compiler's general bound
+$\tc\le6g+o'$ (\lean{rev_compile_twoCount}) charges each of its $o'=3(v+w)+3$ output qubits, but an output
+that copies no wire emits no gate, so $\tc\le6g+(\text{number of copying outputs})$
+(\lean{jt_compile_twoCount}); and exactly $3v+3$ of the encoder's outputs copy a wire, for every $w$
+(\lean{jt_nOut_dcOuts}). Hence, with $d=O(1)$ and $o,v,u=O(n)$,
 \[
-  \tc(B)\le9\,\tc(W)+c_0\,n\qquad\text{for a constant $c_0$ depending only on $d$ and $a_1$.}
+  \tc(B)\le9\,\tc(W)+c_0\,n\qquad\text{for a constant $c_0$ depending only on $d$ and $a_1$,}
 \]
-This sharper aggregate is proved on paper only; the time budget of \cref{sec:proof} needs it, because the
-machine-checked form is $O(n)$ only when $w=O(n)$.
+machine-checked modulo \lean{JMVData} (\lean{rowC_fromJMV_twoCount'}). This is the form the time budget of
+\cref{sec:proof} uses. The ancillas still enlarge the register and the description length; those enter only
+through the input-length side condition, which the proof of \cref{thm:exact} checks.
 \end{remark}
 
 % =====================================================================
@@ -592,10 +594,10 @@ steps instead. The ceiling is therefore \emph{not} a bound of $2^{O(G/\sqrt{\log
 % =====================================================================
 
 The modules are in \repo{lean/EthFollowup/Quantum/} of~\cite{TulsyanRepo26} at commit
-\texttt{7efc7b2} (full hash in the bibliography), with axiom-audit files \repo{*Axioms.lean}:
+\texttt{cf78cf2} (full hash in the bibliography), with axiom-audit files \repo{*Axioms.lean}:
 \repo{AcceptanceStructural} and \repo{AcceptanceSemantic} (\cref{lem:acc}); \repo{EPRSum}
 (\cref{lem:epr}); \repo{Detector} and \repo{DetectorCircuit} (\cref{lem:det}, the Toffoli, the AND step,
-the EPR glue); \repo{ReversibleEncoder} (the compiler); \repo{RowCCircuit} and \repo{JMVEncoder}
+the EPR glue); \repo{ReversibleEncoder} (the compiler); \repo{RowCCircuit}, \repo{JMVEncoder} and \repo{JMVTight}
 (\cref{prop:layer}); \repo{QLBArith} (the time budget); \repo{SimCeiling} (\cref{thm:ceiling,cor:delta}).
 They are written against the circuit semantics of \Tq{} (\repo{Circuit.lean}: gate matrices over
 $\mathbb C$, the circuit matrix as an ordered product, \lean{amplitude}, \lean{twoCount}, \lean{hcount}),
@@ -609,8 +611,7 @@ assumed. \lean{sc_AmpSpec} is the amplitude equation of \lean{amplitude_TM_rate'
 
 \emph{What is not formalised.} The Turing-machine wrapper (the nondeterministic machine of
 \cref{sec:proof}, its encoding of $B$, the multitape simulation of the amplitude machine), the use of
-\cref{imp:hier}, the membership $L_0\in\ENP$, the $k$-block circuit of \cref{sec:small}, the sharper count
-of \cref{rem:w}, and the machine statement of \cref{thm:ceiling}. Assembling these needs the bridge project
+\cref{imp:hier}, the membership $L_0\in\ENP$, the $k$-block circuit of \cref{sec:small}, and the machine statement of \cref{thm:ceiling}. Assembling these needs the bridge project
 (\repo{lean-bridge-anthropic/}), which contains \A's development and \lean{amplitude_TM_rate'}; it could
 not be built in the environment in which these modules were written, for lack of disk.
 
@@ -689,8 +690,8 @@ related items are those above. This is a search, not a proof of priority.
 $(\mathrm{H}_{\mathrm{A}})$, in Lean through the soundness of \A's development for
 \lean{amplitude_TM_rate'}. Expert review of the manuscripts is pending.
 \item \emph{The theorems are on paper.} \Cref{thm:exact,thm:small} are not machine-checked. Their circuit
-layer is, modulo \lean{JMVData}; the Turing-machine wrapper, the use of \cref{imp:hier,imp:jmv}, the sharper
-count of \cref{rem:w}, and the small-error circuit are not.
+layer is, modulo \lean{JMVData}; the Turing-machine wrapper, the use of \cref{imp:hier,imp:jmv} and the small-error
+circuit are not.
 \item \emph{Build provenance.} The modules were compiled outside the repository's pinned toolchain and have
 had no fresh \lean{leanchecker} replay (\cref{sec:lean}).
 \item \emph{What is bounded.} A classical $\ENP$ language, against Clifford+T circuits, at zero or

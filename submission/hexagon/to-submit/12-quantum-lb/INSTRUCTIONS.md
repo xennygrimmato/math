@@ -6,13 +6,12 @@ Files in this folder: `hexagon-quantum-lb-note.zip` (upload this), `abstract.txt
 
 ## Before uploading
 
-Nothing to do for the upload itself. The paper cites the repository at commit `7efc7b2`
-(`7efc7b208ddbd9a562e8405590d0c05c01e01dea`), the HEAD when this package was built, which contains all the
+Nothing to do for the upload itself. The paper cites the repository at commit `cf78cf2`
+(`cf78cf22e89f189cd6a97ddfe3aa662da0c2c05c`), the HEAD when this package was built, which contains all the
 Lean modules the paper names (`lean/EthFollowup/Quantum/`, mirrored in
 `lean-bridge-anthropic/bridge/EthFollowup/Quantum/`) and the research notes (`research/quantum-lb/notes.md`,
-`research/quantum-lb/sim-ceiling.md`). The note's own source (`quantum-lb-note/`) and this folder are
-not yet committed; commit them before or after uploading (the paper does not claim that its source is at
-`7efc7b2`).
+`research/quantum-lb/sim-ceiling.md`). The note's own source (`quantum-lb-note/`) and this folder are committed
+in later commits (the paper does not claim that its source is at `cf78cf2`).
 
 It cites our published quantum note hexagon:2611.00090 and says exactly what is new relative to it
 (§1.4 of the paper). It cites the classical row-C note (`02-circuit`, not yet deposited) as a preprint
@@ -100,11 +99,10 @@ Clifford+T circuits for a language in $\mathrm{E}^{\mathrm{NP}}$ need $\varepsil
   Toffoli and reversible compiler (`dc_toffoli_perm`, `rev_compile_spec`), and the time-budget arithmetic
   (`rate_exponent_le`, `side_condition`, `total_bound_le`, `small_error_copies`).
 - **Machine-checked modulo an imported hypothesis:** `rowC_fromJMV`, `rowC_fromJMV_soundness`,
-  `rowC_fromJMV_twoCount` (twoCount ≤ 9·twoCount W + 18·(o·2^(d+2)) + (9(v+w)+2u+55)) take `JMVData`, the
+  `rowC_fromJMV_twoCount'` (twoCount ≤ 9·twoCount W + 18·(o·2^(d+2)) + (9v+2u+55), no term in the ancilla number w) take `JMVData`, the
   output of the imported JMV local reduction; `sc_ceiling_core` and relatives take `sc_AmpSpec`, the
   amplitude equation (first conjunct) of the verified `amplitude_TM_rate'` of hexagon:2611.00090.
-- **Stated plainly in the paper:** the machine-checked gate count has a 9w term (w = ancillas of the guessed
-  circuit); the sharper count the time budget needs is on paper (Remark 3.5). The ceiling needs the
+- **Stated plainly in the paper:** the ceiling needs the
   input-length condition log(|C'|+2) ≤ (twoCount C'+2)^0.9 and is NOT a 2^{O(G/√log G)} bound for every
   circuit; its δ-form (poly-size acceptance in EXP) restates a known unconditional fact and is labelled a
   sanity check. The ceiling is mathematically close to hexagon:2611.00090's Corollary 1.3 (marginals).
@@ -126,8 +124,8 @@ Clifford+T circuits for a language in $\mathrm{E}^{\mathrm{NP}}$ need $\varepsil
   (2 passes, and also 3): 0 errors, no undefined references or citations, no overfull boxes, 11 pages.
 - ZIP built with `zip -X -D -j`, containing only `main.tex`.
 - No generative-model version names anywhere in the artifacts.
-- GitHub repository https://github.com/xennygrimmato/eth-hamiltonicity cited with commit `7efc7b2`
-  (`7efc7b208ddbd9a562e8405590d0c05c01e01dea`), which contains the Lean sources and research notes; no
+- GitHub repository https://github.com/xennygrimmato/eth-hamiltonicity cited with commit `cf78cf2`
+  (`cf78cf22e89f189cd6a97ddfe3aa662da0c2c05c`), which contains the Lean sources and research notes; no
   placeholders.
 - Novelty check (7 Dec 2026): Hexagon catalogue via its arXiv-compatible query API (quantum, quantum AND
   circuit, Clifford, Williams, "circuit lower bound", "algorithmic method", "lower bound", full cs.CC and

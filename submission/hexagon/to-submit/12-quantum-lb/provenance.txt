@@ -19,12 +19,12 @@ verified theorem amplitude_TM_rate' of our earlier note hexagon:2611.00090; the 
 ceiling is on paper. These modules were compiled with Lean 4.36.0 and a port of Mathlib in the project's
 sessions, not under the toolchain pinned in the repository, and have not been re-checked by a fresh
 leanchecker replay; the bridge project that contains Anthropic's development could not be built in that
-environment. The paper's machine-checked gate count contains a term in the ancilla number of the guessed
-circuit; the sharper count that the time budget needs is proved on paper and the paper says so. The
+environment. The machine-checked two-qubit gate count is linear and has no term in the ancilla number of the
+guessed circuit (rowC_fromJMV_twoCount', modulo the imported reduction). The
 numerical checks of the review pass (exact arithmetic on small random instances) are not part of any proof
 and their scripts are not in the repository. No human expert has yet reviewed the work. Everything is
 conditional on the 2026 refutations of the Exponential Time Hypothesis, which are under review; the
 result is not a separation of BQP from any classical class, does not reach bounded error, and holds only
 infinitely often with a non-explicit constant. The Lean sources and the research notes are public at
 https://github.com/xennygrimmato/eth-hamiltonicity, committed at
-7efc7b208ddbd9a562e8405590d0c05c01e01dea.
+cf78cf22e89f189cd6a97ddfe3aa662da0c2c05c.

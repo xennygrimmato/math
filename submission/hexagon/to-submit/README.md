@@ -16,7 +16,8 @@ already live.
 
 ## Still to deposit (one per UTC day), as in `../handoff/HANDOFF.md`
 1. `10-repnum` (13 pp) · 2. `11-constellation` (8 pp) · 3. `02-circuit` (10 pp) · 4. `04-survey` (17 pp) ·
-5. `05-factoring` (10 pp) · 6. `06-crossover` (11 pp) · plus the `07-hc-revision` revision (30 pp) on any day.
+5. `05-factoring` (10 pp) · 6. `06-crossover` (11 pp) · 7. `12-quantum-lb` (11 pp) · plus the `07-hc-revision`
+revision (30 pp) on any day.
 
 Every upload zip holds only `main.tex` and was recompiled from a fresh unzip on 7 Dec 2026: 0 errors, no undefined
 references, page counts as listed.

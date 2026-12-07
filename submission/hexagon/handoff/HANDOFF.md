@@ -31,6 +31,7 @@ undone item each day, in this order:
 | 4 | `D4-survey` | `hexagon-survey-note.zip` | 17 pages | new deposit |
 | 5 | `D5-factoring` | `hexagon-factoring-note.zip` | 10 pages | new deposit |
 | 6 | `D6-crossover` | `hexagon-crossover-note.zip` | 11 pages | new deposit |
+| 7 | `D7-quantum-lb` | `hexagon-quantum-lb-note.zip` | 11 pages | new deposit |
 | any | `R1-hc-revision` | `hexagon-hc-paper-v2.zip` | 30 pages | **revision** of existing record 2610.00672 |
 
 Titles, for the duplicate check (exact form titles are in each `INSTRUCTIONS.md`):
@@ -41,6 +42,7 @@ Titles, for the duplicate check (exact form titles are in each `INSTRUCTIONS.md`
 - D4: What survives the ETH refutations? A map of fine-grained hypotheses and conditional lower bounds
 - D5: An independent machine-checked proof of deterministic factoring in time 2^{O(n/√log n)}, via the new #SAT algorithms
 - D6: When do the new #SAT algorithms beat brute force? Crossover points of the proven bounds behind the ETH refutations
+- D7: Clifford+T circuits for a language in E^NP need ε·ℓ√log ℓ two-qubit gates infinitely often, at zero or exponentially small error, assuming the new #SAT algorithms
 
 **The revision (R1)** is not a new deposit. Whether it uses the daily slot is undocumented. Do it on Day 1 *after*
 D1 is submitted. If the site refuses it because of the daily limit, try again on the next day, after that day's
@@ -60,7 +62,7 @@ Checked 7 Dec 2026 with `https://hexagonmath.org/api/query?search_query=au:Tulsy
 
 None of these folders is included in this package on purpose.
 
-## 3. Procedure for a new deposit (D1–D6)
+## 3. Procedure for a new deposit (D1–D7)
 
 1. **Duplicate check.** Open `https://hexagonmath.org/api/query?search_query=au:Tulsyan&max_results=50` and the
    person's account page (https://hexagonmath.org/account). If this paper's title already appears there, published,
