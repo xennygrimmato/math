@@ -1,0 +1,35 @@
+This work was produced by Vaibhav Tulsyan in sessions with Claude Code (Anthropic). The on-paper proof, the
+elementary reductions, the numerical checks, the literature search and the text were drafted by Claude under
+my direction. I chose the problem, directed the research, and reviewed the statement of the main theorem
+together with the paper's own account of what it rests on. No human expert has yet reviewed the work.
+
+The result is proved ON PAPER ONLY and is not formalised. It is a short composition of J. Ni's deterministic
+prime-counting results (Hexagon 2612.00123, unrefereed) with one encoding step of ours and the classical
+theorem of Linnik: the least prime congruent to a modulo q is computed deterministically in time q^{o(1)},
+unconditional on the generalised Riemann hypothesis.
+
+One step is ours and is the part most in need of checking. Ni's Corollary 10.5 counts primes in a residue
+class only for a FIXED modulus q, with a machine and constant that may depend on q. For a fixed q the least
+prime in the class is a constant, so the result needs a count that is uniform in q. We obtain it (our
+Lemma, "on paper, ours") by applying Ni's general Theorem 10.4 to an input word that encodes the triple
+(x,q,a), with q and a entering the arithmetic description as constants read from the input and the
+congruence written as one product and one chain. This uniform-in-q count is NOT stated by Ni. We checked it
+against his definitions as printed in his PDF; we have not read his Lean development of Theorem 10.4 or of
+Corollary 10.5, which he reports in a development checkout rather than in the tagged release.
+
+The only machine-checked component is an elementary Mathlib-only Lean 4 file (research/primes-next/
+LeastPrimeAP.lean; sorry-free; #print axioms shows only propext, Classical.choice, Quot.sound) proving the
+one fact the bisection uses: the count of solutions up to a threshold is monotone and becomes positive
+exactly at the least solution. It does not formalise the engine, Ni's theorem, or the uniform count.
+
+Prior-art figures (enumeration cost q^{L-1+o(1)}, or q^{1+o(1)} under GRH via Bach-Sorenson; Xylouris's
+constant L = 5.18) were checked against the literature by web search; the classical references are cited
+but were not re-read in full. The numerical checks (reindexing, bisection, primitive-root identities) are
+not part of any proof.
+
+Everything is conditional on Ni's general theorem and on the 2026 subexponential #SAT algorithm of
+Anthropic, both unrefereed and under review. The result says nothing about the distribution or infinitude
+of primes in progressions, proves no case of GRH, and improves no bound on Linnik's constant (it uses one).
+The constants are astronomical. The Lean file and research notes are public at
+https://github.com/xennygrimmato/eth-hamiltonicity, committed at
+83e4c31b68e8b9c8b0ef80c5c6ab6c5d1d78f1b1.

@@ -33,6 +33,7 @@ undone item each day, in this order:
 | 6 | `D6-crossover` | `hexagon-crossover-note.zip` | 11 pages | new deposit |
 | 7 | `D7-quantum-lb` | `hexagon-quantum-lb-note.zip` | 11 pages | new deposit |
 | any | `R1-hc-revision` | `hexagon-hc-paper-v2.zip` | 30 pages | **revision** of existing record 2610.00672 |
+| — | `D8-primes-ap` | `hexagon-primes-ap-note.zip` | 6 pages | **ON HOLD, do not deposit** (see below) |
 
 Titles, for the duplicate check (exact form titles are in each `INSTRUCTIONS.md`):
 
@@ -43,6 +44,14 @@ Titles, for the duplicate check (exact form titles are in each `INSTRUCTIONS.md`
 - D5: An independent machine-checked proof of deterministic factoring in time 2^{O(n/√log n)}, via the new #SAT algorithms
 - D6: When do the new #SAT algorithms beat brute force? Crossover points of the proven bounds behind the ETH refutations
 - D7: Clifford+T circuits for a language in E^NP need ε·ℓ√log ℓ two-qubit gates infinitely often, at zero or exponentially small error, assuming the new #SAT algorithms
+- D8: Deterministic finding of the least prime in an arithmetic progression in time 2^{O(b/√log b)}
+
+**D8 is ON HOLD — do not deposit it with the others.** Its headline (least prime ≡ a mod q in q^{o(1)})
+rests on a count that is *uniform in q*, which the paper derives as its own lemma (`lem:uniform`): Ni's
+Corollary 10.5 gives the progression count only for a **fixed** modulus q. That uniformity step is ours and
+has had no second reader; if it is wrong the time bound changes. The package is built and ready, but the
+author should get `lem:uniform` reviewed by a human before depositing. D1–D7 and R1 do not depend on it.
+Deposit D8 only after the author clears it; it does not use a numbered day until then.
 
 **The revision (R1)** is not a new deposit. Whether it uses the daily slot is undocumented. Do it on Day 1 *after*
 D1 is submitted. If the site refuses it because of the daily limit, try again on the next day, after that day's

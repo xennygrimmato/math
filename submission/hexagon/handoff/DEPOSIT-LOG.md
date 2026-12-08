@@ -12,3 +12,4 @@ Fill one row per action. Times in UTC.
 | | D5-factoring | | | | |
 | | D6-crossover | | | | |
 | | D7-quantum-lb | | | | |
+| | D8-primes-ap | ON HOLD — do not deposit until lem:uniform is reviewed | | | |
