@@ -4037,3 +4037,18 @@ the check circuit is x-independent; no PCP; same constant 36aCε < 1 (research/c
 Verified from Cruz's .tex. Outcome: no new result; our note is an independent check of Cruz's theorem at rate √log.
 circuit-note/main.tex (queued D3) updated: §7 "Almost everywhere" bullet, limitations bullet, bibitem Cruz26. D3
 package to be rebuilt before deposit.
+
+## 16 Dec 2026 (late) — Hexagon: the 14 Dec deposit was D8, not D1; fresh upload package
+
+API check (`au:Tulsyan`, 7 records) shows a new record **2612.01872v1**, published 2026-12-14 00:40 UTC:
+"Deterministic finding of the least prime in an arithmetic progression…", i.e. the primes-AP note (D8,
+which the handoff had ON HOLD), not the representation-numbers note (D1) that DEPOSIT-LOG recorded on
+14 Dec. The live source differs from `primes-next-note/main.tex` at HEAD: it carries a "13 Dec 2026 (late)
+correction" (safe-prime claim replaced by Fouvry 1985, P^+(p-1) > p^{0.66} for a positive proportion of
+primes; prop:noprimroot restated as an obstruction to the route, not a lower bound; Linnik's initials). That
+revision was not in the repo; the live text is now stored in `submission/hexagon/deposited/2612.01872v1/`
+and copied over `primes-next-note/main.tex` (recompiled: 7 pp, 0 errors, font warnings only). lem:uniform
+still has no second reader; a fix would be a revision of 2612.01872. Handoff, DEPOSIT-LOG and to-submit
+README corrected; D8 removed from the queue; `handoff/START-HERE.md` (plain-language guide) added; all
+handoff zips rebuilt from the current `to-submit/` folders (D1–D7 + R1; page counts re-verified with pdfinfo:
+13, 8, 10, 17, 10, 11, 11, 30). Copy at repo root: `hexagon-upload-package-2026-12-16.zip` (5.0 MB).

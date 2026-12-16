@@ -51,7 +51,7 @@ in an arithmetic progression in time $2^{O(b/\sqrt{\log b})}$}
 
 \author{Vaibhav Tulsyan}
 
-\date{7 December 2026}
+\date{7 December 2026; revised 13 December 2026}
 
 \subjclass[2020]{11N13, 11Y16, 11A41, 68Q25, 11N05}
 \keywords{Least prime in an arithmetic progression, Linnik's theorem, deterministic prime finding,
@@ -72,8 +72,9 @@ about one boundary: the companion multiplicative problems do \emph{not} all redu
 non-residue reduces because ``$g$ is a square'' is the degree-two condition $\exists y:g\equiv y^{2}$, a
 single product (and it is already machine-checked and polynomial-time by other routes); but a
 \emph{primitive root} requires $g$ to be a non-$q$-th-power for every prime $q\mid p-1$, including the
-largest, whose test $\exists y:g\equiv y^{q}$ needs $\Theta(\log p)$ products and is not a constant-size
-description. Hence the counting route gives no primitive root in $p^{o(1)}$. Primitive roots are reached
+largest, which for a positive proportion of primes exceeds $p^{0.66}$: its test $\exists y:g\equiv y^{q}$
+then needs $\Theta(\log p)$ products, not a constant-size description. Hence the counting route gives no
+primitive root in $p^{o(1)}$. Primitive roots are reached
 instead by search: factoring $p-1$ with our subexponential machine makes each candidate testable, and the
 search length is the least primitive root, which is $p^{1/4+\varepsilon}$ unconditionally (Burgess) but
 $(\log p)^{O(1)}$ under the generalised Riemann hypothesis (Wang, Shoup). Since OpenAI now claims GRH with a
@@ -143,9 +144,10 @@ quadratic non-residue reduces because ``$g$ is a non-residue'' is $\neg\exists y
 degree-two case (one product) --- it is in fact already machine-checked in our class-number
 note~\cite{TulCN26} and polynomial-time from \Oa's quasi-Riemann hypothesis~\cite{OAIqrh}. But a
 \emph{primitive root} $g$ must satisfy $g^{(p-1)/q}\not\equiv1$ for every prime $q\mid p-1$, equivalently
-$g$ must be a non-$q$-th-power for each such $q$; the largest prime factor of $p-1$ is of size $\Theta(p)$
-for a safe prime $p=2q+1$, and the test $\exists y:g\equiv y^{q}\pmod p$ then needs $\Theta(\log p)$
-products. That is not a constant-size description: it drives the engine's time to
+$g$ must be a non-$q$-th-power for each such $q$; for a positive proportion of primes the largest prime
+factor of $p-1$ exceeds $p^{0.66}$ (Fouvry~\cite{Fouvry85}\nr), and the test $\exists y:g\equiv y^{q}\pmod p$
+for that factor then needs $\Theta(\log p)$ products. That is not a constant-size description: it drives the
+engine's time to
 $2^{O(b^{2}/\sqrt{\log b})}\gg 2^{b}=p$. So the counting route gives no primitive root in $p^{o(1)}$. What
 remains is \emph{search}: our subexponential factoring of $p-1$ makes each candidate testable in
 $\mathrm{poly}(b)$, and the search runs to the least primitive root $g(p)$. Unconditionally the best bound is
@@ -316,16 +318,21 @@ $\mathrm{rad}(p-1)$ gives
 \end{equation}
 and at $X=p-1$ this is the classical $\sum_{d\mid p-1}\mu(d)(p-1)/d=\varphi(p-1)$. The number of terms,
 $2^{\omega(p-1)}\le\tau(p-1)=p^{o(1)}$, is harmless. The harm is inside each term: the condition
-$\exists y:g\equiv y^{d}\pmod p$ needs the product chain for $y^{d}$. For a generic $p$ the number $p-1$ has
-a large prime factor $q$; for a safe prime $p=2q+1$ one has $q=(p-1)/2=\Theta(p)$, and the term $d=q$ needs
-$y^{q}$ with $\log_2 q=\Theta(\log p)=\Theta(b)$ products. Thus $s=\Theta(b)$, the engine time is
-$2^{O(b^{2}/\sqrt{\log b})}\gg2^{b}=p$, and \textsc{Count} is blocked; so is \textsc{Find}.
+$\exists y:g\equiv y^{d}\pmod p$ needs the product chain for $y^{d}$. Let $q=P^{+}(p-1)$ be the largest
+prime factor. For a positive proportion of primes $q>p^{0.66}$ (Fouvry~\cite{Fouvry85}\nr{} proves
+$P^{+}(p-1)>p^{\theta}$ for a positive proportion with an admissible $\theta>0.66$), and then the term
+$d=q$ needs $y^{q}$ with $\log_2 q=\Theta(\log p)=\Theta(b)$ products. Thus $s=\Theta(b)$ for such $p$, the
+engine time is $2^{O(b^{2}/\sqrt{\log b})}\gg2^{b}=p$, and \textsc{Count} is blocked on them; so is
+\textsc{Find}. The extreme case $q=(p-1)/2$ is a safe prime $p=2q+1$, but we do not use it: the infinitude
+of safe primes is open, and $q>p^{0.66}$ already forces $s=\Theta(b)$.
 
 \begin{proposition}[no primitive root in $p^{o(1)}$ by this route; on paper]\label{prop:noprimroot}
-Neither \textsc{Count} nor \textsc{Find} yields a primitive root modulo $p$ in time $p^{o(1)}$: the
-primitive-root condition is not a constant-size arithmetic description, because it forces an
-$\exists y:g\equiv y^{q}$ clause for the largest prime $q\mid p-1$, of degree $q$ which is $\Theta(p)$ for a
-positive proportion of primes. Combining with subexponential factoring does not change this: factoring
+Run on the description~\eqref{eq:primroot}, neither \textsc{Count} nor \textsc{Find} yields a primitive root
+modulo $p$ in time $p^{o(1)}$: that description is not of constant size, because it forces an
+$\exists y:g\equiv y^{q}$ clause for the largest prime $q\mid p-1$, of degree $q>p^{0.66}$ for a positive
+proportion of primes (Fouvry~\cite{Fouvry85}\nr). This is an obstruction to the route, not a lower bound: we
+do not show that no constant-size description of the primitive-root condition exists. Combining with
+subexponential factoring does not change it: factoring
 $p-1$ in $p^{o(1)}$~\cite{TulFac26} makes a single candidate testable in $\mathrm{poly}(\log p)$, but the
 deterministic \emph{search} still runs to the least primitive root $g(p)$, bounded unconditionally only by
 Burgess's $p^{1/4+\varepsilon}$~\cite{Burgess62}\nr, so without further hypotheses the total stays
@@ -422,7 +429,7 @@ $\lp(q,a)$ in $q^{o(1)}$, unconditional on GRH, where enumeration gave $q^{1+o(1
 $q^{L-1+o(1)}$ (unconditional). The same count-then-bisect pattern finds the least
 solution of any prime pattern with an a-priori polynomial existence bound. It stops sharply at
 multiplicative conditions of growing degree: the least quadratic non-residue reduces (degree two), the least
-primitive root does not (a prime factor of $p-1$ of size $\Theta(p)$). For primitive roots the engine
+primitive root does not (a prime factor of $p-1$ of size $p^{\Omega(1)}$). For primitive roots the engine
 contributes only through factoring $p-1$; the search length is then Burgess's $p^{1/4+\varepsilon}$
 unconditionally and $(\log p)^{O(1)}$ under GRH, so the claimed GRH would make the least primitive root
 deterministic in $p^{o(1)}$ (\cref{cor:primroot}, doubly conditional). The honest summary is a conditional,
@@ -455,7 +462,7 @@ D.~R.~Heath-Brown, \emph{Zero-free regions for {D}irichlet {$L$}-functions, and 
 arithmetic progression}, Proc. London Math. Soc. (3) \textbf{64} (1992), 265--338.\nr
 
 \bibitem{Linnik44}
-U.~V.~Linnik, \emph{On the least prime in an arithmetic progression. {I}. {T}he basic theorem}, Mat. Sbornik
+Yu.~V.~Linnik, \emph{On the least prime in an arithmetic progression. {I}. {T}he basic theorem}, Mat. Sbornik
 N.S. \textbf{15(57)} (1944), 139--178.\nr
 
 \bibitem{Ni26}
@@ -476,6 +483,11 @@ OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, manu
 with Lean development \texttt{lean/OAI/NumberTheory/ExtendedRiemannHypothesis} in
 \url{https://github.com/openai/math} (commit \texttt{0a7d702b}); the file \texttt{FormalConjectures.lean}
 states \texttt{riemannHypothesis} and \texttt{generalized\_riemann\_hypothesis}. Unrefereed; not built by us.
+
+\bibitem{Fouvry85}
+\'E.~Fouvry, \emph{Th\'eor\`eme de {B}run--{T}itchmarsh: application au th\'eor\`eme de {F}ermat}, Invent.
+Math. \textbf{79} (1985), 383--407; Th\'eor\`eme~3 ($P^{+}(p-1)>p^{\theta}$ for a positive proportion of
+primes, admissible $\theta=0.6683$).\nr
 
 \bibitem{Grossman15}
 O.~Grossman, \emph{Finding primitive roots pseudo-deterministically}, ECCC TR15-207 (2015).
@@ -549,6 +561,16 @@ T.~Xylouris, \emph{On the least prime in an arithmetic progression and estimates
 %    (no sorry/axiom/native_decide in the directory); NOT built. PrimitiveRootTest.lean compiled here
 %    (Mathlib only; output in research/primes-next/PrimitiveRootTest.out). Hexagon search 13 Dec 2026:
 %    "primitive root" 13 hits (none algorithmic), "least primitive root" 0, "Shoup" 0.
+%  13 Dec 2026 (late) correction, prop:noprimroot and Sec. 4.1: the earlier text asserted that the largest
+%    prime factor of p-1 is Theta(p) "for a positive proportion of primes". FALSE: Theta(p) means a safe
+%    prime p=2q+1, and the infinitude of safe primes (Sophie Germain primes) is open, let alone a positive
+%    proportion (conjecturally density 0 among primes). Replaced by P^+(p-1) > p^{0.66} for a positive
+%    proportion (Fouvry85, Invent. Math. 79 (1985), 383-407, Theoreme 3), which is all the obstruction
+%    needs: log q = Theta(log p) already forces s = Theta(b). Fouvry states 0.6687; Baker-Harman (1996)
+%    correct this to 0.6683 (so cited; 0.66 used in the text to be safe under either value). Safe primes
+%    retained only as a flagged extreme case. Also: prop:noprimroot no longer asserts that NO constant-size
+%    description exists (not proved) -- it is now stated as an obstruction to the route via eq:primroot.
+%    Linnik's initials corrected U.V. -> Yu.V. Date line now records the 13 Dec revision.
 % =====================================================================
 
 \end{document}

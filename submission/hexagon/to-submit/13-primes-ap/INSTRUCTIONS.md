@@ -1,3 +1,5 @@
+> **Already deposited** on 14 Dec 2026 as Hexagon record 2612.01872 (published 2026-12-14 00:40 UTC). Do not upload again; any correction goes in as a revision of that record. The zip and preview below were rebuilt on 16 Dec from the live source (`../../deposited/2612.01872v1/main.tex`).
+
 # Hexagon submission 13 (D8): least prime in an arithmetic progression
 
 > **HOLD — do not deposit yet.** This paper's headline rests on a uniformity step that is **ours and

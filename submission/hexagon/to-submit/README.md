@@ -5,7 +5,7 @@
 `hexagon-submit-all.zip` was removed: it still listed the class-number v2 as a pending deposit, but that version is
 already live.
 
-## Live on Hexagon (checked 7 Dec 2026 against `https://hexagonmath.org/api/query?search_query=au:Tulsyan`)
+## Live on Hexagon (checked 16 Dec 2026 against `https://hexagonmath.org/api/query?search_query=au:Tulsyan`)
 - 2610.00672 — Hamiltonian cycles (v1). Folder `07-hc-revision` is its pending **revision**.
 - 2611.00088 — Eulerian circuits.
 - 2611.00090 — Quantum circuit amplitudes.
@@ -13,17 +13,16 @@ already live.
   `01-classnumber` folders are done.
 - 2611.00116 — Parity of π(x) (`03-parity`, done).
 - 2611.00149 — Barriers (`09-barrier`, done).
+- 2612.01872 — Least prime in a progression (`13-primes-ap`, deposited by the author 14 Dec 2026; folder now holds the live text).
 
 ## Still to deposit (one per UTC day), as in `../handoff/HANDOFF.md`
 1. `10-repnum` (13 pp) · 2. `11-constellation` (8 pp) · 3. `02-circuit` (10 pp) · 4. `04-survey` (17 pp) ·
 5. `05-factoring` (10 pp) · 6. `06-crossover` (11 pp) · 7. `12-quantum-lb` (11 pp) · plus the `07-hc-revision`
 revision (30 pp) on any day.
 
-**On hold, not in the daily queue:** `13-primes-ap` (7 pp, least prime in a progression). It is built and
-ready (zip, preview, abstract, provenance, INSTRUCTIONS), but its headline rests on a uniformity lemma that
-is ours and unreviewed; deposit only after the author has it checked. See `../handoff/HANDOFF.md`.
+**`13-primes-ap` is live** (2612.01872). Its uniformity lemma (`lem:uniform`) is still unreviewed; a fix would be a revision.
 
-Every upload zip holds only `main.tex` and was recompiled from a fresh unzip on 7 Dec 2026: 0 errors, no undefined
+Every upload zip holds only `main.tex` and was recompiled from a fresh unzip on 7 Dec 2026 (D3 and 13-primes-ap again on 16 Dec 2026): 0 errors, no undefined
 references, page counts as listed.
 
 ## Not in the queue

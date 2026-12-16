@@ -6,7 +6,8 @@ session, signed in with their ORCID iD. This file is the authoritative plan. Eac
 `INSTRUCTIONS.md` disagree, this file wins. (Some folder files say "send Claude a screenshot" or point to
 `../README.md`; ignore those and use the stop rules below.)
 
-Prepared 7 Dec 2026. Live status was checked that day against Hexagon's public API (see "Already on Hexagon").
+Prepared 7 Dec 2026; updated 16 Dec 2026 (live status re-checked that day against Hexagon's public API, see
+"Already on Hexagon"; D3 package rebuilt on 16 Dec, still 10 pages).
 
 ---
 
@@ -21,7 +22,8 @@ Prepared 7 Dec 2026. Live status was checked that day against Hexagon's public A
 ## 1. The queue
 
 Hexagon allows **one new deposit per account per UTC day** (the day rolls over at 00:00 UTC). Do the next
-undone item each day, in this order:
+undone item each day, in this order (as of 16 Dec 2026 none of D1–D7 or R1 is on Hexagon yet: the 14 Dec deposit
+turned out to be D8, see below):
 
 | Day | Folder | Upload this file | Preview must show | Kind |
 |---|---|---|---|---|
@@ -33,7 +35,7 @@ undone item each day, in this order:
 | 6 | `D6-crossover` | `hexagon-crossover-note.zip` | 11 pages | new deposit |
 | 7 | `D7-quantum-lb` | `hexagon-quantum-lb-note.zip` | 11 pages | new deposit |
 | any | `R1-hc-revision` | `hexagon-hc-paper-v2.zip` | 30 pages | **revision** of existing record 2610.00672 |
-| — | `D8-primes-ap` | `hexagon-primes-ap-note.zip` | 7 pages | **ON HOLD, do not deposit** (see below) |
+| — | `D8-primes-ap` | — | — | **ALREADY DEPOSITED** on 14 Dec 2026 as 2612.01872 (see section 2); not in this package |
 
 Titles, for the duplicate check (exact form titles are in each `INSTRUCTIONS.md`):
 
@@ -46,12 +48,10 @@ Titles, for the duplicate check (exact form titles are in each `INSTRUCTIONS.md`
 - D7: Clifford+T circuits for a language in E^NP need ε·ℓ√log ℓ two-qubit gates infinitely often, at zero or exponentially small error, assuming the new #SAT algorithms
 - D8: Deterministic finding of the least prime in an arithmetic progression in time 2^{O(b/√log b)}
 
-**D8 is ON HOLD — do not deposit it with the others.** Its headline (least prime ≡ a mod q in q^{o(1)})
-rests on a count that is *uniform in q*, which the paper derives as its own lemma (`lem:uniform`): Ni's
-Corollary 10.5 gives the progression count only for a **fixed** modulus q. That uniformity step is ours and
-has had no second reader; if it is wrong the time bound changes. The package is built and ready, but the
-author should get `lem:uniform` reviewed by a human before depositing. D1–D7 and R1 do not depend on it.
-Deposit D8 only after the author clears it; it does not use a numbered day until then.
+**D8 is already live.** The author deposited the least-prime note on 14 Dec 2026 (record **2612.01872**, published
+2026-12-14 00:40 UTC); the live source carries a 13 Dec revision (Fouvry citation in the primitive-root remark). Do not
+deposit it again. Its headline still rests on the author's own uniformity lemma (`lem:uniform`), which has had no
+second reader; if that lemma needs a fix, the route is a *revision* of 2612.01872, not a new deposit.
 
 **The revision (R1)** is not a new deposit. Whether it uses the daily slot is undocumented. Do it on Day 1 *after*
 D1 is submitted. If the site refuses it because of the daily limit, try again on the next day, after that day's
@@ -59,7 +59,7 @@ new deposit.
 
 ## 2. Already on Hexagon: never deposit these
 
-Checked 7 Dec 2026 with `https://hexagonmath.org/api/query?search_query=au:Tulsyan` (6 records):
+Checked 16 Dec 2026 with `https://hexagonmath.org/api/query?search_query=au:Tulsyan` (7 records):
 
 - 2610.00672 — Hamiltonian cycles (v1). R1 is its revision.
 - 2611.00088 — Eulerian circuits.
@@ -68,6 +68,7 @@ Checked 7 Dec 2026 with `https://hexagonmath.org/api/query?search_query=au:Tulsy
   there is nothing left to do for it).
 - 2611.00116 — Parity of π(x).
 - 2611.00149 — Barriers for the counting engines.
+- 2612.01872 — Least prime in an arithmetic progression (deposited 14 Dec 2026; this was the "D8" package).
 
 None of these folders is included in this package on purpose.
 
