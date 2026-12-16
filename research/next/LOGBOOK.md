@@ -4015,3 +4015,13 @@ subadditive functionals only), added a note before §8.7 (the "has to use all th
 updated the §8.8 row; fixed Mathlib drift in DecorrelatedGrid32.lean `M_H` (qualified `Matrix.submatrix_apply`/
 `Matrix.one_apply`, added `Equiv.coe_refl, id`); chain Rank→Grid32→Grid33 recompiles under 4.36 with clean axioms.
 Not re-tested under the root project's pinned v4.34.1.
+
+## 16 Dec 2026 — literature sweep (OpenAI 14 Dec release, Alpöge/Sutherland, Stanford, Hexagon DLP cluster)
+
+Written up in research/next/survey-2026-12-16.md. Two items bear on our queue: (1) Alpöge's statement 20
+(ERH for all Dedekind zeta functions), now independently kernel-checked by Sutherland (16 Dec), implies the GRH
+for Dirichlet L-functions that Cor. 4.2 of primes-next-note assumes, so the note's "claimed by OpenAI in a
+development we have not built" wording can be strengthened to "proved in two independent Lean developments,
+one independently rechecked; unrefereed by humans" before D8 leaves hold; (2) three Lean-backed Hexagon
+preprints put DLP in fixed characteristic in P (2612.02475, 2612.02168v3, 2612.02709); survey-note already
+covers 3SUM/APSP (A23/A24). OpenAI's new Lean proves Beal/FLT; GRH/ERH in its tree are theorems, not axioms.
