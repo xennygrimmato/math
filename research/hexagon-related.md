@@ -268,3 +268,20 @@ closure.
    stated) and Nguyen (one point of H_q, bounded degree).
 4. Optional: audit OpenAI's algorithm for ring-safety. If it is ring-safe, our B15 could carry poly
    weights without (H_A).
+
+---------------------------------------------------------------------------------------------------
+
+## Addendum (16 Dec 2026): a GitHub source, not a Hexagon paper
+
+C. Cruz, "Almost-everywhere circuit lower bounds for E^NP from sparse 3-SAT algorithms", research
+note 02 in github.com/SeniorMars/ai-research (folder `02-almost-everywhere-circuit-lower-bounds`;
+dated 23 Nov 2026, revised 25 Nov 2026; described in its README as AI-generated; TeX only,
+unrefereed). Theorem 1 there gives the *almost-everywhere* form of our circuit note's bound
+(E^NP needs circuits of size Ω(n√log n) at all large lengths, from a sparse 3-SAT algorithm of the
+Anthropic/OpenAI type), via the CLW refuter and the Fortnow–Santhanam a.e. hierarchy, no PCP.
+We re-derived the same argument independently on 16 Dec (`research/circuit-ae.md`, referee file
+`research/circuit-ae-review.md`) before finding his note; the constant is governed by the same
+inequality 36aCε<1 as in the i.o. note. The circuit note (`circuit-note/main.tex`, Hexagon D3)
+now cites him in §7 and in the limitations. Cited by Tomar, arXiv 2612.00720 v5, Cor. 5.38.
+The same repository holds nine further notes (03 Extended Frege, 04 NTIME[t√log t] ⊆ ATIME[O(t)],
+06/10 tensor-network bounds, 08 XOR circuits, …); see `research/next/survey-2026-12-16.md`.

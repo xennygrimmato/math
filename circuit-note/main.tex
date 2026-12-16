@@ -678,11 +678,13 @@ Murray--Williams~\cite{MW18}, concern polynomial-size circuits and run into the 
 Over larger bases counting does help at near-linear size: Wu and Wang~\cite{WW26} write the check
 for arbitrary-fan-in AND and OR gates as a difference of two model counts, so that a long gate
 costs one extra variable rather than one per input (\cref{sec:known}).
-\item \emph{Almost everywhere.} Chen, Lyu and Williams~\cite{CLW20} obtain almost-everywhere lower
-bounds for $\ENP$ (against $\mathrm{ACC}^0$) from non-trivial algorithms. We have not checked whether
-their machinery keeps the check circuit at $O(s)$ gates, so that it would give an almost-everywhere
-version of \cref{thm:main}. Their reductions involve PCPs, whose polylogarithmic overhead would
-absorb the $\sqrt{\log n}$.
+\item \emph{Almost everywhere.} Cruz~\cite{Cruz26} proves that the hypothesis of \cref{thm:main}
+gives the bound $c\,n\sqrt{\log n}$ at \emph{every} sufficiently large length, not only infinitely often,
+by Williams' route with the bounded-witness refuter of Chen, Lyu and Williams~\cite{CLW20} in place of
+the hierarchy theorem; the verifier reads the occupied part of the initial tape directly, so that the
+SAT query stays linear in the gate budget and no PCP is needed. We re-derived his argument through
+the published refuter theorem and found no gap; the constant is governed by the same inequality
+$36aC\varepsilon<1$. The Lean development here covers the infinitely-often form only.
 \item \emph{Restricted classes.} The algorithms are CNF algorithms, and the reduction goes through
 general circuits. The implied bounds for formulas or for log-depth circuits are no better than what
 \cref{thm:main} gives, and for formulas they are weaker than known bounds.
@@ -710,8 +712,8 @@ paper only.
 which is existential in \A{} and in its Lean statement, and on the constant $a$ of the reduction.
 No numerical value of $\varepsilon$ is claimed. The bound gives no meaningful statement at any
 concrete input length.
-\item \emph{Infinitely often only.} The lower bound holds at infinitely many lengths, not at almost
-every length (\cref{sec:limits}).
+\item \emph{Infinitely often only.} The lower bound proved here holds at infinitely many lengths. The
+almost-everywhere form is due to Cruz~\cite{Cruz26} (\cref{sec:limits}); it is not formalised.
 \item \emph{Imported reduction.} \Cref{imp:jmv} is used as stated by JMV, with the linear gate
 count read off from depth-$O(1)$ decision trees. Williams' Theorem~6.1, which we follow, is itself
 a sketch. The self-contained version is Anthropic's Lean module, for the linear case.
@@ -747,6 +749,12 @@ ECCC TR23-144; arXiv:2309.12912. Journal version, with Z.~Li: J. ACM \textbf{73}
 L.~Chen, X.~Lyu and R.~R.~Williams, \emph{Almost-everywhere circuit lower bounds from non-trivial
 derandomization}, Proc. 61st Annual IEEE Symposium on Foundations of Computer Science (FOCS 2020),
 2020, pp.~1--12; ECCC TR20-150.
+
+\bibitem{Cruz26}
+C.~Cruz, \emph{Almost-everywhere circuit lower bounds for $\mathrm{E}^{\mathrm{NP}}$ from sparse 3-SAT
+algorithms}, research note~02, dated 23~November 2026, revised 25~November 2026,
+\texttt{github.com/SeniorMars/ai-research}, folder \texttt{02-almost-everywhere-circuit-lower-bounds}.
+Described there as AI-generated; unrefereed.
 
 \bibitem{FGHK16}
 M.~G.~Find, A.~Golovnev, E.~A.~Hirsch and A.~S.~Kulikov, \emph{A better-than-$3n$ lower bound for the

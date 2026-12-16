@@ -4025,3 +4025,15 @@ development we have not built" wording can be strengthened to "proved in two ind
 one independently rechecked; unrefereed by humans" before D8 leaves hold; (2) three Lean-backed Hexagon
 preprints put DLP in fixed characteristic in P (2612.02475, 2612.02168v3, 2612.02709); survey-note already
 covers 3SUM/APSP (A23/A24). OpenAI's new Lean proves Beal/FLT; GRH/ERH in its tree are theorems, not axioms.
+
+## 16 Dec 2026 — almost-everywhere circuit lower bound: derived, then found to be Cruz's (23 Nov 2026)
+
+Worked out E^NP ⊄ i.o.-SIZE[ε m √log m] from (H_A): Williams' witness-circuit guess + Fortnow–Santhanam a.e.
+hierarchy for ≤ n/10 guess bits + the Chen–Lyu–Williams refuter (Chen thesis Thm 6.3.3), with the hierarchy length
+n ≈ 50εa·v log^{3/2} v so the circuit description fits in n/10 bits, and the input-block clauses checked directly so
+the check circuit is x-independent; no PCP; same constant 36aCε < 1 (research/circuit-ae.md). Opus referee
+(research/circuit-ae-review.md): sound with fixes (all applied) — but the theorem is Charlie Cruz's research note 02
+(github.com/SeniorMars/ai-research, 23/25 Nov 2026, Thm 1, general rate, same trick), cited by Tomar 2612.00720.
+Verified from Cruz's .tex. Outcome: no new result; our note is an independent check of Cruz's theorem at rate √log.
+circuit-note/main.tex (queued D3) updated: §7 "Almost everywhere" bullet, limitations bullet, bibitem Cruz26. D3
+package to be rebuilt before deposit.
