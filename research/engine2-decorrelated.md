@@ -459,6 +459,11 @@ Beating 8 needs a functional that is not a flattening rank of a node-locally pro
 
 ### 8.3 m-party functionals with straddling legs do not help on the 3×3 level [R]
 
+*Scope (added 16 Dec 2026).* This barrier covers **subadditive** functionals of flattenings (rank, CVZ quantum
+functionals), combined linearly. It does not cover bounds that combine the cut ranks of a term non-linearly, such as the
+Euclidean-price argument of PR #1 (`review-pr1/`), which bounds P₂ = Σ_t min(rk Srow, rk Scol) through r^p + s^p with
+p < 1. See the note before §8.7.
+
 Setting. Take a subadditive, restriction-monotone functional F on m-party tensors with F(⟨graph tensor⟩) = Π_e d_e^{w_e}
 and F(T) ≤ Π_i rk_i(T)^{θ_i}, Σθ_i = 1 (the CVZ quantum functionals F^θ [K]; for m = 2, F = rank, θ = (½,½)). To use F
 on the level, every row must lie inside one party up to straddling legs (otherwise a cost-0 row-network W_a ⊗ W_b ⊗ W_c
@@ -555,6 +560,17 @@ the asymptotic statement for D_g is a conjecture, Proposition 7.6 proves it only
   ansatz (hub terms built from the a–c and b–c identities with a column-term correction) is the only feasible route and
   was not found in this session.
 
+*Qualification of §8.7 (added 16 Dec 2026, after PR #1 by J. Symonds).* The sentence in Conjecture 8.1 saying a proof
+"has to use that a row-network's three cuts are produced by one triple of bonds" is too strong. PR #1 bounds the
+two-cut quantity P₂(N) = Σ_t min(rk flat Srow, rk flat Scol) ≥ N⁹ for N ≥ 485,200,000 over every field, using only
+the two cut ranks of each term, *conditional on* Theorem 1.1 of OpenAI's unrefereed "Euclidean geometry in the
+asymptotic spectrum of tensors" (24 Nov 2026). What §8.2–8.3 actually show is that no *subadditive* functional of
+flattenings certifies more than 8; a non-linear combination of two cut ranks under an external additivity theorem is
+outside that class. The same PR shows the two-cut relaxation has optimum exactly N^{4+4√2+o(1)} (conditional lower
+bound, unconditional upper bound), so it can prove at most exponent 9.657 and can never refute Conjecture 8.1; the
+true network exponent and the range 2 ≤ N < 485,200,000 stay open. Unconditionally, S ≥ N⁸ remains the best proved.
+Review: `research/review-pr1/`.
+
 ### 8.7 Where this leaves the cap, and the open conjecture
 
 * Proved (Lean, any field, any alphabet): S ≥ N³ on the 3×2 grid (§7), S ≥ N⁸ on the full 3×3 level (§8.4). Proved on
@@ -582,4 +598,4 @@ the asymptotic statement for D_g is a conjecture, Proposition 7.6 proves it only
 | reduction 8.2 (a row term passes M iff \|n_r\| ≤ e(r\|rest); cheapest cost d_R) | [R] on paper; not formalised |
 | D₃ = 8, D₄ = 32, D₅ = 84, D₆ = 189 (flattening optimum = Theorem 5) | [N] exact ILP (HiGHS, optimal); not formalised |
 | 8.3 (m-party functionals ≤ 8 on 3×3) | [R] on paper (uses CVZ [K]); not formalised |
-| Conjecture 8.1 (S ≥ N⁹ on the 3×3 level) | **open**; no counterexample found, no proof |
+| Conjecture 8.1 (S ≥ N⁹ on the 3×3 level) | **open** unconditionally; no counterexample found. PR #1 (16 Dec 2026): N ≥ 485,200,000 over every field, Lean-checked *with* the Euclidean price rules as hypothesis, those rules resting on OpenAI's unrefereed Thm 1.1 (see note before §8.7) |

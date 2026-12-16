@@ -4002,3 +4002,16 @@ else depends on θ. Hence Theorem 1 for √q > Φ(p) = min_θ max(...): Φ(3)=23
 re-tuned range strictly contains Sawin–Shusterman's; one power gained for p=5,11,13,101. As printed the paper
 covers no new q. Not a paper of ours: a comment. Files: research/twingold/{summary,feedback-draft}.md (draft
 NOT sent; user to decide). Referee-B's note that Sawin Prop 8.16 already implies Prop 1's statement is unchecked.
+
+## 16 Dec 2026 — PR #1 (J. Symonds): 3×3 grid bound for N ≥ 485,200,000, conditional
+
+Two referee agents + lead audit (research/review-pr1/). PR Lean compiles (Mathlib 4.36), axioms clean, no base file
+changed; `rankSum_nine` = our `rankSum_ge` with 8→9 plus the Euclidean-price interface `EP` as hypothesis (all constants
+proved). Math checked: network-cost → cheaper-rank reduction matches §8.1; Euclidean steps correctly apply OpenAI's
+unrefereed Thm 1.1 / Cor 6.2; numerics agree to all digits; two-cut optimum N^{4+4√2+o(1)} derived both ways. Status:
+Conjecture 8.1 for N ≥ 4.85e8 CONDITIONAL on OpenAI Thm 1.1; unconditionally S ≥ N⁸ stands. Posted a plain-language
+"request changes" review (5 wording/packaging items) with the user's go-ahead. Our side: qualified §8.3 (barrier covers
+subadditive functionals only), added a note before §8.7 (the "has to use all three bonds" sentence was too strong),
+updated the §8.8 row; fixed Mathlib drift in DecorrelatedGrid32.lean `M_H` (qualified `Matrix.submatrix_apply`/
+`Matrix.one_apply`, added `Equiv.coe_refl, id`); chain Rank→Grid32→Grid33 recompiles under 4.36 with clean axioms.
+Not re-tested under the root project's pinned v4.34.1.

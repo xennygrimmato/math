@@ -71,7 +71,8 @@ def eY : Q4 α ≃ Q4 α where
 theorem M_H (o : α) :
     M o (H (K := K)) = (1 : Matrix (Q4 α) (Q4 α) K).submatrix (Equiv.refl _) eY := by
   ext ⟨⟨y1, y2⟩, ⟨v2, v3⟩⟩ ⟨⟨u1, x3⟩, ⟨u2, v1⟩⟩
-  simp only [M, H, eY, Equiv.coe_fn_mk, Equiv.refl_apply, submatrix_apply, one_apply]
+  simp only [M, H, eY, Equiv.coe_fn_mk, Equiv.refl_apply, Matrix.submatrix_apply, Matrix.one_apply,
+    Equiv.coe_refl, id]
   rw [Finset.sum_eq_single v1 (fun z _ hz => by simp [hz]) (by simp)]
   split_ifs with h1 h2 h2 <;> simp_all [Prod.ext_iff]
 
