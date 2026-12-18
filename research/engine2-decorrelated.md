@@ -588,6 +588,11 @@ Review: `research/review-pr1/`.
   of information no subadditive functional of §8.2–8.3 retains. The weakest statement that would already be new:
   S ≥ N^{8+ε} for some ε > 0 on the 3×3 level, or a decomposition with max cost ≤ (9 − ε)λ.
 
+[Two cuts of the full 3×3 level](engine2-grid33-euclidean.md) gives S ≥ N⁹ for N ≥ 485,200,000
+over every field, conditional on OpenAI’s Theorem 1.1. The local Lean proof assumes Euclidean
+prices. The [external replay](engine2-grid33-euclidean.md#full-check) supplies them in Lean
+and was outside the scope of this review.
+
 ### 8.8 Lean status (this section)
 
 | claim | status |
